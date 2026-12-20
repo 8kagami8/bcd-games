@@ -9327,7 +9327,7 @@ NTSTATUS signal_set_full_context( CONTEXT *context )
         }
         else
         {
-            CONTEXT *user_context = (CONTEXT *)((frame->sp - sizeof(CONTEXT)) & ~15);
+            CONTEXT *user_context = (CONTEXT *)((frame->sp - sizeof(CONTEXT) - 16) & ~15);
 
             user_context->ContextFlags = CONTEXT_FULL;
             NtGetContextThread( GetCurrentThread(), user_context );
