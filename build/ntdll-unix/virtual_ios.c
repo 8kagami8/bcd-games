@@ -36524,6 +36524,8 @@ static void ios_osp_released( void *base )
 }
 #endif /* WINE_IOS */
 
+#include "ios_refusals.h"
+
 static NTSTATUS allocate_virtual_memory( void **ret, SIZE_T *size_ptr, ULONG type, ULONG protect,
                                          ULONG_PTR limit_low, ULONG_PTR limit_high,
                                          ULONG_PTR align, ULONG attributes )
@@ -36790,6 +36792,14 @@ allocation_done:
     {
         *ret = base;
         *size_ptr = size;
+    }
+    else if (ios_low_reserve_taken( status, (ULONG_PTR)*ret, type ))
+    {
+        static int said;
+        if (__atomic_fetch_add( &said, 1, __ATOMIC_RELAXED ) < 4)
+            dprintf( 2, "[low-reserve-taken] %p+%#lx is below the 4 GB iOS keeps free: answered as a taken address, not as "
+                     "out of memory\n", *ret, (unsigned long)size );
+        return STATUS_CONFLICTING_ADDRESSES;
     }
     else if (status == STATUS_NO_MEMORY)
         ERR( "out of memory for allocation, base %p size %08lx\n", base, size );

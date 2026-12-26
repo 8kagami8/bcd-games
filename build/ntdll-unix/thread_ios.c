@@ -3871,6 +3871,8 @@ NTSTATUS WINAPI NtTerminateThread( HANDLE handle, LONG exit_code )
 }
 
 
+#include "ios_refusals.h"
+
 /******************************************************************************
  *              NtQueueApcThreadEx2  (NTDLL.@)
  */
@@ -3881,6 +3883,8 @@ NTSTATUS WINAPI NtQueueApcThreadEx2( HANDLE handle, HANDLE reserve_handle, ULONG
     union apc_call call;
 
     TRACE( "%p %p %#x %p %p %p %p.\n", handle, reserve_handle, flags, func, (void *)arg1, (void *)arg2, (void *)arg3 );
+
+    if (func && ios_apc_context_refused( flags )) return STATUS_INVALID_PARAMETER;
 
     SERVER_START_REQ( queue_apc )
     {
