@@ -2099,6 +2099,8 @@ static NTSTATUS sock_transmit( HANDLE handle, HANDLE event, PIO_APC_ROUTINE apc,
 }
 
 
+#include "ios_dualstack_opt.h"
+
 static NTSTATUS do_getsockopt( HANDLE handle, IO_STATUS_BLOCK *io, int level,
                                int option, void *out_buffer, ULONG out_size )
 {
@@ -2111,7 +2113,7 @@ static NTSTATUS do_getsockopt( HANDLE handle, IO_STATUS_BLOCK *io, int level,
     if ((status = server_get_unix_fd( handle, 0, &fd, &needs_close, NULL, NULL )))
         return status;
 
-    ret = getsockopt( fd, level, option, out_buffer, &len );
+    ret = ios_host_getsockopt( fd, level, option, out_buffer, &len );
     /* On iOS, Madeira maps anonymous RWX memory as an RX view with a separate RW alias (W^X): the kernel cannot write
      * such a buffer (EFAULT, so WSAEFAULT where Windows succeeds), while a store into it is redirected to the alias.
      * BCD: the local copy is taken only then, where the call failed before; every other call is the direct one above,
@@ -2119,7 +2121,7 @@ static NTSTATUS do_getsockopt( HANDLE handle, IO_STATUS_BLOCK *io, int level,
     if (ret && errno == EFAULT)
     {
         len = min( out_size, sizeof(local) );
-        if (!(ret = getsockopt( fd, level, option, local, &len ))) copy = 1;
+        if (!(ret = ios_host_getsockopt( fd, level, option, local, &len ))) copy = 1;
     }
     err = errno;
     if (needs_close) close( fd );
@@ -2144,7 +2146,7 @@ static NTSTATUS do_setsockopt( HANDLE handle, IO_STATUS_BLOCK *io, int level,
     if ((status = server_get_unix_fd( handle, 0, &fd, &needs_close, NULL, NULL )))
         return status;
 
-    ret = setsockopt( fd, level, option, optval, optlen );
+    ret = ios_host_setsockopt( fd, level, option, optval, optlen );
     if (needs_close) close( fd );
     if (ret) return sock_errno_to_status( errno );
     if (io) io->Status = STATUS_SUCCESS;
