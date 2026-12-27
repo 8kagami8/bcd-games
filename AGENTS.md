@@ -200,6 +200,9 @@ make check
 
 ### Checks
 
+- Tests compile the production source, whole files at a time. Do not cut functions out of a source file as text (`text.index(…)` and a slice, a regular expression): it breaks on a rename or a reformat, and it tests a fragment, not the file the app is built from. When the code under test sits in a large file, move it to a small `.h` or `.c` that the app and the test both use.
+- Write new tests of Swift and C logic with Swift Testing (`tests/swift`). Python (`tests/host`) is for inspecting built binaries, validating shipped data, running tools, and Windows code under the Docker Wine.
+- Many tests in `tests/host` still cut functions out. Move such a test when you change the code it covers, not in bulk: large moves in the engine's files make upstream changes harder to take. Delete it instead when it covers a failure that can no longer happen, or only a log line's wording.
 - `mk/checks.txt` holds the checks, one `## <name>` block of shell commands each. `mk/check.py` runs them in parallel after `mk/env.sh` (logs in `build/logs/check/NNN.log`).
 - `mk/check-tools.sh` runs first and makes what the checks need besides the build: ffmpeg, LLVM 15 and dxc for the Mac, winedump, the Wine Mono archive, and two Docker images. `bcd-host-wine` (`tests/host/wine`) is Wine for arm64 Linux with FEX and runs x86-64 and ARM64EC Windows code (`tests/host/host_wine.py`); `bcd-host-amd64` (`tests/host/amd64`) is x86-64 Linux.
 - `tests/swift` is a Swift package that tests plain Swift files of the app on the Mac with Swift Testing. To test a file that compiles without the rest of the app, add a symbolic link to it in `tests/swift/Sources/MadeiraCore` and its tests in `tests/swift/Tests/MadeiraCoreTests`; `mk/checks.txt` needs no new entry. `Sources/MadeiraWinios` builds `app/Madeira/Winios/WiniosGamepad.c`. `Sources/MadeiraMidi` builds the MIDI driver and synthesizer of `build/ntdll-unix` (C and Objective-C) for `Tests/MadeiraMidiTests`.
