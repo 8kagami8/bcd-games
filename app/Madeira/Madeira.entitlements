@@ -17,6 +17,11 @@
 	     the HUD: the ceiling there is measured, not assumed. -->
 	<key>com.apple.developer.kernel.increased-debugging-memory-limit</key>
 	<true/>
+	<!-- BCD's VPN (app/MadeiraVPN), which the JIT helper reaches this device through. -->
+	<key>com.apple.developer.networking.networkextension</key>
+	<array>
+		<string>packet-tunnel-provider</string>
+	</array>
 	<key>com.apple.security.cs.allow-jit</key>
 	<true/>
 	<key>get-task-allow</key>

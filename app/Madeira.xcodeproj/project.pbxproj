@@ -265,7 +265,6 @@
 		A1000B66 /* BCDDockLive.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000B66 /* BCDDockLive.swift */; };
 		B1000041 /* libmadeira_rppairing.a in Frameworks */ = {isa = PBXBuildFile; fileRef = B2000041 /* libmadeira_rppairing.a */; };
 		B1000004 /* madeira-jit.js in Resources */ = {isa = PBXBuildFile; fileRef = B2000004 /* madeira-jit.js */; };
-		B1000051 /* Madeira JIT.shortcut in Resources */ = {isa = PBXBuildFile; fileRef = B2000051 /* Madeira JIT.shortcut */; };
 		B1000005 /* ExtensionFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B2000010 /* ExtensionFoundation.framework */; settings = {ATTRIBUTES = (Weak, ); }; };
 		B1000010 /* MadeiraJITHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000020 /* MadeiraJITHelper.swift */; };
 		B1000011 /* JITBuiltInMessages.swift in Helper Sources */ = {isa = PBXBuildFile; fileRef = B2000003 /* JITBuiltInMessages.swift */; };
@@ -485,6 +484,9 @@
 		A1000401 /* GuestDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000401 /* GuestDisplay.swift */; };
 		A30972F13DC1D583109676F1 /* MemoryHost.m in Sources */ = {isa = PBXBuildFile; fileRef = 5AD9AA30E0294BF16811DD39 /* MemoryHost.m */; };
 		A1000260 /* PadKeyboardMouse.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000260 /* PadKeyboardMouse.swift */; };
+		B1000060 /* PacketTunnelProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000060 /* PacketTunnelProvider.swift */; };
+		B1000061 /* LoopbackPacket.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000061 /* LoopbackPacket.swift */; };
+		B1000062 /* MadeiraVPN.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B2000064 /* MadeiraVPN.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -501,6 +503,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = B5000001;
 			remoteInfo = MadeiraJITHelper;
+		};
+		B3000060 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A6000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B5000060;
+			remoteInfo = MadeiraVPN;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -533,6 +542,7 @@
 			dstSubfolderSpec = 13;
 			files = (
 				1686FBF2209ABE0E71A12807 /* MadeiraMemoryHost.appex in Embed Foundation Extensions */,
+				B1000062 /* MadeiraVPN.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -814,7 +824,6 @@
 		B2000041 /* libmadeira_rppairing.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = libmadeira_rppairing.a; sourceTree = "<group>"; };
 		B2000042 /* MadeiraRPPairing.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MadeiraRPPairing.h; sourceTree = "<group>"; };
 		B2000004 /* madeira-jit.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "madeira-jit.js"; sourceTree = "<group>"; };
-		B2000051 /* Madeira JIT.shortcut */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Madeira JIT.shortcut"; sourceTree = "<group>"; };
 		B2000010 /* ExtensionFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ExtensionFoundation.framework; path = System/Library/Frameworks/ExtensionFoundation.framework; sourceTree = SDKROOT; };
 		B2000020 /* MadeiraJITHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MadeiraJITHelper.swift; sourceTree = "<group>"; };
 		B2000021 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -1048,6 +1057,11 @@
 		B31D214EB6F64F7E730134B5 /* MemoryHostTest.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = MemoryHostTest.m; sourceTree = "<group>"; };
 		D80FB04E72418784BED70CF4 /* MadeiraMemoryHost.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MadeiraMemoryHost.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		A2000260 /* PadKeyboardMouse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PadKeyboardMouse.swift"; sourceTree = "<group>"; };
+		B2000060 /* PacketTunnelProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PacketTunnelProvider.swift; sourceTree = "<group>"; };
+		B2000061 /* LoopbackPacket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoopbackPacket.swift; sourceTree = "<group>"; };
+		B2000062 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B2000063 /* MadeiraVPN.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MadeiraVPN.entitlements; sourceTree = "<group>"; };
+		B2000064 /* MadeiraVPN.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MadeiraVPN.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1134,6 +1148,7 @@
 			children = (
 				A4000002 /* Madeira */,
 				B4000001 /* MadeiraJITHelper */,
+				B4000060 /* MadeiraVPN */,
 				A4000004 /* Libraries */,
 				A4000003 /* Products */,
 				75988BD89887FB0F76C5F7E9 /* Frameworks */,
@@ -1571,7 +1586,6 @@
 				A2000B66 /* BCDDockLive.swift */,
 				B2000042 /* MadeiraRPPairing.h */,
 				B2000004 /* madeira-jit.js */,
-				B2000051 /* Madeira JIT.shortcut */,
 				A2000021 /* nls */,
 				A20009A1 /* fonts-ja */,
 				A20009AA /* fonts-zh */,
@@ -1616,6 +1630,7 @@
 				A2000009 /* Madeira.app */,
 				D80FB04E72418784BED70CF4 /* MadeiraMemoryHost.appex */,
 				B2000022 /* MadeiraJITHelper.appex */,
+				B2000064 /* MadeiraVPN.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -1684,6 +1699,17 @@
 			path = MadeiraJITHelper;
 			sourceTree = "<group>";
 		};
+		B4000060 /* MadeiraVPN */ = {
+			isa = PBXGroup;
+			children = (
+				B2000060 /* PacketTunnelProvider.swift */,
+				B2000061 /* LoopbackPacket.swift */,
+				B2000062 /* Info.plist */,
+				B2000063 /* MadeiraVPN.entitlements */,
+			);
+			path = MadeiraVPN;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -1722,6 +1748,7 @@
 			dependencies = (
 				EBD383F4060AA06F203FA32B /* PBXTargetDependency */,
 				B3000006 /* PBXTargetDependency */,
+				B3000061 /* PBXTargetDependency */,
 			);
 			name = Madeira;
 			productName = Madeira;
@@ -1743,6 +1770,21 @@
 			name = MadeiraJITHelper;
 			productName = MadeiraJITHelper;
 			productReference = B2000022 /* MadeiraJITHelper.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		B5000060 /* MadeiraVPN */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B7000060 /* Build configuration list for PBXNativeTarget "MadeiraVPN" */;
+			buildPhases = (
+				B3000062 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MadeiraVPN;
+			productName = MadeiraVPN;
+			productReference = B2000064 /* MadeiraVPN.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
@@ -1781,6 +1823,7 @@
 				A5000001 /* Madeira */,
 				0EE299295F380151C9B3BFFA /* MadeiraMemoryHost */,
 				B5000001 /* MadeiraJITHelper */,
+				B5000060 /* MadeiraVPN */,
 			);
 		};
 /* End PBXProject section */
@@ -1813,7 +1856,6 @@
 				BCDA50010000000000000004 /* aspect-ratio-catalog.json in Resources */,
 				A1000910 /* Assets.xcassets in Resources */,
 				B1000004 /* madeira-jit.js in Resources */,
-				B1000051 /* Madeira JIT.shortcut in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2310,6 +2352,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B3000062 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B1000060 /* PacketTunnelProvider.swift in Sources */,
+				B1000061 /* LoopbackPacket.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -2323,6 +2374,11 @@
 			isa = PBXTargetDependency;
 			target = B5000001 /* MadeiraJITHelper */;
 			targetProxy = B3000001 /* PBXContainerItemProxy */;
+		};
+		B3000061 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B5000060 /* MadeiraVPN */;
+			targetProxy = B3000060 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -2566,9 +2622,6 @@
 					"$(inherited)",
 					"-framework",
 					StikJIT,
-					"$(SRCROOT)/Madeira/libmadeira_rppairing.a",
-					"-framework",
-					SystemConfiguration,
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "$(MADEIRA_BUNDLE_IDENTIFIER).JITHelper";
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -2600,13 +2653,54 @@
 					"$(inherited)",
 					"-framework",
 					StikJIT,
-					"$(SRCROOT)/Madeira/libmadeira_rppairing.a",
-					"-framework",
-					SystemConfiguration,
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "$(MADEIRA_BUNDLE_IDENTIFIER).JITHelper";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		B8000060 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = MadeiraVPN/MadeiraVPN.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 4;
+				DEVELOPMENT_TEAM = V8NU3FX3TL;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = MadeiraVPN/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 0.1.3;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(MADEIRA_BUNDLE_IDENTIFIER).VPN";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		B8000061 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = MadeiraVPN/MadeiraVPN.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 4;
+				DEVELOPMENT_TEAM = V8NU3FX3TL;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = MadeiraVPN/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 0.1.3;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(MADEIRA_BUNDLE_IDENTIFIER).VPN";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_VERSION = 5.0;
@@ -2649,6 +2743,15 @@
 			buildConfigurations = (
 				B8000001 /* Debug */,
 				B8000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B7000060 /* Build configuration list for PBXNativeTarget "MadeiraVPN" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B8000060 /* Debug */,
+				B8000061 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

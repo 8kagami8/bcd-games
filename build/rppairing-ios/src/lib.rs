@@ -24,8 +24,6 @@ use idevice::remote_pairing::{PairableHost, PairableHostInfo, RpPairingFile, RpP
 use tokio::sync::Notify;
 use tokio::task::JoinSet;
 
-mod loopback;
-
 /// iOS shows the host as a computer; keep this a Mac model identifier.
 const HOST_MODEL: &str = "Mac17,7";
 

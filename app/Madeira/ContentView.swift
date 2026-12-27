@@ -1348,7 +1348,6 @@ struct ContentView: View {
             } message: { Text(library.cloudNotice?.message ?? "") }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
                 library.refreshFlag()
-                _ = WireGuardLoopback.shared.ensure()
                 if library.current == nil { MetalHostView.shared.isHidden = true }
             }
             .onAppear {
@@ -1413,10 +1412,10 @@ struct ContentView: View {
     }
 
     private func enableJIT() {
-        // Explains why JIT cannot be enabled on a copy signed without get-task-allow; 0 opens StikDebug regardless.
+        // Explains why JIT cannot be enabled on a copy signed without get-task-allow; 0 tries regardless.
         // A debugger can attach only to a process whose signature carries
         // get-task-allow (a development signature). A copy signed with a
-        // distribution or enterprise certificate lacks it, StikDebug can never
+        // distribution or enterprise certificate lacks it, a debugger can never
         // attach, and CS_DEBUGGED never appears however often this is tapped.
         if !SigningStatus.current.debuggable, MadeiraConfig.flag("MADEIRA_JIT_SIGNING_CHECK") {
             jitStatus = .unavailable
@@ -1428,7 +1427,7 @@ struct ContentView: View {
             return
         }
         jitStatus = .testing
-        logStore.log("Requesting JIT with \(jitCoordinator.resolvedMethod.title)...")
+        logStore.log("Requesting JIT...")
 
         jitCoordinator.enable { result in
             switch result {
@@ -1468,10 +1467,8 @@ struct ContentView: View {
     }
 
     /// Whether a launch may ask for the JIT pool. `then` makes Play
-    /// enable JIT itself (the same flow as Enable JIT, LocalDevVPN and the Madeira JIT
-    /// shortcut included) and start the game once the debugger is attached; that also
-    /// covers CS_DEBUGGED set with no debugger attached (JIT enabled from StikDebug's
-    /// own list, which attaches and leaves). Without `then`, the library offers
+    /// enable JIT itself (the same flow as Enable JIT, BCD's VPN included) and start the game once the debugger is attached; that also
+    /// covers CS_DEBUGGED set with no debugger attached (JIT enabled outside BCD). Without `then`, the library offers
     /// Madeira's Enable JIT instead of starting a launch that cannot get its pool.
     private func jitReadyForLaunch(entry: UUID? = nil, then launch: (() -> Void)? = nil) -> Bool {
         if StikJITHelper.ready { return true }
@@ -1813,7 +1810,7 @@ struct ContentView: View {
         }
 
         // Night round 2026-11-11 (M7): the JIT method as the main thread reads it (the pool request's log fields and its caption rule use it).
-        StikJITHelper.noteRequestMethod(jitCoordinator.requestMethod)   // round 660 (M138): the method that attached, not the one an attach would use
+        StikJITHelper.noteRequestMethod(attachedByBCD: jitCoordinator.attachedByBCD)
 
         // Pause UI flushing — prevents ALL SwiftUI re-renders during Wine execution,
         // so zero main thread hang time accumulates while debugger is attached
@@ -2491,7 +2488,7 @@ struct ContentView: View {
                 // and its heartbeat as a finished session does.
                 DispatchQueue.main.async { bcd_wine_set_ws_log_quiet(0); heartbeat.invalidate() }
                 // A library session that never started returns to the library.
-                WireGuardLoopback.stopRelayAsync()
+                JITTunnel.disconnectAsync()
                 let offerJIT = reason == StikJITHelper.noDebuggerMessage
                 DispatchQueue.main.async { LibraryModel.shared.launchFailed(reason, offerJIT: offerJIT) }
                 return
@@ -2537,12 +2534,8 @@ struct ContentView: View {
 
             winiosPhase("detach-done")
 
-            // The Madeira JIT shortcut turned Cellular Data off or connected LocalDevVPN
-            // for this JIT (JITNetwork.swift). The pool is mapped and the debugger is
-            // gone, so put them back now: running the shortcut leaves Madeira for a
-            // moment, which is safe only before Wine starts drawing.
-            WireGuardLoopback.stopRelayAsync()
-            JITNetworkShortcut.restoreBlocking()
+            // The pool is mapped and the debugger is gone: BCD's VPN has done its part.
+            JITTunnel.disconnectAsync()
 
             // Step 2: Start wineserver
             self.startWineserver()

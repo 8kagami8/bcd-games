@@ -71,7 +71,7 @@ func expect(_ c: Bool, _ what: String) { if !c { failed += 1; print("FAIL " + wh
 // Readiness with CS_DEBUGGED set.
 let R = StikJITHelper.readiness
 expect(R(true, false, true), "a debugger attached (the everyday path): ready")
-expect(!R(true, false, false), "attached and left (StikDebug's app list): not ready")
+expect(!R(true, false, false), "attached and left: not ready")
 expect(R(true, true, false), "after the early detach, this run's pool: still ready (b0ab3a3's case)")
 expect(R(false, false, false), "MADEIRA_JIT_ATTACH_CHECK=0: CS_DEBUGGED alone, as before")
 // One poll of Enable JIT's wait.

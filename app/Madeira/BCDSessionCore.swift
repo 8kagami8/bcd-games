@@ -144,7 +144,7 @@ struct BCDCrashOffer: Equatable {
         if background, let seconds, seconds < BCDCrashRules.shortStart {
             return "BCD went to the background \(seconds) seconds after you pressed Play, while \(title) was still starting. iOS pauses a game that "
                 + "is started and left, and may close it. Stay in BCD until the game's picture shows. If something took you away (a sign-in, "
-                + "StikDebug for JIT), come back and press Play again.\n\nYou can still send the log. Before it leaves the device BCD takes out "
+                + "say), come back and press Play again.\n\nYou can still send the log. Before it leaves the device BCD takes out "
                 + "folder paths, user names, e-mail and IP addresses."
         }
         let played = minutes < 1 ? "" : " after about \(minutes) minute\(minutes == 1 ? "" : "s")"

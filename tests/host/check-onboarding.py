@@ -41,11 +41,6 @@ import Foundation
         expect(R.steps(signIn: true, dock: false) == [.welcome, .jit, .signIn, .done],
                "without Dock: JIT and sign-in, no components page")
         expect(R.steps(signIn: false, dock: true) == full, "Dock keeps the sign-in page after JIT (it needs a sign-in)")
-        expect(R.steps(signIn: true, dock: true, localDevVPN: true) == [.welcome, .localDevVPN, .jit, .signIn, .dockClient, .done]
-               && R.steps(signIn: false, dock: false, localDevVPN: true) == [.welcome, .localDevVPN, .jit, .done],
-               "LocalDevVPN missing: its page comes first, before JIT")
-        expect(R.position(of: .localDevVPN, in: [.welcome, .localDevVPN, .jit, .done])! == (1, 2)
-               && R.Step.localDevVPN.rawValue == "localdevvpn", "LocalDevVPN's page counts as step 1")
         expect(R.steps(signIn: false, dock: false) == [.welcome, .jit, .done],
                "JIT remains when Steam setup is unavailable")
         // Wine Mono (revision 3): offered when this device has none, before done; after an
@@ -61,8 +56,8 @@ import Foundation
                "revision 4 adds the VC++ runtime page, shown after an update only where the runtime is missing")
         expect(R.steps(signIn: true, dock: true, wineMono: true) == [.welcome, .jit, .signIn, .dockClient, .wineMono, .done],
                "Wine Mono's page comes last, before done")
-        expect(R.steps(signIn: true, dock: true, localDevVPN: true, wineMono: true, since: 2) == [.welcome, .wineMono, .done]
-               && R.steps(signIn: true, dock: true, localDevVPN: true, wineMono: true, since: 1) == [.welcome, .localDevVPN, .wineMono, .done],
+        expect(R.steps(signIn: true, dock: true, wineMono: true, since: 2) == [.welcome, .wineMono, .done]
+               && R.steps(signIn: true, dock: true, wineMono: true, since: 1) == [.welcome, .wineMono, .done],
                "after an update only the pages added since the revision seen")
         expect(!R.shouldShow(seen: 2, enabled: true, steps: R.steps(signIn: true, dock: true, wineMono: false, since: 2))
                && R.shouldShow(seen: 2, enabled: true, steps: R.steps(signIn: true, dock: true, wineMono: true, since: 2))
@@ -72,10 +67,10 @@ import Foundation
                && !R.hasSetup([.welcome, .done]), "hasSetup")
 
         // Night round 2026-11-11 (A1 S8; HZCYB2, C4X44R, WMCY7N): a copy signed without get-task-allow has the welcome page (with its message) and done.
-        expect(R.steps(signIn: true, dock: true, localDevVPN: true, wineMono: true, vcRuntime: true, debuggable: false) == [.welcome, .done]
+        expect(R.steps(signIn: true, dock: true, wineMono: true, vcRuntime: true, debuggable: false) == [.welcome, .done]
                && R.steps(signIn: true, dock: true, debuggable: false, since: 2) == [.welcome, .done]
                && R.steps(signIn: true, dock: true, debuggable: true) == full && R.steps(signIn: true, dock: true) == full,
-               "no get-task-allow: only welcome and done (no LocalDevVPN, JIT, sign-in, Dock client, Wine Mono or VC++ page); a debuggable copy keeps its pages")
+               "no get-task-allow: only welcome and done (no JIT, sign-in, Dock client, Wine Mono or VC++ page); a debuggable copy keeps its pages")
         expect(R.hasSetup([.welcome, .done], debuggable: false) && !R.hasSetup([.welcome, .done], debuggable: true) && !R.hasSetup([.welcome, .done])
                && R.hasSetup(full, debuggable: true), "hasSetup: a copy that cannot use JIT has a message to show")
         expect(R.shouldShow(seen: 0, enabled: true, steps: [.welcome, .done], debuggable: false)

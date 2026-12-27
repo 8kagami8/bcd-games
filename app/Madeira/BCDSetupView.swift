@@ -15,8 +15,7 @@ import UniformTypeIdentifiers
 
 /// BCD's first-run setup (2026-10-18): BCD's own look (BCDStyle) and wording over the setup
 /// steps OnboardingRules and OnboardingModel (Onboarding.swift) define. The steps and
-/// what each does are unchanged: LocalDevVPN, the JIT method (built-in pairing, a
-/// pairing file, StikDebug) and the JIT shortcut, Steam sign-in, Valve's client files
+/// what each does are unchanged: pairing for JIT, Steam sign-in, Valve's client files
 /// for BCD Dock, Wine Mono. Every step can be put off; Settings › JIT and Settings ›
 /// Steam reopen the whole setup. Log tag: [onboarding] (no names, tokens or paths).
 struct OnboardingView: View {
@@ -25,25 +24,11 @@ struct OnboardingView: View {
     @ObservedObject private var pairing = OnDevicePairing.shared
     @ObservedObject private var signIn = SteamSignInModel.shared
     @ObservedObject private var dock = MadeiraDockModel.shared
-    @ObservedObject private var shortcut = JITNetworkShortcut.shared
     @ObservedObject private var mono = WineMonoModel.shared
     @ObservedObject private var vcrt = VCRuntime.shared
     @State private var showSignIn = false
     /// For BCD's pairing panel (BCDJIT.swift); setup is touch only, so it reads no controller.
     @StateObject private var pairingFocus = BCDFocus(watchControllers: false)
-    @State private var importingPairingFile = false
-    @State private var pairingImportError: String?
-    @State private var jitPath: JITSetupPath?
-    /// Checked again whenever BCD returns to the front (from the App Store, say).
-    @State private var localDevVPNInstalled = LocalDevVPN.isInstalled
-    @Environment(\.scenePhase) private var scenePhase
-
-    enum JITSetupPath: String {
-        case onDevice = "in-app", pairingFile = "pairing-file", stikDebug = "stikdebug"
-        /// After a method is set up (iOS 27): the JIT shortcut, on its own page.
-        case shortcut
-    }
-
     private var device: String { UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone" }
 
     var body: some View {
@@ -57,7 +42,6 @@ struct OnboardingView: View {
                         }
                         switch model.step {
                         case .welcome: welcome
-                        case .localDevVPN: localDevVPNPage
                         case .jit: jitPage
                         case .signIn: signInPage
                         case .dockClient: dockClientPage
@@ -68,7 +52,6 @@ struct OnboardingView: View {
                     }
                     .padding(.horizontal, 24).padding(.vertical, 28)
                     .frame(maxWidth: 560, alignment: .leading).frame(maxWidth: .infinity)
-                    .animation(.default, value: jitPath)
                     .animation(.default, value: pairing.phase)
                 }
             }
@@ -78,29 +61,10 @@ struct OnboardingView: View {
         .preferredColorScheme(BCDEdition.colorScheme)
         .interactiveDismissDisabled()
         .sheet(isPresented: $showSignIn) { BCDSteamSignInSheet() }   // BCD's own sign-in (BCDAccountsLive.swift)
-        .fileImporter(isPresented: $importingPairingFile,
-                      allowedContentTypes: [.propertyList, .data]) { result in
-            switch result {
-            case .success(let url):
-                jit.importPairingFile(url)
-                if jit.pairingImported {
-                    jit.method = .builtIn
-                    pairingImportError = nil
-                    LogStore.shared.log("[onboarding] JIT method=built-in pairing=imported")
-                }
-            case .failure(let failure):
-                pairingImportError = failure.localizedDescription
-                LogStore.shared.log("[onboarding] pairing import failed")
-            }
-        }
         .onAppear {
             jit.refreshPairingStatus()
             signIn.refresh()
             dock.refresh()
-            localDevVPNInstalled = LocalDevVPN.isInstalled
-        }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active { localDevVPNInstalled = LocalDevVPN.isInstalled }
         }
     }
 
@@ -203,8 +167,7 @@ struct OnboardingView: View {
             if OnboardingModel.debuggable {
                 let pages = model.steps
                 let offered: [LocalizedStringKey] =
-                    (pages.contains(.localDevVPN) ? ["Set up a local connection for JIT"] : [])
-                    + (pages.contains(.jit) ? ["Pick how this device turns on JIT"] : [])
+                    (pages.contains(.jit) ? ["Pair this device with BCD, for JIT"] : [])
                     + (pages.contains(.signIn) ? ["Connect your Steam account"] : [])
                     + (pages.contains(.dockClient) ? ["Fetch the Steam client files that BCD Dock needs"] : [])
                     + (pages.contains(.wineMono) ? ["Add Wine Mono for games made with .NET"] : [])
@@ -219,234 +182,43 @@ struct OnboardingView: View {
         }
     }
 
-    /// This page is offered when setup could not find LocalDevVPN.
-    private var localDevVPNPage: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            header("Local connection", symbol: "network")
-            Text("BCD's JIT helpers use a compatible local VPN to reach this \(device). If you already have a working connection, continue and test it in Settings › JIT.")
-                .font(BCDStyle.body(17)).fixedSize(horizontal: false, vertical: true)
-            if localDevVPNInstalled {
-                status("LocalDevVPN is available")
-                primary("Continue", symbol: "arrow.right") { model.next() }
-            } else {
-                note("If you previously downloaded LocalDevVPN, try redownloading it from your App Store account.", symbol: "arrow.down.app")
-                primary("Continue", symbol: "arrow.right") { model.next() }
-                secondary("Redownload help") {
-                    UIApplication.shared.open(LocalDevVPN.redownloadHelp)
-                }
-            }
-        }
-    }
-
-    // JIT: pick one of three methods, then follow its numbered steps.
-
-    private var pairedOnDevice: Bool { jit.pairingImported && jit.pairingSource == .onDevice }
-    private var fileImported: Bool { jit.pairingImported && jit.pairingSource == .imported }
-
-    @ViewBuilder private var jitPage: some View {
-        switch jitPath {
-        case nil: jitChoices
-        case .onDevice: onDeviceGuide
-        case .pairingFile: pairingFileGuide
-        case .stikDebug: stikDebugGuide
-        case .shortcut: shortcutPage
-        }
-    }
-
-    private var jitChoices: some View {
+    private var jitPage: some View {
         VStack(alignment: .leading, spacing: 20) {
             header("Turn on JIT", symbol: "bolt.fill")
-            Text("Windows games are made of x86 code that BCD translates while they run, and iOS only allows that with JIT. Choose how this \(device) will get it.")
+            Text("Windows games are made of x86 code that BCD translates while they run, and iOS only allows that with JIT. Pair this \(device) with BCD once; after that, Play turns JIT on by itself.")
                 .font(BCDStyle.body(17)).fixedSize(horizontal: false, vertical: true)
-            VStack(spacing: 12) {
-                jitChoice("Built-in", symbol: "iphone.radiowaves.left.and.right",
-                          detail: pairedOnDevice ? "This \(device) is paired."
-                              : "Pair once in Settings. No computer involved.",
-                          done: pairedOnDevice) { choose(.onDevice) }
-                jitChoice("Built-in, with a pairing file", symbol: "doc.badge.plus",
-                          detail: fileImported ? "Pairing file added." : "Bring a pairing file made on a computer.",
-                          done: fileImported) { choose(.pairingFile) }
-                jitChoice("StikDebug", symbol: "ant",
-                          detail: "Let the StikDebug app switch JIT on.",
-                          done: jit.method == .stikDebug) { choose(.stikDebug) }
-            }
-            secondary("Decide later") { model.next() }
-        }
-    }
-
-    private var onDeviceGuide: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            header("Pair this \(device)", symbol: "iphone.radiowaves.left.and.right")
             VStack(alignment: .leading, spacing: 16) {
                 point(1, "Connect to Wi-Fi, tap **Start pairing**, and allow access to the local network.",
-                      done: pairing.phase != .idle || pairedOnDevice)
+                      done: pairing.phase != .idle || jit.paired)
                 point(2, "In Settings › Privacy & Security › Developer Mode, scroll to the bottom and tap **Pair with \(OnDevicePairing.hostName)**.",
-                      done: pairing.isShowingPin || pairedOnDevice)
+                      done: pairing.isShowingPin || jit.paired)
                 point(3, "Type in the code BCD shows you. You'll also find it in the banner at the top of the screen and in a notification.",
-                      done: pairedOnDevice)
+                      done: jit.paired)
             }
             .bcdCard(padding: 18)
-            if pairedOnDevice {
+            note("The first time JIT is turned on, iOS asks to add BCD's VPN. It only connects this \(device) to itself.", symbol: "network")
+            if jit.paired {
                 status("This \(device) is paired")
-                vpnNote
-                primary("Continue", symbol: "arrow.right") { useBuiltIn() }
+                primary("Continue", symbol: "arrow.right") { model.next() }
                 secondary("Pair again") { startPairing() }
             } else {
                 primary("Start pairing", symbol: "dot.radiowaves.left.and.right") { startPairing() }
                     .disabled(pairing.active)
-                BCDJITPairingPanel(run: BCDJITLive.pairingRun(), idPrefix: "setup.jit.") { pairing.cancel() }
-                    .environmentObject(pairingFocus)
             }
-            secondary("See the other methods") { leaveGuide() }
-        }
-    }
-
-    private var pairingFileGuide: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            header("Add a pairing file", symbol: "doc.badge.plus")
-            VStack(alignment: .leading, spacing: 16) {
-                point(1, "Create this \(device)'s pairing file on a computer by following the [StikDebug pairing-file guide](https://github.com/StikDebug/StikDebug-Guide/blob/main/pairing_file.md).",
-                      done: fileImported)
-                point(2, "Move it onto this \(device) through Files or AirDrop.", done: fileImported)
-                point(3, "Tap **Choose pairing file** and select it.", done: fileImported)
-            }
-            .bcdCard(padding: 18)
-            note("BCD stores the pairing file in this \(device)'s Keychain.", symbol: "lock.fill")
-            if fileImported {
-                status("Pairing file added")
-                vpnNote
-                primary("Continue", symbol: "arrow.right") { useBuiltIn() }
-                secondary("Pick a different file") { importPairingFile() }
-            } else {
-                primary("Choose pairing file", symbol: "folder") { importPairingFile() }
-            }
-            if let error = pairingImportError ?? jit.error {
-                failure(error)
-            }
-            secondary("See the other methods") { leaveGuide() }
-        }
-    }
-
-    private var stikDebugGuide: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            header("Use StikDebug", symbol: "ant")
-            VStack(alignment: .leading, spacing: 16) {
-                point(1, "Install [StikDebug](https://github.com/StikDebug/StikDebug/releases/latest) and add this \(device)'s pairing file to it.")
-                point(2, "Connect your local VPN and use **Test** in **Settings › JIT** to check it.")
-                point(3, "Each time you play, BCD hands over to StikDebug for JIT and then comes back on its own.")
-            }
-            .bcdCard(padding: 18)
-            primary("Use StikDebug", symbol: "arrow.right") {
-                jit.method = .stikDebug
-                LogStore.shared.log("[onboarding] JIT method=StikDebug")
-                finishJIT()
-            }
-            secondary("See the other methods") { leaveGuide() }
-        }
-    }
-
-    /// Users without the optional LocalDevVPN shortcut connect their VPN separately.
-    @ViewBuilder private var vpnNote: some View {
-        if !localDevVPNInstalled || getenv("LC_HOME_PATH") != nil {
-            note("Connect your local VPN and use **Test** in **Settings › JIT** before starting a game.",
-                 symbol: "network")
-        }
-    }
-
-    private func jitChoice(_ title: String, symbol: String, detail: String, done: Bool, enabled: Bool = true,
-                           action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 14) {
-                Image(systemName: symbol).font(.system(size: 22, weight: .semibold))
-                    .foregroundStyle(BCDStyle.glow).frame(width: 36)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(title).font(BCDStyle.heading(17)).foregroundStyle(BCDStyle.text)
-                    Text(detail).font(BCDStyle.body(14)).foregroundStyle(BCDStyle.textSoft)
-                        .fixedSize(horizontal: false, vertical: true)
+            BCDJITPairingPanel(run: BCDJITLive.pairingRun(), idPrefix: "setup.jit.") { pairing.cancel() }
+                .environmentObject(pairingFocus)
+            if !jit.paired {
+                secondary("Decide later") {
+                    if pairing.active { pairing.cancel() }
+                    model.next()
                 }
-                Spacer(minLength: 8)
-                Image(systemName: done ? "checkmark.circle.fill" : "chevron.right")
-                    .foregroundStyle(done ? BCDStyle.mint : BCDStyle.textSoft)
             }
-            .bcdCard(padding: 16)
-            .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
-        .buttonStyle(.plain).disabled(!enabled).opacity(enabled ? 1 : 0.45)
-    }
-
-    private func choose(_ way: JITSetupPath) {
-        pairingImportError = nil
-        LogStore.shared.log("[onboarding] JIT way=\(way.rawValue)")
-        jitPath = way
-    }
-
-    private func leaveGuide() {
-        if pairing.active { pairing.cancel() }
-        jitPath = nil
     }
 
     private func startPairing() {
-        pairingImportError = nil
         LogStore.shared.log("[onboarding] JIT in-app pairing started")
         pairing.start()
-    }
-
-    private func importPairingFile() {
-        pairingImportError = nil
-        importingPairingFile = true
-    }
-
-    private func useBuiltIn() {
-        jit.method = .builtIn
-        LogStore.shared.log("[onboarding] JIT method=built-in")
-        finishJIT()
-    }
-
-    /// Offer the legacy shortcut only where LocalDevVPN and the callback are available.
-    private func finishJIT() {
-        if localDevVPNInstalled, getenv("LC_HOME_PATH") == nil, JITShortcutFile.url != nil {
-            jitPath = .shortcut
-        } else {
-            model.next()
-        }
-    }
-
-    /// The JIT shortcut (iOS 27; JITShortcutFile), on its own page so each JIT guide fits
-    /// on one screen. Added from its iCloud link (straight to Add Shortcut) or, offline,
-    /// from the local copy through the share sheet; then switched on. It drives
-    /// LocalDevVPN with LocalDevVPN's own Shortcuts action.
-    private var shortcutPage: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            header("Make it automatic", symbol: "bolt.horizontal.circle")
-            Text("The JIT shortcut takes care of the network for you. When you tap Enable JIT it connects LocalDevVPN, switches Cellular Data off if there's no Wi-Fi, and puts both back, together with any VPN you had on, as soon as the game is running.")
-                .font(BCDStyle.body(17)).fixedSize(horizontal: false, vertical: true)
-            VStack(alignment: .leading, spacing: 16) {
-                point(1, "Keep **LocalDevVPN** installed for the shortcut.", done: localDevVPNInstalled)
-                point(2, "Tap **Add the shortcut**, then **Add Shortcut** in the Shortcuts app.")
-                point(3, "Switch on **Use for JIT** below.", done: shortcut.enabled)
-            }
-            .bcdCard(padding: 18)
-            Button {
-                LogStore.shared.log("[jit-shortcut] add: iCloud link")
-                UIApplication.shared.open(JITShortcutFile.iCloudLink)
-            } label: {
-                Label("Add the shortcut", systemImage: "plus.square.on.square")
-            }
-            .buttonStyle(BCDOutlineButtonStyle())
-            if let url = JITShortcutFile.url {
-                ShareLink(item: url) {
-                    Text("Offline? Share the local copy instead, then pick Shortcuts from the list.")
-                        .font(BCDStyle.body(13)).foregroundStyle(BCDStyle.lavender).frame(maxWidth: .infinity)
-                }
-            }
-            Toggle("Use for JIT", isOn: $shortcut.enabled)
-                .font(BCDStyle.label(16)).tint(BCDStyle.fuchsia)
-                .bcdCard(padding: 14)
-            primary("Continue", symbol: "arrow.right") {
-                LogStore.shared.log("[onboarding] JIT shortcut on=\(shortcut.enabled ? 1 : 0)")
-                model.next()
-            }
-        }
     }
 
     private var signInPage: some View {

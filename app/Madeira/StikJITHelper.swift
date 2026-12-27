@@ -4,89 +4,31 @@
 // under GPL-3.0-or-later and modified for BCD in October and November 2026. See THIRD-PARTY-NOTICES.md.
 import UIKit
 
-/// Helper to enable JIT via StikDebug/StikJIT URL scheme.
-/// Opens StikDebug with Madeira's bundled script, polls for CS_DEBUGGED,
-/// then allocates JIT memory and detaches the debugger.
+/// Waits for the debugger BCD's JIT helper attaches, then allocates JIT memory
+/// through it and detaches it.
 enum StikJITHelper {
 
     // madeira-jit.js in Copy Bundle Resources is the only script source.
 
     enum RequestError: LocalizedError {
-        case scriptMissing
-        case invalidRequest
-        case unavailable
         case timedOut
         /// madeira-bcd ios18-jit: a debugger attached and left without BCD's script.
         case attachedAndLeft
 
         var errorDescription: String? {
             switch self {
-            case .scriptMissing:
-                return "This copy of BCD is missing its JIT script. Install BCD again to restore it."
-            case .invalidRequest:
-                return "BCD couldn't build the link that opens StikDebug."
-            case .unavailable:
-                return "StikDebug couldn't be opened. Install it, or set up Built-in StikJIT instead."
             case .timedOut:
-                return "After 90 seconds, StikDebug still hadn't attached to BCD. Make sure StikDebug has a pairing file and LocalDevVPN is connected, then try again."
+                return "After 90 seconds, BCD's JIT helper still hadn't attached. Try again."
             case .attachedAndLeft:
                 return StikJITHelper.leftAdvice
             }
         }
     }
 
-    /// The script in Copy Bundle Resources is the single source used by both
-    /// StikDebug and Built-in StikJIT.
+    /// The script the JIT helper runs in the debugger.
     static var scriptData: Data? {
         guard let url = Bundle.main.url(forResource: "madeira-jit", withExtension: "js") else { return nil }
         return try? Data(contentsOf: url)
-    }
-
-    /// Check whether StikDebug is installed. `stikdebug` is its canonical scheme;
-    /// the older `stikjit` alias remains declared for compatibility.
-    /// madeira-bcd ios18-jit: inside LiveContainer (LC_HOME_PATH set) canOpenURL is
-    /// LiveContainer's, whose LSApplicationQueriesSchemes lack stikdebug, so it always
-    /// said no. There the open itself decides: enableJIT maps a failed open to
-    /// `.unavailable` (docs/research/ios18-2026-10-18/runtime.md §2.5.6).
-    static var isAvailable: Bool {
-        guard let url = URL(string: "stikdebug://enable-jit") else { return false }
-        if getenv("LC_HOME_PATH") != nil { return true }
-        return UIApplication.shared.canOpenURL(url)
-    }
-
-    /// Open StikDebug with our JIT script embedded in the URL.
-    /// PID targets this running process rather than asking StikDebug to launch a
-    /// replacement instance by bundle ID.
-    static func enableJIT(completion: @escaping (Result<Void, Error>) -> Void) {
-        guard let bundleID = Bundle.main.bundleIdentifier,
-              let scriptData else {
-            completion(.failure(RequestError.scriptMissing))
-            return
-        }
-        var components = URLComponents()
-        components.scheme = "stikdebug"
-        components.host = "enable-jit"
-        components.queryItems = [
-            URLQueryItem(name: "bundle-id", value: bundleID),
-            URLQueryItem(name: "pid", value: String(getpid())),
-            URLQueryItem(name: "script-data", value: scriptData.base64EncodedString()),
-        ]
-        guard let url = components.url else {
-            LogStore.shared.log("Failed to build StikJIT URL", level: .error)
-            completion(.failure(RequestError.invalidRequest))
-            return
-        }
-
-        LogStore.shared.log("Opening StikDebug to enable JIT...")
-
-        UIApplication.shared.open(url, options: [:]) { success in
-            if !success {
-                LogStore.shared.log("Failed to open StikDebug. Is it installed?", level: .error)
-                completion(.failure(RequestError.unavailable))
-                return
-            }
-            waitForDebugger(completion: completion)
-        }
     }
 
     /// ml1235 (local, 2026-10-02) is folded in here: upstream's waitForDebugger
@@ -95,7 +37,7 @@ enum StikJITHelper {
     /// flagged-without-debugger state. `ready` reads the flag silently (below).
     /// Opening a URL only proves iOS accepted it. Readiness requires both the
     /// sticky CS_DEBUGGED flag and a live debugger that can answer Madeira's BRK.
-    /// madeira-bcd ios18-jit: a debugger that attaches and leaves (StikDebug without BCD's
+    /// madeira-bcd ios18-jit: a debugger that attaches and leaves (without BCD's
     /// script) ends the wait with what to do, not with the 90 s timeout: after 3 s of
     /// CS_DEBUGGED with no debugger attached, when CS_DEBUGGED appeared during this wait or a
     /// debugger was seen attached in it.
@@ -126,7 +68,7 @@ enum StikJITHelper {
                 completion(.failure(RequestError.attachedAndLeft))
             } else if Date().timeIntervalSinceReferenceDate >= deadline.timeIntervalSinceReferenceDate {
                 timer.invalidate()
-                // JIT came on at some point but nothing is attached now: most likely StikDebug ran
+                // JIT came on at some point but nothing is attached now: most likely it ran
                 // without the script (an attach this short can fall between two polls).
                 let failure: RequestError = SigningStatus.current.debugged && !isDebuggerTraced() ? .attachedAndLeft : .timedOut
                 LogStore.shared.log(failure.localizedDescription, level: .error)
@@ -141,7 +83,7 @@ enum StikJITHelper {
     /// P_TRACED at ptrace attach before cs_allow_invalid sets CS_DEBUGGED and clears it at
     /// detach, so CS_DEBUGGED without P_TRACED means a debugger has left. It counts only when
     /// CS_DEBUGGED appeared during this wait or a debugger was seen attached in it: a flag from
-    /// before the wait (JIT once enabled from StikDebug's app list) is no news while StikDebug
+    /// before the wait (JIT once enabled outside BCD) is no news while the helper
     /// is still on its way.
     enum AttachPoll: Equatable { case ready, waiting, attachedAndLeft }
     static func attachPoll(ready: Bool, flaggedAtStart: Bool, flagged: Bool, traced: Bool, sawTraced: Bool) -> AttachPoll {
@@ -171,13 +113,11 @@ enum StikJITHelper {
     /// says so when the game ends with that status (LibraryModel.exitReport).
     private(set) static var exeWindowWidenFailedMB: Int?
     /// JIT is on (CS_DEBUGGED) but no debugger is attached to make the pool: what to do.
-    static let noDebuggerMessage = "JIT is on, but StikDebug isn't attached to BCD, so BCD can't set up the JIT memory. "
-        + "That happens when JIT is turned on from StikDebug's app list. Use Enable JIT in BCD instead: StikDebug "
-        + "then attaches with BCD's script and brings you back, ready for the game."
+    static let noDebuggerMessage = "JIT is on, but no debugger is attached to BCD, so BCD can't set up the JIT memory. "
+        + "That happens when JIT is turned on outside BCD. Use Enable JIT in BCD instead."
     /// Enable JIT saw a debugger attach and leave without BCD's script.
     static let leftAdvice = "The debugger attached to BCD and left again without running BCD's JIT script, so BCD can't set up its JIT "
-        + "memory. In StikDebug, turn on Settings › Always Run Scripts, then tap Enable JIT again."
-        + " Built-in JIT works as well: it always runs BCD's script."
+        + "memory. Tap Enable JIT again."
     /// The same after a pool request found no debugger: BCD runs one Wine session per app
     /// run, so this run cannot start the game any more (ContentView.wineSequenceStarted).
     static var poolNoDebuggerMessage: String {
@@ -189,13 +129,13 @@ enum StikJITHelper {
     /// a debugger that was attached at the pool request and did not answer it. Over the archive, 14 of 27 requests made 45 s or more after
     /// an attach failed, against 4 of 331 under 30 s; the old words ("no debugger is attached") sent the player to the wrong setting.
     static func poolStaleDebuggerMessage(ageSeconds: Int) -> String {
-        "StikDebug was attached to BCD but did not answer when the game started (it had been attached for \(ageSeconds) seconds; "
+        "The debugger was attached to BCD but did not answer when the game started (it had been attached for \(ageSeconds) seconds; "
             + "an attach that old often goes quiet on iOS 26 and later). This launch can't be repeated in the same run: quit BCD "
             + "(swipe it away in the app switcher), open it, tap Enable JIT and start the game within half a minute."
     }
 
     /// madeira-bcd (round 630, agent G3 S1): when this run's Enable JIT saw the debugger attach (system uptime); nil when it was already
-    /// attached when BCD started (from StikDebug's own list) or never was.
+    /// attached when BCD started or never was.
     private(set) static var debuggerAttachedAt: TimeInterval?
     /// How long the debugger has been attached and how it came: "enable-jit" (this run's Enable JIT) or "at-start" (before BCD started:
     /// counted from the process start). Nil when the process start cannot be read.
@@ -307,7 +247,7 @@ enum StikJITHelper {
     /// JIT can serve a launch: CS_DEBUGGED is set, and either a debugger is
     /// attached to answer the pool request or this run's pool exists already.
     /// CS_DEBUGGED alone is not enough: it stays set after a debugger leaves, which
-    /// is the state StikDebug's own app list (attach, then detach) leaves behind.
+    /// is the state a debugger that attached and detached leaves behind.
     /// ml1235: the flag is read without jit_check_debugged's log line; the library
     /// polls this every 2 s for the whole app run (and waitForDebugger every 0.5 s).
     /// madeira-bcd ios18-jit (2026-10-18): "attached" is P_TRACED (isDebuggerTraced), as
@@ -1120,7 +1060,7 @@ enum StikJITHelper {
                                         + "source=\(age.source)", level: .error)
                 }
                 LogStore.shared.log("[jit-debugger] the pool request was not answered: no debugger is attached. "
-                    + "Enable JIT with BCD's Enable JIT button, so that StikDebug attaches with BCD's "
+                    + "Enable JIT with BCD's Enable JIT button, so that its helper attaches with BCD's "
                     + "script and stays attached until the game starts.", level: .error)
                 return nil
             }
@@ -2323,7 +2263,7 @@ enum JITRequestRules {
     /// Seconds a request may take before the starting screen says it did not come back (925 answered requests: median 1.1 s, p99 6.7 s, max 25.6 s).
     static let stallSeconds = 30.0
 
-    /// The risky path: only an external debugger (StikDebug, or a debugger attached before BCD started) and only an old attach or a hot phone.
+    /// The risky path: only an external debugger and only an old attach or a hot phone.
     static func risk(external: Bool, attachAgeSeconds: Int?, thermalSerious: Bool) -> Risk? {
         guard external else { return nil }
         let old = (attachAgeSeconds ?? 0) >= riskAgeSeconds
@@ -2332,10 +2272,10 @@ enum JITRequestRules {
     }
 
     /// The starting screen's line while the request waits (before it, on the risky path).
-    static let waitWords = "Waiting for StikDebug to hand over JIT memory. The screen can freeze for up to 30 seconds. Don't close BCD."
+    static let waitWords = "Waiting for the debugger to hand over JIT memory. The screen can freeze for up to 30 seconds. Don't close BCD."
     /// The starting screen's line when the request has not come back after `stallSeconds`.
-    static let stalledWords = "BCD has waited 30 seconds for JIT memory and StikDebug has not answered. Close BCD (swipe it away in the app "
-        + "switcher), make sure LocalDevVPN is connected, tap Enable JIT and press Play again straight away."
+    static let stalledWords = "BCD has waited 30 seconds for JIT memory and the debugger has not answered. Close BCD (swipe it away in the app "
+        + "switcher), open it and press Play again."
 
     /// What `[jit-age]` gets after the age and the source.
     static func ageLineTail(method: String, thermal: Int) -> String { " method=\(method) thermal=\(thermal)" }
@@ -2353,12 +2293,12 @@ enum JITRequestRules {
 }
 
 extension StikJITHelper {
-    /// The JIT method of this start as the library's main thread read it (JITCoordinator.resolvedMethod): "builtin" or "stikdebug"; "?" before.
+    /// Who attached the debugger of this start: "builtin" (BCD's helper) or "external"; "?" before.
     /// Set on the main thread by ContentView before the pool request goes out (reading it here would touch UIKit off the main thread).
     private(set) static var requestMethod = "?"
 
-    static func noteRequestMethod(_ method: JITMethod) {
-        requestMethod = method == .builtIn ? "builtin" : "stikdebug"
+    static func noteRequestMethod(attachedByBCD: Bool) {
+        requestMethod = attachedByBCD ? "builtin" : "external"
     }
 
     /// The caption of the risky path is up (so a stalled-request note that clears does not remove it).

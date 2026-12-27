@@ -69,11 +69,9 @@ struct MadeiraApp: App {
                     // BCD (2026-10-18): controllers, their tester and the key mapping (BCDControllerHub.swift).
                     BCDControllerHub.shared.start(.live)
                     HardwareInput.shared.start()
-                    JITNetworkShortcut.shared.restoreLeftover()   // also starts its network path monitor
-                    _ = WireGuardLoopback.shared.ensure()   // no-op unless env.MADEIRA_WG_LOOPBACK = 1
+                    JITTunnel.shared.start()
                 }
-                // madeira://jit-network/... (the Madeira JIT shortcut returning, JITNetwork.swift),
-                // else madeira://play?exe=... (Home Screen shortcuts, SavesAndShortcuts.swift).
-                .onOpenURL { url in if !JITNetworkShortcut.shared.handle(url) { ShortcutRouter.shared.handle(url) } }
+                // madeira://play?exe=... (Home Screen shortcuts, SavesAndShortcuts.swift).
+                .onOpenURL { ShortcutRouter.shared.handle($0) }
     }
 }

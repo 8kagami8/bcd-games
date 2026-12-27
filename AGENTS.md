@@ -24,12 +24,19 @@ Notes for people and agents working on this repository: what it is, how it is ma
 - iOS / iPadOS 27 or later, on the iPhones and iPads that support Apple Intelligence: iPhone 15 Pro and 15 Pro Max, every iPhone 16, 17 and 18 model, iPhone Air, iPhone Duo, iPad mini (A17 Pro and newer), iPad Air and iPad Pro (M1 and newer).
 - All of them have 8 GB of memory or more, and iOS lets an app use about 6 GB or more with the increased memory limit.
 - The app does not check the model: it starts on other devices, unsupported.
-- The deployment target of all three targets is 27.0.
+- The deployment target of every target is 27.0.
 
 ## JIT pool
 
 - The pool is 896 MB (`pool`), and its size counts against the memory limit. Only a debugger can make it, below `0x180000000`; the main thread's stack divides that range.
 - `pool-split` (on by default) takes a second region above the stack when the first is smaller than the pool: about 880 MB together. `pool-split = 0` keeps one region.
+
+## Turning JIT on
+
+- One method: BCD's helper (`app/MadeiraJITHelper`, StikJIT) attaches to BCD, once this device is paired with BCD (`JITPairing.swift`).
+- The helper reaches lockdownd and remotepairingdeviced through BCD's own VPN (`app/MadeiraVPN`): packets for `10.7.0.1` come back to this device. `JITTunnel` (`JITNetwork.swift`) connects it for Enable JIT and disconnects it once the game has its JIT pool.
+- iOS refuses these connections while cellular data is the network in use (`refused` at `10.7.0.1`, while the daemon still answers at `127.0.0.1`). They work on Wi-Fi and with no network, but iOS does not connect a VPN without a network. Without Wi-Fi, the first Enable JIT connects the VPN and asks for Airplane Mode; the next one turns JIT on.
+- The VPN needs the Network Extensions capability, so signing needs the Apple Developer Program.
 
 ## Maintenance policy
 
@@ -183,7 +190,7 @@ make check
 - `mk/run.py` runs `mk/steps/NNNN-<name>.sh` in order with `bash -e`, after `mk/env.sh`. Each step's header declares `# inputs:` (paths, `sub:<submodule>`, `pin:<name>`, `env:<VAR>`, `cmd:<command>`), `# outputs:`, `# failure: warn` (the build goes on without that part), `# resets: later` and `# runs: always` (the checks of what the steps made, `8800-verify`).
 - A step runs when its key (the step, `mk/env.sh` and its inputs) changed, when an output is missing or changed, or when asked with `REDO`. Steps do not depend on each other: a step that reads what an earlier step made lists that step's sources among its own inputs. Keys and output hashes are in `build/stamps/`, logs in `build/logs/<step>.log`.
 - Build directories persist (`build/obj/<name>` and the projects' own build directories), so a rebuild after a change is incremental.
-- `mk/archive.sh` signs and packages; `mk/install.sh` installs. The MemoryHost extension's bundle ID is `$(MADEIRA_BUNDLE_IDENTIFIER).MemoryHost`, so `BUNDLE_ID` is enough for all three targets. An old wildcard provisioning profile that does not include the device makes the install fail with `0xe8008012`; move it out of `~/Library/Developer/Xcode/UserData/Provisioning Profiles/` and build again.
+- `mk/archive.sh` signs and packages; `mk/install.sh` installs. The extensions' bundle IDs are `$(MADEIRA_BUNDLE_IDENTIFIER)` plus `.JITHelper`, `.MemoryHost` and `.VPN`, so `BUNDLE_ID` is enough for every target. An old wildcard provisioning profile that does not include the device makes the install fail with `0xe8008012`; move it out of `~/Library/Developer/Xcode/UserData/Provisioning Profiles/` and build again.
 
 ### Sources
 

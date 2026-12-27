@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
-"""LocalDevVPN loopback check and the Madeira JIT shortcut (app/Madeira/JITNetwork.swift);
-no device runs.
-"""
+"""The check of BCD's VPN tunnel (LoopbackProbe, app/Madeira/JITNetwork.swift); no device runs."""
 from pathlib import Path
 import json, os, shutil, socket, subprocess, sys, tempfile, threading
 
@@ -20,15 +18,8 @@ def require(condition, label):
 
 net = (app / 'JITNetwork.swift').read_text()
 
-# ------------------------------------------------------------------ static
-
-bundled = app / 'Madeira JIT.shortcut'
-blob = bundled.read_bytes() if bundled.exists() else b''
-require(blob[:4] == b'AEA1' and b'SigningCertificateChain' in blob[:64],
-        'Madeira JIT.shortcut is a signed export (AEA1 with a signing certificate chain)')
-
 # ------------------------------------------------------------------ Swift
-probe = net[net.index('enum LoopbackProbe {'):net.index('/// The user\'s "Madeira JIT" shortcut')]
+probe = net[net.index('enum LoopbackProbe {'):net.index("/// BCD's VPN, from the app's side")]
 probe = probe.replace('static let address = "10.7.0.1"', 'static var address = "10.7.0.1"') \
              .replace('static let port: UInt16 = 62078', 'static var port: UInt16 = 62078')
 main = r'''
@@ -37,7 +28,7 @@ LoopbackProbe.address = args[1]
 LoopbackProbe.port = UInt16(args[2])!
 let r = LoopbackProbe.check(timeout: 0.4, requireVPN: args[3] == "1")
 let route = LoopbackProbe.route()
-print("{\"reachable\": \(r.reachable), \"ms\": \(r.milliseconds), \"detail\": \"\(r.detail)\", \"interface\": \"\(route?.interface ?? "-")\", \"vpn\": \(route?.isVPN ?? false), \"ldv\": [\(LoopbackProbe.Route(interface: "utun5", address: "10.7.1.1").isLocalDevVPN), \(LoopbackProbe.Route(interface: "utun5", address: "172.19.0.1").isLocalDevVPN), \(LoopbackProbe.Route(interface: "en0", address: "10.7.1.1").isLocalDevVPN)]}")
+print("{\"reachable\": \(r.reachable), \"ms\": \(r.milliseconds), \"detail\": \"\(r.detail)\", \"interface\": \"\(route?.interface ?? "-")\", \"vpn\": \(route?.isVPN ?? false), \"tunnel\": [\(LoopbackProbe.Route(interface: "utun5", address: "10.7.1.1").isTunnel), \(LoopbackProbe.Route(interface: "utun5", address: "172.19.0.1").isTunnel), \(LoopbackProbe.Route(interface: "en0", address: "10.7.1.1").isTunnel)]}")
 '''
 
 
@@ -79,8 +70,8 @@ with tempfile.TemporaryDirectory() as tmp:
         refused = run('127.0.0.1', free_port(), False)
         require(not refused['reachable'] and refused['ms'] < 100,
                 'a closed port fails at once (%.1f ms, %s)' % (refused['ms'], refused['detail']))
-        require(up['ldv'] == [True, False, False],
-                "The expected tunnel route requires a VPN interface and the expected source range")
+        require(up['tunnel'] == [True, False, False],
+                "BCD's tunnel is a VPN interface with its address")
         srv.close()
 
 print('\n%s' % ('ALL PASS' if failures == 0 else '%d FAILURE(S)' % failures))

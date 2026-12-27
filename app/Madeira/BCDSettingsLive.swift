@@ -228,16 +228,6 @@ private enum BCDLiveKey {
     /// The helper extension's memory experiment (MemoryHostTest.m); results in the log.
     func runExtensionTest() {
         guard !extensionTestRunning else { return }
-        // madeira-bcd (round 630; Discord agent D S10: 15 of 15 "no extension" logs since 10-31 are LiveContainer installs): inside
-        // LiveContainer the helper extension is not registered with iOS, so the test can only fail; say why instead.
-        // Follow-up of the night round 2026-11-11: with LiveContainer's Helper Process Support ready (JITBuiltInHost.swift) the test runs
-        // there too; the test is the player's own tap, so it needs no key.
-        if getenv("LC_HOME_PATH") != nil, LiveContainerHelper.state != .ready {
-            extensionTestLine = "Inside LiveContainer the helper extension starts only through LiveContainer's Helper Process Support. "
-                + "Settings › JIT says what is missing."
-            LogStore.shared.log("[memhost] test skipped: LiveContainer (lc=1), helper process support \(LiveContainerHelper.state.rawValue)")
-            return
-        }
         extensionTestRunning = true
         extensionTestLine = "Starting…"
         MadeiraMemoryHostTest({ [weak self] line in

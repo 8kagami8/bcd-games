@@ -4,9 +4,9 @@
 # BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
 """The JIT memory request that the external debugger never answers (night round 2026-11-11, M7: A2 S1, A4 S3, G10 S10, A5 S8).
 
-The pool request is a BRK #0xf00d that StikDebug (BCD's script, madeira-jit.js) answers; when it does not, the whole process stays stopped inside
+The pool request is a BRK #0xf00d that the debugger (BCD's script, madeira-jit.js) answers; when it does not, the whole process stays stopped inside
 the request, so nothing can be drawn or logged from inside it (25 of 769 archive starts: 40GTCK, K1S139, MWSY45, XBQFH4, 1Z6JQQ, YPH36Q, QA2DT6,
-WAEQRS, 9B60CH = 5VGNK5, E07N6M = JVFX4W, W7Z1Y7, RHF21M ...). The cause is StikDebug's; what BCD can do is on either side of the request.
+WAEQRS, 9B60CH = 5VGNK5, E07N6M = JVFX4W, W7Z1Y7, RHF21M ...). The cause is the debugger's; what BCD can do is on either side of the request.
 """
 from pathlib import Path
 import os, shutil, subprocess, sys, tempfile
@@ -54,20 +54,20 @@ typealias J = JITRequestRules
         // ---- the risky path
         require(J.risk(external: false, attachAgeSeconds: 70, thermalSerious: true) == nil, "the built-in helper is never on the risky path (0 of 28 hot starts failed)")
         require(J.risk(external: true, attachAgeSeconds: 5, thermalSerious: false) == nil && J.risk(external: true, attachAgeSeconds: 24, thermalSerious: false) == nil,
-                "StikDebug, a fresh attach, a cool phone: nothing (93 % of the starts)")
+                "an external debugger, a fresh attach, a cool phone: nothing (93 % of the starts)")
         require(J.risk(external: true, attachAgeSeconds: 25, thermalSerious: false) == J.Risk(ageSeconds: 25, hot: false)
                 && J.risk(external: true, attachAgeSeconds: 70, thermalSerious: false) == J.Risk(ageSeconds: 70, hot: false), "1Z6JQQ: a 70 s old attach is risky")
         require(J.risk(external: true, attachAgeSeconds: 3, thermalSerious: true) == J.Risk(ageSeconds: 3, hot: true), "a fresh attach on a hot phone is risky")
         require(J.risk(external: true, attachAgeSeconds: nil, thermalSerious: false) == nil && J.risk(external: true, attachAgeSeconds: nil, thermalSerious: true) != nil,
                 "an unknown age counts as not old")
         // ---- the lines
-        require(J.ageLineTail(method: "stikdebug", thermal: 2) == " method=stikdebug thermal=2", "[jit-age] gets the method and the heat state")
-        require(J.requestLine(region: "A", sizeMB: 592, attempt: 0, ageSeconds: 55, source: "at-start", method: "stikdebug")
-                == "[jit-pool] request A: size=592MB attempt=0 attach-age=55s source=at-start method=stikdebug", "the line before a request (40GTCK's numbers)")
+        require(J.ageLineTail(method: "external", thermal: 2) == " method=external thermal=2", "[jit-age] gets the method and the heat state")
+        require(J.requestLine(region: "A", sizeMB: 592, attempt: 0, ageSeconds: 55, source: "at-start", method: "external")
+                == "[jit-pool] request A: size=592MB attempt=0 attach-age=55s source=at-start method=external", "the line before a request (40GTCK's numbers)")
         require(J.requestLine(region: "C", sizeMB: 64, attempt: nil, ageSeconds: nil, source: nil, method: "?")
                 == "[jit-pool] request C: size=64MB attempt=- attach-age=?s source=? method=?", "unknowns are question marks")
-        require(J.trailContext(method: "stikdebug", ageSeconds: 13, source: "enable-jit", liveContainer: true, os: "27.2.0", footprintMB: 310)
-                == "method=stikdebug attach-age=13s source=enable-jit lc=1 ios=27.2.0 foot=310MB", "the trail record's context")
+        require(J.trailContext(method: "external", ageSeconds: 13, source: "enable-jit", liveContainer: true, os: "27.2.0", footprintMB: 310)
+                == "method=external attach-age=13s source=enable-jit lc=1 ios=27.2.0 foot=310MB", "the trail record's context")
         exit(failures == 0 ? 0 : 1)
     }
 }
@@ -82,7 +82,7 @@ let dir = CommandLine.arguments[1]
 BCDBrkTrail.url = URL(fileURLWithPath: dir + "/jit-brk-last.txt")
 BCDBrkTrail.begin(site: 864, size: 592 << 20, attempt: 0, region: "A")
 print("plain " + (BCDBrkTrail.takeUnfinished() ?? "nil"))
-BCDBrkTrail.context = { "method=stikdebug attach-age=55s source=at-start lc=1 ios=27.2.0 foot=310MB" }
+BCDBrkTrail.context = { "method=external attach-age=55s source=at-start lc=1 ios=27.2.0 foot=310MB" }
 BCDBrkTrail.begin(site: 864, size: 592 << 20, attempt: 0, region: "A")
 print("context " + (BCDBrkTrail.takeUnfinished() ?? "nil"))
 '''
@@ -114,7 +114,7 @@ with tempfile.TemporaryDirectory() as tmp:
         ctx = got.get('context', '')
         require(plain.startswith('begin site=L864 region=A size=592MB attempt=0 uptime=') and plain.endswith(' avail=3072MB'),
                 'without a context the record is as before (the older readers and check-jit-brk-trail.py)', out)
-        require(ctx.startswith('begin site=L864 region=A size=592MB attempt=0 uptime=') and ' avail=3072MB method=stikdebug attach-age=55s source=at-start lc=1 ios=27.2.0 foot=310MB' in ctx
+        require(ctx.startswith('begin site=L864 region=A size=592MB attempt=0 uptime=') and ' avail=3072MB method=external attach-age=55s source=at-start lc=1 ios=27.2.0 foot=310MB' in ctx
                 and ctx.endswith('foot=310MB') and ctx.count('\n') == 0, 'with a context its fields come last, after avail=', out)
 
 print(f'\n{"PASS" if failures == 0 else "FAIL"}: jit pool wait ({failures} failure(s))')

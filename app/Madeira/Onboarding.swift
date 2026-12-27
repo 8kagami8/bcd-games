@@ -18,10 +18,7 @@ import UniformTypeIdentifiers
 // skipped. Settings › JIT or Settings › Steam can reopen it in full.
 // env.MADEIRA_ONBOARDING = 0 never opens it.
 //
-// The JIT page offers three ways in (in-app pairing on iOS 27, a pairing
-// file from a computer, StikDebug), each with its own numbered steps. It stores
-// only the chosen method and, when selected, pairs on this device through
-// OnDevicePairing or imports the pairing file through JITCoordinator.
+// The JIT page pairs this device with BCD through OnDevicePairing.
 // Sign-in goes through SteamSignIn (the
 // token stays in its Keychain store) and the components through
 // MadeiraDockModel.prepareClient(), which downloads and verifies files without
@@ -36,7 +33,7 @@ enum OnboardingRules {
     /// release whose setup every existing install should see once.
     static let revisionKey = "madeiraOnboardingRevision"
     /// 1 was the first setup, stored as `madeiraOnboardingDone` (no longer read); 2 adds
-    /// Install LocalDevVPN, on-device pairing and the Madeira JIT shortcut; 3 adds the
+    /// on-device pairing; 3 adds the
     /// Wine Mono download; 4 adds the Visual C++ runtime download (builds without
     /// Microsoft's DLLs: BCD's public ones).
     static let revision = 4
@@ -46,13 +43,12 @@ enum OnboardingRules {
     static var enabled: Bool { MadeiraConfig.flag("MADEIRA_ONBOARDING") }
 
     enum Step: String, CaseIterable {
-        case welcome, localDevVPN = "localdevvpn", jit, signIn = "sign-in", dockClient = "dock-client",
+        case welcome, jit, signIn = "sign-in", dockClient = "dock-client",
              wineMono = "wine-mono", vcRuntime = "vc-runtime", done
 
         /// The revision whose setup first had this page.
         var introduced: Int {
             switch self {
-            case .localDevVPN: return 2
             case .wineMono: return 3
             case .vcRuntime: return 4
             default: return 1
@@ -60,22 +56,20 @@ enum OnboardingRules {
         }
     }
 
-    /// LocalDevVPN comes first when it is not installed (`localDevVPN`): every JIT way
-    /// reaches this device through it. JIT is always offered. Sign-in is offered when
+    /// JIT is always offered. Sign-in is offered when
     /// Steam sign-in is enabled, or when Madeira Dock is available (Dock needs a
     /// sign-in). Valve's client components are offered only when Dock is available,
     /// Wine Mono only when this device has none (`wineMono`), the Visual C++ runtime only
     /// when neither the build nor a download provides it (`vcRuntime`). With `since` (the
     /// revision this device last saw, after an update) only the pages added after it are offered.
     ///
-    /// Night round 2026-11-11 (A1 S8; HZCYB2, C4X44R, WMCY7N: a fresh install signed without get-task-allow walked through LocalDevVPN, JIT, sign-in, the
+    /// Night round 2026-11-11 (A1 S8; HZCYB2, C4X44R, WMCY7N: a fresh install signed without get-task-allow walked through JIT, sign-in, the
     /// Dock client, Wine Mono and the VC++ runtime and then said at the first Play that JIT can never turn on): a copy that is not `debuggable` has
     /// only the welcome page, which says so, and the done page; every other page needs JIT or a prefix that cannot exist without it.
-    static func steps(signIn: Bool, dock: Bool, localDevVPN: Bool = false, wineMono: Bool = false,
+    static func steps(signIn: Bool, dock: Bool, wineMono: Bool = false,
                       vcRuntime: Bool = false, debuggable: Bool = true, since: Int = 0) -> [Step] {
         guard debuggable else { return [.welcome, .done] }
         var list: [Step] = [.welcome]
-        if localDevVPN { list.append(.localDevVPN) }
         list.append(.jit)
         if signIn || dock { list.append(.signIn) }
         if dock { list.append(.dockClient) }
@@ -126,10 +120,7 @@ enum OnboardingRules {
     /// 0 on a new install, and on one that finished setup before revisions (revision 1).
     static var seen: Int { UserDefaults.standard.integer(forKey: OnboardingRules.revisionKey) }
 
-    /// LocalDevVPN was missing when setup opened, so its page is offered. Fixed for that
-    /// run of setup: installing it on the way does not renumber the steps.
-    private var offerLocalDevVPN = false
-    /// The same for Wine Mono: offered when this device had none when setup opened.
+    /// Offered when this device had none when setup opened; fixed for that run of setup.
     private var offerWineMono = !WineMonoModel.available
     /// And the Visual C++ runtime: offered when neither the build nor a download has it.
     private var offerVCRuntime = !VCRuntime.shared.isAvailable
@@ -138,7 +129,7 @@ enum OnboardingRules {
     @Published private(set) var since = 0
     var steps: [Step] { steps(since: since) }
     private func steps(since: Int) -> [Step] {
-        OnboardingRules.steps(signIn: SteamSignIn.isEnabled, dock: MadeiraDock.enabled, localDevVPN: offerLocalDevVPN,
+        OnboardingRules.steps(signIn: SteamSignIn.isEnabled, dock: MadeiraDock.enabled,
                               wineMono: offerWineMono, vcRuntime: offerVCRuntime, debuggable: Self.debuggable, since: since)
     }
     /// Night round 2026-11-11 (A1 S8): this copy can take a debugger (get-task-allow); unknown signing flags count as debuggable (as MemoryRights does).
@@ -165,7 +156,6 @@ enum OnboardingRules {
     private func open(reason: String, since: Int) {
         // Never over a running session.
         guard available, LibraryModel.shared.current == nil, wine_process_is_running() == 0 else { return }
-        offerLocalDevVPN = !LocalDevVPN.isInstalled
         offerWineMono = !WineMonoModel.available
         offerVCRuntime = !VCRuntime.shared.isAvailable
         self.since = since

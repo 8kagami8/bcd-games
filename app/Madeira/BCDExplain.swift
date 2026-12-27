@@ -23,7 +23,7 @@ enum BCDExplain {
     static let entries: [(match: String, explanation: BCDExplanation)] = [
         ("jit has to be enabled", BCDExplanation(
             id: "jit-needed", title: "Why JIT has to be on",
-            text: "Windows games are made for another kind of processor. BCD translates their code while they run, and iOS lets an app make new code only while JIT is on for it. It is turned on by BCD's built-in helper or by StikDebug, whichever you set up in Settings › JIT, once each time BCD starts. Turn it on, then tap Play again.")),
+            text: "Windows games are made for another kind of processor. BCD translates their code while they run, and iOS lets an app make new code only while JIT is on for it. BCD's helper turns it on, once each time BCD starts, after you have paired this device with BCD in Settings › JIT. Turn it on, then tap Play again.")),
         ("jit is now enabled, but the game didn't start", BCDExplanation(
             id: "jit-then-play", title: "JIT is on, the game did not start",
             text: "Turning JIT on and starting the game are two steps, and the start was missed while JIT was being turned on. Nothing is wrong: tap Play once more.")),

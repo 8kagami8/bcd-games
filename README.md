@@ -114,8 +114,27 @@ Also running: Warcraft II: Battle.net Edition. Work in progress: Ratchet & Clank
 
   Other devices are not supported.
 - **JIT.** iOS lets only an app a debugger starts generate code, and BCD needs that for
-  every game: use BCD's built-in helper (paired once on the device) or StikDebug.
+  every game: BCD's built-in helper does it, once the device is paired with BCD (see
+  [Turning JIT on](#turning-jit-on)).
 - **Room:** each game needs its full install size on the device.
+
+## Turning JIT on
+
+Once, on Wi-Fi:
+
+1. In BCD, open Settings › JIT and tap *Pair this iPhone* (or *iPad*). Allow access to the local network.
+2. In iOS, open Settings › Privacy & Security › Developer Mode, scroll to the bottom and tap
+   *Pair with BCD*. Type in the code BCD shows.
+3. The first time JIT is turned on, iOS asks to add BCD's VPN. Allow it. The VPN only connects the
+   device to itself, and BCD disconnects it once the game has its JIT memory.
+
+After that, turn JIT on again each time BCD starts, with *Enable JIT*:
+
+- **On Wi-Fi:** tap it once.
+- **On cellular data only:** iOS does not allow JIT over cellular data. Tap *Enable JIT*, which connects the
+  VPN; turn on Airplane Mode; tap *Enable JIT* again. You can turn Airplane Mode off once the game is running.
+- **With no network** (already in Airplane Mode, say): iOS cannot connect the VPN. Turn on Wi-Fi or cellular
+  data first.
 
 ## What is not in the app
 
@@ -127,8 +146,10 @@ demand from its pinned catalog entry and verifies its SHA-256 checksum.
 
 ## Building
 
-On a Mac with Xcode, Homebrew, uv and rustup, an Apple Development team, and Apple's
-"Metal Shader Converter 4.0 beta 4.pkg" (developer.apple.com):
+You need a Mac with Xcode, Homebrew, uv and rustup, and a membership in the Apple Developer Program:
+
+- Download Apple's "Metal Shader Converter 4.0 beta 4.pkg" from developer.apple.com.
+- In Certificates, Identifiers & Profiles, turn on *Network Extensions* for BCD's App ID. BCD's VPN needs it.
 
 ```sh
 git clone --recursive https://github.com/ssig33/bcd-games.git
@@ -166,7 +187,7 @@ code from Madeira and from the people who contribute to it; every file, author a
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). From open pull requests to Madeira and to its Wine, FEX and DXMT forks, BCD also
 carries fixes by [Dragooon](https://github.com/Dragooon), [spenstars1](https://github.com/spenstars1),
 [wenze-allen](https://github.com/wenze-allen), [TimmyTurner51](https://github.com/TimmyTurner51),
-[samuaz](https://github.com/samuaz), [alantangok](https://github.com/alantangok), [SirDank](https://github.com/SirDank) and [emrah1818](https://github.com/emrah1818) (WireGuard loopback responder and JIT helper handoff).
+[samuaz](https://github.com/samuaz), [alantangok](https://github.com/alantangok) and [SirDank](https://github.com/SirDank).
 
 **Porthole** ([tylerkaska112/Porthole](https://github.com/tylerkaska112/Porthole)), another fork of Madeira, by The Porthole
 authors: BCD carries their code for frame generation with Lossless Scaling, live MetalFX upscaling, floating sticks and touch

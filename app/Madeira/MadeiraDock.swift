@@ -783,28 +783,21 @@ enum DockOffline {
     private(set) static var sessionApp: Int?
     private static var sessionMarked = false
 
-    /// Round 668 (A1 S7): the JIT shortcut's owed "done" input, kept on disk by JITNetworkShortcut (JITNetwork.swift, its pendingKey;
-    /// tests/host/check-jit-network.py holds the two names equal). "done cellular..." means "start cellular" switched cellular data off
-    /// and has not switched it back yet.
-    static let jitShortcutPendingKey = "madeiraJITShortcutPendingDone"
-    static var jitCellularHeldOff: Bool {
-        (UserDefaults.standard.string(forKey: jitShortcutPendingKey) ?? "").hasPrefix("done cellular")
-    }
+    /// BCD asked for Airplane Mode to turn JIT on in this run (JITSetup.swift): it may still be on when the game starts.
+    static var airplaneForJIT = false
 
     /// Part of MadeiraDock.configure: tells the host when there is no network.
     static func configure(appID: Int) {
         sessionApp = appID
         sessionMarked = false
-        // Round 668 (A1 S7; PE0FAY and 45 archive logs, builds 572-665): the JIT shortcut's "start cellular" holds cellular data off
-        // until its "done", which runs after the JIT pool, a few seconds after this read: a phone that is online read "down", and 9 of
-        // those starts could not work offline at all. Such a "down" is not counted. If the connection really is down, the host still
-        // asks Valve's client for an offline logon after 20 s (madeira-dock session.c, session-offline-fallback).
+        // Airplane Mode turned on for JIT is about to go off again: such a "down" is not counted. If the connection really is
+        // down, the host still asks Valve's client for an offline logon after 20 s (madeira-dock session.c, session-offline-fallback).
         let rawDown = networkDown
-        let held = rawDown && jitCellularHeldOff
+        let held = rawDown && airplaneForJIT
         let down = rawDown && !held
         let offline = enabled && down
         if offline { setenv("MADEIRA_DOCK_OFFLINE", "1", 1) } else { unsetenv("MADEIRA_DOCK_OFFLINE") }
-        SteamLog.event("[dock-offline] enabled=\(enabled ? 1 : 0) network=\(down ? "down" : "up")\(held ? " (cellular held off by the JIT shortcut: not counted)" : "") request=\(offline ? 1 : 0) account-saved=\(accountSaved != nil ? 1 : 0) game-started-online=\(verified(appID) != nil ? 1 : 0)")
+        SteamLog.event("[dock-offline] enabled=\(enabled ? 1 : 0) network=\(down ? "down" : "up")\(held ? " (Airplane Mode for JIT: not counted)" : "") request=\(offline ? 1 : 0) account-saved=\(accountSaved != nil ? 1 : 0) game-started-online=\(verified(appID) != nil ? 1 : 0)")
     }
 
     /// Follows the host's report (MadeiraDockModel.watchReport): an online start

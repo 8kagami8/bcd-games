@@ -147,7 +147,7 @@ import UserNotifications
         case 0:
             do {
                 guard let data else { throw NSError(domain: "MadeiraJIT", code: 20) }
-                try JITCoordinator.shared.storeOnDevicePairing(data)
+                try JITCoordinator.shared.storePairing(data)
                 phase = .paired(device: device ?? "this \(Self.deviceKind)")
                 log("paired")
                 if UIApplication.shared.applicationState != .active {

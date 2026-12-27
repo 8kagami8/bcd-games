@@ -192,7 +192,7 @@ enum DeviceDiagnostics {
         }
         if StikJITHelper.flaggedWithoutDebugger {
             log.log("[jit-debugger] CS_DEBUGGED is set but no debugger is attached at start-up: JIT was enabled "
-                + "outside BCD (StikDebug's app list attaches and leaves). Enable JIT in BCD before playing.",
+                + "outside BCD. Enable JIT in BCD before playing.",
                 level: .error)
         }
         let screen = UIScreen.main
@@ -203,8 +203,7 @@ enum DeviceDiagnostics {
             + " screen=\(Int(screen.nativeBounds.width))x\(Int(screen.nativeBounds.height))@\(screen.nativeScale)x"
             + " max-fps=\(screen.maximumFramesPerSecond)"
             + String(format: " utc-offset=%@%02d:%02d", offset < 0 ? "-" : "+", abs(offset) / 3600, abs(offset) / 60 % 60)
-            + " free-disk=\(free.map { "\($0 >> 30)GB" } ?? "unknown")"
-            + " stikdebug-url=\(StikJITHelper.isAvailable ? 1 : 0)")
+            + " free-disk=\(free.map { "\($0 >> 30)GB" } ?? "unknown")")
     }
 
     /// At each launch: the values that change while the app runs.

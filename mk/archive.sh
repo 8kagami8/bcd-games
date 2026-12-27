@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # The signed archive and the IPA: build/out/Madeira.xcarchive, build/out/BCD.ipa.
 #   TEAM_ID    the Apple Developer team that signs
-#   BUNDLE_ID  the app's bundle identifier (its extensions get <BUNDLE_ID>.JITHelper and <BUNDLE_ID>.MemoryHost)
+#   BUNDLE_ID  the app's bundle identifier (its extensions get <BUNDLE_ID>.JITHelper, .MemoryHost and .VPN)
 # archive, not build: a Debug "build" adds Madeira.debug.dylib, and that app aborts at launch
 # (abort_could_not_find_entry_point___debug_dylib).
 set -euo pipefail

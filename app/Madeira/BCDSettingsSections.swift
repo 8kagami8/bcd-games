@@ -1902,10 +1902,7 @@ struct BCDSettingsPlaceholder: View {
                     ("Epic Games", "Sign in to list your Epic games and install them."),
                     ("GOG", "Sign in to list your GOG games and install them.")]
         case .jit:
-            return [("How JIT turns on", "Built-in pairing, a pairing file made on a computer, or StikDebug."),
-                    ("Pairing", "Pair this device again, or import a pairing file."),
-                    ("Local connection", "Test the route the JIT helper uses."),
-                    ("JIT shortcut", "Lets Enable JIT connect the network by itself (iOS 27)."),
+            return [("Pairing", "Pair this device with BCD, once."),
                     ("Enable JIT now", "Turns JIT on for the next game."),
                     ("Setup again", "Runs the first-start setup once more.")]
         case .dock:

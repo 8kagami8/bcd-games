@@ -60,9 +60,6 @@ final class LogStore {
 }
 var fakeTraced = false
 func isDebuggerTraced() -> Bool { fakeTraced }
-''' + block(jit, 'enum BCDLCHelper: String, Hashable {') + '\nenum BCDJITRules {\n' + block(jit, 'static func lcHelperState(') + '''
-    static func lcHelperText(_ s: BCDLCHelper) -> String { "" }
-}
 
 /// The NSExtension calls JITBuiltInHost.swift makes (NSExtensionShim), recorded.
 final class FakeExtension: NSObject {

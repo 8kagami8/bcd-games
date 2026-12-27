@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Madeira Converter Exception: see LICENSE-EXCEPTION.md
-// Portions copyright 2026 le0-VV: LiveContainerHelper's discovery check for LiveContainer 3.8.14, from thebcd69/bcd-games pull request #74
 
 import Foundation
 
@@ -49,10 +48,6 @@ enum MadeiraBuiltInJIT {
 #if targetEnvironment(simulator)
         return "Built-in JIT works only on a real device, not in the simulator."
 #else
-        // Inside LiveContainer only through its Helper Process Support, proven by LiveContainerHelper (below).
-        if getenv("LC_HOME_PATH") != nil, LiveContainerHelper.state != .ready {
-            return BCDJITRules.lcHelperText(LiveContainerHelper.state)
-        }
         return nil
 #endif
     }
@@ -116,12 +111,6 @@ enum MadeiraBuiltInJIT {
     static func joins(_ operation: MadeiraJITRequest.Operation, runningAge: TimeInterval?, traced: Bool) -> Bool {
         guard operation == .enable, let age = runningAge else { return false }
         return traced || age < enableJoinWindow
-    }
-
-    /// True when a new `.enable` request will join an already-running Enable instead of spawning a new helper.
-    static var willJoinEnable: Bool {
-        guard let current = running.last(where: { $0.isOpenEnable }) else { return false }
-        return joins(.enable, runningAge: current.age, traced: isDebuggerTraced())
     }
 
     /// Starts the helper for one request, or joins the running Enable (see `joins`).
@@ -201,9 +190,7 @@ private final class HelperRequest {
                     self.end(.failure(Self.error(7, "The JIT helper couldn't be started. Install BCD again, and if your sideloader asks about app extensions, keep them.")))
                     return
                 }
-                // Inside LiveContainer the helper runs in a LiveProcess process and attaches to this one (host-pid).
-                let host = getenv("LC_HOME_PATH") != nil ? " host-pid=\(getpid())" : ""
-                LogStore.shared.log("[jit-helper] \(self.operation): started \(identifier) as pid \(self.shim.pid(forRequestIdentifier: uuid))\(host)")
+                LogStore.shared.log("[jit-helper] \(self.operation): started \(identifier) as pid \(self.shim.pid(forRequestIdentifier: uuid))")
                 self.hasStarted = true
                 started()
                 let joined = self.joinedStarts
@@ -237,40 +224,5 @@ private final class HelperRequest {
 
     private static func error(_ code: Int, _ message: String) -> NSError {
         NSError(domain: "MadeiraBuiltInJIT", code: code, userInfo: [NSLocalizedDescriptionKey: message])
-    }
-}
-
-/// Checks whether LiveContainer can discover BCD's prepared guest helper by bundle ID.
-/// LiveContainer 3.8.13 returns an `LCGuestExtension` wrapper. Version 3.8.14 routes discovery through PlugInKit and returns a
-/// system extension object. The class name stays in the log for diagnosis. The lookup runs once per app run.
-enum LiveContainerHelper {
-    static let state: BCDLCHelper = look()
-
-    private static func look() -> BCDLCHelper {
-        guard getenv("LC_HOME_PATH") != nil else { return .notAvailable }
-        let multitask = getenv("LP_HOME_PATH") != nil   // set only inside LiveContainer's LiveProcess
-        let appInfo = NSDictionary(contentsOfFile: (Bundle.main.bundlePath as NSString).appendingPathComponent("LCAppInfo.plist"))
-        let switchOn = appInfo?["helperProcessesSupport"] as? Bool
-        let helperURL = Bundle.main.builtInPlugInsURL?.appendingPathComponent("MadeiraJITHelper.appex")
-        let prepared = helperURL.map { FileManager.default.fileExists(atPath: $0.appendingPathComponent("LCAppExtension.plist").path) } ?? false
-        let shouldProbe = !multitask && switchOn == true && prepared
-        var probe: String?
-        if shouldProbe, let url = helperURL, let identifier = Bundle(url: url)?.bundleIdentifier {
-            if NSClassFromString("NSExtension") == nil {
-                dlopen("/System/Library/Frameworks/ExtensionFoundation.framework/ExtensionFoundation", RTLD_NOW)
-            }
-            if let extensionClass = NSClassFromString("NSExtension") {
-                let factory = unsafeBitCast(extensionClass as AnyObject, to: NSExtensionClassShim.self)
-                if let found = try? factory.extension(withIdentifier: identifier), let cls = object_getClass(found) {
-                    probe = String(cString: class_getName(cls))
-                }
-            }
-        }
-        let state = BCDJITRules.lcHelperState(multitask: multitask, switchOn: switchOn, prepared: prepared, discoveredClass: probe)
-        let switchWord = switchOn.map { $0 ? "on" : "off" } ?? "absent"
-        let probeWord = probe ?? (shouldProbe ? "none" : "skipped")
-        LogStore.shared.log("[lc-helper] lc=1 live-process=\(multitask ? 1 : 0) switch=\(switchWord) prepared=\(prepared ? 1 : 0) "
-                            + "probe=\(probeWord) host-pid=\(getpid()) -> \(state == .ready ? "ready" : "not-ready: \(state.rawValue)")")
-        return state
     }
 }

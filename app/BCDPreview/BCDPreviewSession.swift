@@ -270,9 +270,9 @@ enum BCDPreviewSessionSamples {
     static let desktopPoolWords = "The Windows desktop is out of room for programs: what runs on it now is too big for this device. "
         + "Close a program, or start the game from BCD's library."
     /// Night round 2026-11-11 (M7): StikJITHelper.poolWaitWords and .poolStalledWords (check-jit-pool-wait.py keeps them the same).
-    static let poolWaitWords = "Waiting for StikDebug to hand over JIT memory. The screen can freeze for up to 30 seconds. Don't close BCD."
-    static let poolStalledWords = "BCD has waited 30 seconds for JIT memory and StikDebug has not answered. Close BCD (swipe it away in the app "
-        + "switcher), make sure LocalDevVPN is connected, tap Enable JIT and press Play again straight away."
+    static let poolWaitWords = "Waiting for the debugger to hand over JIT memory. The screen can freeze for up to 30 seconds. Don't close BCD."
+    static let poolStalledWords = "BCD has waited 30 seconds for JIT memory and the debugger has not answered. Close BCD (swipe it away in the app "
+        + "switcher), open it and press Play again."
     /// Night round 2026-11-11 (A4 S1): the Close row of a Windows desktop session (DesktopExitRules.menu*; check-desktop-close.py keeps them the same).
     /// Night round 2026-11-11 (A4 S2): DesktopExitRules.recommendedWords for the row "Red Dead Redemption 2 (Steam)".
     static let desktopRecommendedWords = "BCD has recommended settings for Red Dead Redemption 2. The Windows desktop does not use them. "

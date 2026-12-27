@@ -119,7 +119,7 @@ struct BCDLiveFrontEnd: View {
             content
                 .alert(jitProblem == nil ? "Library" : "Enabling JIT Failed",
                        isPresented: Binding<Bool>(get: { !BCDDuoFeatures.active && library.error != nil }, set: { if !$0 { library.error = nil } })) {
-                    if let jitProblem { jitConnectionActions(jitProblem, retry: enableJIT) { library.error = nil } }
+                    if let jitProblem { jitConnectionActions(jitProblem) { library.error = nil } }
                     // madeira-bcd (Porthole port, item 15): only for a message BCDExplain has words for; any other reads as it always did.
                     if jitProblem == nil, let why = BCDExplain.explanation(for: library.error) {
                         Button(BCDExplain.buttonTitle) { explaining = why; library.error = nil }
@@ -287,11 +287,6 @@ struct BCDLiveFrontEnd: View {
                         OnDevicePairing.shared.start()
                         jit.showSetup = true
                     })
-                }
-                if JITNetworkShortcut.shared.canStart {
-                    actions.append(item("shortcut", "Run the JIT shortcut") { dismiss(); enableJIT() })
-                } else {
-                    actions.append(item("vpn", LocalDevVPN.actionTitle) { dismiss(); LocalDevVPN.open() })
                 }
             }
             actions.append(item("ok", "OK", checked: true, run: dismiss))
