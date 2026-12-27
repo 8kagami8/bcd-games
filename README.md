@@ -23,6 +23,11 @@
   <img src="https://img.shields.io/badge/graphics-Metal-lightgrey" alt="Metal">
 </p>
 
+> [!IMPORTANT]
+> **You need a paid membership in the [Apple Developer Program](https://developer.apple.com/programs/) (99 USD a year).**
+> There is no ready-made app to download: you build BCD on a Mac and sign it with your own account. A free Apple
+> account does not work, because BCD's VPN, which turns JIT on, needs the Network Extensions capability.
+
 <table>
   <tr>
     <td><img src="assets/readme/library.jpg" alt="Library"></td>
