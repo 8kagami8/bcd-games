@@ -1783,9 +1783,6 @@ python3 tests/host/check-thread-sample-syscall.py
 ## Check check-usd-osversion
 python3 tests/host/check-usd-osversion.py
 
-## Check check-thread-fault-isolate
-python3 tests/host/check-thread-fault-isolate.py
-
 ## Check check-display-rate
 python3 tests/host/check-display-rate.py
 
@@ -1800,9 +1797,6 @@ python3 tests/host/check-pe-module-name-safe.py
 
 ## Check check-diag-module-name
 python3 tests/host/check-diag-module-name.py
-
-## Check check-hint-storm
-python3 tests/host/check-hint-storm.py
 
 ## Check check-fd-pollout-guard
 python3 tests/host/check-fd-pollout-guard.py

@@ -2232,64 +2232,18 @@ void ios_thread_origin_report( unsigned int tid )
 /***********************************************************************
  *              NtCreateThreadEx   (NTDLL.@)
  */
-/* thread-isolate-test:begin (tests/host/check-thread-fault-isolate.py compiles this block on the host) */
 /* madeira-bcd (round 630, agent G3 S4; TEKKEN 7 37CPHE, FQEKA1, 1TQHPW, HFT0B5): NVIDIA's GfeSDK.dll starts a worker thread in
  * NVGSDK_Create; Create fails without GeForce Experience ("Error creating message bus interface"), the object is freed, and about 2 s
  * later the leftover thread enters the freed critical section: the unhandled c0000008 ended the whole game, which played at 57 FPS.
  * env.MADEIRA_THREAD_FAULT_ISOLATE = <dll>[,<dll>...] (1-4 file names ending .dll; off unless set): a thread whose entry point lies in a
  * listed DLL and that ends the process with an NTSTATUS error (the unhandled-exception exit) ends only itself (NtTerminateProcess,
  * process_ios.c). The entry points are kept only while the key is set: one slot a TEB, a new thread on the same TEB overwrites it. */
-#define IOS_THR_ISOLATE_MAX 4
+#include "ios_thr_isolate.h"
 #define IOS_THR_ENTRY_SLOTS 1024
 static char ios_thr_isolate_dll[IOS_THR_ISOLATE_MAX][65];
 static int ios_thr_isolate_count = -1;   /* -1: not read yet */
 static struct { uintptr_t teb, start; } ios_thr_entry[IOS_THR_ENTRY_SLOTS];
 static unsigned int ios_thr_entry_next;
-
-/* The names of a key value, or 0: 1-4 names separated by ',', each 1-64 characters of [A-Za-z0-9._-] ending ".dll" (any case);
- * anything else turns the key off as a whole. */
-static int ios_thr_isolate_parse( const char *value, char out[][65], int max )
-{
-    int n = 0;
-    const char *p = value;
-
-    if (!value || !*value) return 0;
-    for (;;)
-    {
-        const char *end = p;
-        size_t len;
-        while (*end && *end != ',') end++;
-        len = (size_t)(end - p);
-        if (!len || len > 64 || n >= max) return 0;
-        for (size_t i = 0; i < len; i++)
-        {
-            char c = p[i];
-            if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '.' || c == '_' || c == '-')) return 0;
-            out[n][i] = (c >= 'A' && c <= 'Z') ? (char)(c - 'A' + 'a') : c;
-        }
-        out[n][len] = 0;
-        if (len < 5 || strcmp( out[n] + len - 4, ".dll" )) return 0;
-        n++;
-        if (!*end) break;
-        p = end + 1;
-    }
-    return n;
-}
-
-/* Whether a module's file name is one of the listed DLLs (case-insensitive). */
-static int ios_thr_isolate_match( const char *name, char list[][65], int n )
-{
-    char low[65];
-    size_t len, i;
-
-    if (!name) return 0;
-    len = strlen( name );
-    if (!len || len > 64) return 0;
-    for (i = 0; i <= len; i++) low[i] = (name[i] >= 'A' && name[i] <= 'Z') ? (char)(name[i] - 'A' + 'a') : name[i];
-    for (i = 0; i < (size_t)n; i++) if (!strcmp( low, list[i] )) return 1;
-    return 0;
-}
-/* thread-isolate-test:end */
 
 /* The key, read once (a race reads the same value twice). */
 int ios_thr_isolate_on( void )

@@ -8590,7 +8590,7 @@ RULES = [
         "reason": "NVIDIA's SDK library failed to start (there is no GeForce Experience here), and a leftover thread of it used freed memory "
                   "and ended the game. The line ends only that thread, and the game goes on.",
         "evidence": ["tekken-7-gfesdk-worker-fault-2026-11-02 (Send Log 37CPHE, build 626)", "FQEKA1, 1TQHPW, HFT0B5 (build 626)",
-                     "tests/host/check-thread-fault-isolate.py"],
+                     "tests/swift/Tests/MadeiraNtdllTests/NtdllTests.swift"],
     },
     {
         "id": "yakuza5-lookup-minus-one",
@@ -9529,7 +9529,7 @@ RULES = [
                   "the request can never succeed and the game never draws. The line makes BCD serve such a request elsewhere after a "
                   "few thousand refusals.",
         "evidence": ["spelunky-2-hinted-reserve-storm-2026-10-30 (Send Log ZR4NTC, build 623)", "9BHTK8 (623) and 8 archive logs 574-611",
-                     "tests/host/check-hint-storm.py"],
+                     "tests/swift/Tests/MadeiraNtdllTests/NtdllTests.swift"],
     },
     {
         "id": "fabricated-connect-completion",
