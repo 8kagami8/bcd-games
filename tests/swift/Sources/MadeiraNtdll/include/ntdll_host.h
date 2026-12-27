@@ -1,0 +1,19 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright 2026 thebcd69 (BCD)
+// BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
+
+#ifndef NTDLL_HOST_H
+#define NTDLL_HOST_H
+
+/* ios_hint_storm.h. The state of one thread; `refused`: a request that can never succeed was refused; `success`: a request succeeded. */
+typedef struct ios_hint_storm hint_storm;
+unsigned int hint_storm_parse( const char *value );
+hint_storm *hint_storm_new(void);
+void hint_storm_free( hint_storm *storm );
+int hint_storm_note( hint_storm *storm, int refused, int success, unsigned long long size, unsigned int limit );
+
+/* ios_thr_isolate.h. The number of DLL names in the key's value, and whether the value lists a module. */
+int thr_isolate_count( const char *value );
+int thr_isolate_lists( const char *value, const char *module );
+
+#endif

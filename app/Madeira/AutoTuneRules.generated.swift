@@ -18160,7 +18160,7 @@ enum AutoTuneBuiltInRules {
   "evidence": [
    "tekken-7-gfesdk-worker-fault-2026-11-02 (Send Log 37CPHE, build 626)",
    "FQEKA1, 1TQHPW, HFT0B5 (build 626)",
-   "tests/host/check-thread-fault-isolate.py"
+   "tests/swift/Tests/MadeiraNtdllTests/NtdllTests.swift"
   ],
   "id": "gfesdk-worker-thread-fault",
   "lines": [
@@ -20215,7 +20215,7 @@ enum AutoTuneBuiltInRules {
   "evidence": [
    "spelunky-2-hinted-reserve-storm-2026-10-30 (Send Log ZR4NTC, build 623)",
    "9BHTK8 (623) and 8 archive logs 574-611",
-   "tests/host/check-hint-storm.py"
+   "tests/swift/Tests/MadeiraNtdllTests/NtdllTests.swift"
   ],
   "id": "hinted-reserve-storm",
   "lines": [
