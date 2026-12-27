@@ -52,7 +52,7 @@ static const char *ios_pe_module_name_safe( const void *image_base, size_t image
 code += between(native, '#define IOS_JIT_MAX_MAPPINGS', '\n};')
 code += 'static struct ios_jit_mapping ios_jit_mappings[IOS_JIT_MAX_MAPPINGS];\n'
 code += 'static int ios_jit_mapping_count = 0;\n'
-code += function(native, 'void *ios_jit_translate_addr_for_owner(void *addr, void *owner_peb)')
+code += (root / 'build/ntdll-unix/ios_jit_translate.h').read_text()
 code += between(native, 'struct ios_iat_range { unsigned int rva, size; };', '\n    return n;\n}')
 code += between(native, 'static int ios_heal_owner_aware( void )', 'return !ios_va_has_owned_copy( stale_va );\n}')
 code += function(native, 'int ios_jit_patch_stale_pointer(unsigned long long stale_va)')

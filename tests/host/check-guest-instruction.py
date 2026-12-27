@@ -22,11 +22,11 @@ def function(source, signature):
 
 first = native.index('#define IOS_JIT_MAX_MAPPINGS')
 mapping = native[first:native.index('\n};', first) + 3]
-functions = ''.join(function(native, signature) for signature in (
+functions = (root / 'build/ntdll-unix/ios_jit_translate.h').read_text()
+functions += ''.join(function(native, signature) for signature in (
     'void ios_jit_set_text_section(',
     'static int ios_jit_code_bounds(',
     'static unsigned short ios_jit_mapping_machine(',   # upstream aa70ae1 moved the ml349 read here
-    'void *ios_jit_translate_addr_for_owner(',
     'static void ios_jit_pe_span(',     # the sync loop asks for the span of the mapped images (MADEIRA_IAT_SYNC_SPAN, default on)
     'static int ios_va_is_x86_code(',
     'int ios_jit_guest_code_window(',
