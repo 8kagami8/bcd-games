@@ -1004,48 +1004,6 @@ RULES = [
                      "docs/research/ios18-2026-10-18/runtime.md §2.3 (b); branch ios18-jit"],
     },
     {
-        "id": "device-gpu-tier1",
-        "lines": [],
-        "noFix": True,
-        "priority": 2,
-        # A GPU with Tier 1 argument buffers (A12 and older: iPhone XS, XS Max, XR, the A12 iPads,
-        # the A10 iPads) cannot run DXMT or the D3D12 runtime, which write GPU addresses straight
-        # into argument buffers: games drew garbage, faulted the GPU or were ended; the A10 also
-        # stops every 64-bit program (no LSE atomics, no LDAPR). No line helps, and such
-        # a device is not supported. app/Madeira/DeviceCapability.swift logs the
-        # tier ("[device] gpu=... argument-buffers=tier1"). iOS 18 audit, gameplay.md section 1.1.
-        "all": [s("[device] model=")],
-        "any": [s("[device] model=iPhone11,"), s("[device] model=iPad7,"), s("[device] model=iPad8,"),
-                s("[device] model=iPad11,"), s("[device] gpu=", "argument-buffers=tier1")],
-        # Round 630 (agent A2 S1): the failure of a program started inside the Desktop need not be
-        # the graphics chip's (JB8XTY, an iPhone XS, build 626: the OpenAL runtime installer, a corrupted code page).
-        "none": [s("[bcd-ui] play desktop")],
-        "reason": "This graphics chip lacks Metal's Tier 2 argument buffers. Direct3D games may fail or display incorrectly, and "
-                  "BCD does not support this device.",
-        "evidence": ["synthetic-device-gpu-tier1",
-                     "docs/research/ios18-2026-10-18/gameplay.md section 1.1 (Metal feature set tables: "
-                     "argument buffers tier 2 = Apple6, A13)"],
-    },
-    {
-        "id": "d3d12-helper-kernels-ios18",
-        "lines": [],
-        "fixedIn": 572,
-        "priority": 90,
-        "api": "d3d12",
-        # iOS 18's Metal refused the D3D12 runtime's helper kernels: their metallib took the iOS 26.2
-        # SDK's own target (AIR 2.8) and iOS 18 reads AIR 2.7 at most ("This library is using a
-        # deployment target (0x00020008) that is not supported on this OS"). Indirect DXIL
-        # tessellation draws were skipped, clear-rects and fi-nan-clean went quiet. Fixed in code
-        # (build 572): a copy built for iOS 18 loads when the first is refused. Last in priority:
-        # the kernels' absence degrades a game rather than ending it, so a matching line goes first.
-        "all": [s("[madeira-d3d12] helper kernels: NOT available"), s("helper kernels:", "deployment target")],
-        "none": [s("[madeira-d3d12] helper kernels: the iOS 18 copy loaded")],
-        "reason": "iOS 18 refused the Direct3D 12 runtime's helper shaders, so indirect tessellation draws were "
-                  "skipped; from this build on BCD carries a copy iOS 18 loads.",
-        "evidence": ["synthetic-d3d12-helper-kernels-ios18",
-                     "docs/research/ios18-2026-10-18/gameplay.md section 1.2 (mad_kernels: iOS 26.2, AIR 2.8)"],
-    },
-    {
         "id": "x64-image-smc-nocopy",
         "lines": ["env.MADEIRA_X64_IMAGE_NOCOPY = 1"],
         "priority": 14,

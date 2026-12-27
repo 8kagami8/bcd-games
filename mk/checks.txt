@@ -1404,11 +1404,8 @@ python3 tests/host/check-vulkan-layer-geometry.py
 ## Check the kk-retry shim
 python3 tests/host/check-kk-retry.py
 
-## Check weak C imports (pipe2)
+## Check weak C imports
 python3 tests/host/check-weak-libsystem.py
-
-## Check the older-iOS runtime check
-python3 tests/host/check-ios-runtime-symbols.py
 
 ## Check the availability-warning check
 python3 tests/host/check-availability-warnings.py
@@ -1688,9 +1685,6 @@ python3 tests/host/check-clipboard-paste.py
 
 ## Check the app for weak C imports newer than its oldest iOS
 python3 tools/check-weak-libsystem.py build/out/Madeira.xcarchive/Products/Applications/Madeira.app
-
-## Check the app against older iOS runtimes
-python3 tools/check-ios-runtime-symbols.py build/out/Madeira.xcarchive/Products/Applications/Madeira.app --auto
 
 ## Check check-log-upload
 python3 tests/host/check-log-upload.py --require-swift

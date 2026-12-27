@@ -5,9 +5,8 @@
 """Weak C imports from the system libraries in the built app (2026-11-20).
 
 A C function that is newer than the app's oldest iOS is imported weakly: on an older iOS it resolves to NULL, and C code that calls
-it without checking jumps to address 0. BCD 0.1.682 was the first build with the iOS 27 SDK; Wine's configure found pipe2() (new
-in iOS 27's libc), and every game launch on iOS 26 and older crashed in server_pipe. Swift and Objective-C calls are guarded by the
-compiler (availability checks, @backDeployed), so this looks only at libSystem, libc++ and libobjc imports.
+it without checking jumps to address 0. Swift and Objective-C calls are guarded by the compiler (availability checks,
+@backDeployed), so this looks only at libSystem, libc++ and libobjc imports.
 
 Back-deployed Swift calls (2026-11-24): a @backDeployed API gets a thunk in the app (mangled name ending in Twb) that asks the OS
 version and then calls the system's copy through a weak import. On a beta that already reports the new version but lacks the
@@ -20,7 +19,7 @@ and this script fails on any back-deploy thunk outside KNOWN_BACKDEPLOY.
                                             back-deploy thunk outside KNOWN_BACKDEPLOY
 
 A new name here is not always a bug: if the code checks the function for NULL (or the call sits behind __builtin_available), add it
-to KNOWN with the reason. Otherwise make the build stop using it (for Wine: #undef its HAVE_ macro in config.h, as for pipe2).
+to KNOWN with the reason. Otherwise make the build stop using it (for Wine: #undef its HAVE_ macro in config.h).
 A new back-deploy thunk: if the OS version it asks for is no newer than the app's oldest iOS, the fallback never runs and the
 system copy is always there, so add it to KNOWN_BACKDEPLOY with the reason; otherwise write the call without the new API.
 """
@@ -35,6 +34,7 @@ KNOWN = {
     "_os_sync_wait_on_address_with_timeout": "iOS 17.4; the app needs iOS 27",
     "_os_sync_wake_by_address_all": "iOS 17.4; the app needs iOS 27",
     "_os_sync_wake_by_address_any": "iOS 17.4; the app needs iOS 27",
+    "_pipe2": "iOS 27.0; the app needs iOS 27",
     "_pthread_mutexattr_init": "always present; Mesa declares its pthread use weak",
     "_pthread_mutexattr_settype": "always present; Mesa declares its pthread use weak",
     "_pthread_mutexattr_destroy": "always present; Mesa declares its pthread use weak",

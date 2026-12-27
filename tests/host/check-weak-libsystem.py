@@ -2,12 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright 2026 thebcd69 (BCD)
 # BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
-"""0.1.682's launch crash on iOS 26 and older (2026-11-20): pipe2() from the iOS 27 SDK; 0.1.712's on an iOS 27.2 beta.
-
-The crash reports (iPadOS 26.6.2, iPad Air M1, SideStore): SIGSEGV at address 0 in server_pipe <- init_thread_pipe <-
-server_init_process <- __wine_main, on every game launch. Wine's configure, run against the iOS 27 SDK, defined HAVE_PIPE2; pipe2()
-exists only from iOS 27, so the app imported it weakly and called NULL on older systems.
-"""
+"""tools/check-weak-libsystem.py: weak C imports, and the back-deploy thunk that crashed 0.1.712 on an iOS 27.2 beta."""
 import importlib.util
 import sys
 from pathlib import Path
@@ -41,8 +36,8 @@ names = [s for s, _ in got]
 check("the parser: weak C imports from libSystem and libc++ only, with or without an ordinal column",
       names == ["_pipe2", "__availability_version_check", "_os_sync_wake_by_address_any", "__ZNSt3__1newthing",
                 "_pthread_mutexattr_init"], got)
-check("the known list lets the compiler's check, os_sync and Mesa's pthread names through, not pipe2",
-      [n for n in names if n not in cwl.KNOWN] == ["_pipe2", "__ZNSt3__1newthing"])
+check("the known list lets the compiler's check, os_sync, pipe2 and Mesa's pthread names through, not a new function",
+      [n for n in names if n not in cwl.KNOWN] == ["__ZNSt3__1newthing"])
 
 nm = """0000000100945300 t _$sScg4next9isolationxSgScA_pSgYi_tYaKFTwb
 0000000100945400 t _$sScg4next9isolationxSgScA_pSgYi_tYaKFTwB

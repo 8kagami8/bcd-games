@@ -3,11 +3,6 @@
 
 /* iOS SDK fixups appended by CI */
 #undef HAVE_GETATTRLIST
-/* pipe2() is new in iOS 27's libc: with the iOS 27 SDK configure finds it, the app
- * imports it weakly, and on iOS 26 and older the call goes to address 0 and every game
- * launch crashes in server_pipe (0.1.682, iPadOS 26.6.2 crash reports). The app runs
- * on iOS 18 and later: use pipe() + FD_CLOEXEC, as Wine does without pipe2. */
-#undef HAVE_PIPE2
 #ifndef D_TAPE
 #define D_TAPE 1
 #endif
