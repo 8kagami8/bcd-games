@@ -296,7 +296,7 @@ def build_signal_harness(d):
     (d / 'h.c').write_text(src)
     exe = d / 'h'
     subprocess.run([cc, '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-Wno-unused-parameter', '-Wno-unused-function',
-                    '-Wno-unused-variable', str(d / 'h.c'), '-o', str(exe)], check=True)
+                    '-Wno-unused-variable', f'-I{root / "build/ntdll-unix"}', str(d / 'h.c'), '-o', str(exe)], check=True)
     return exe
 
 

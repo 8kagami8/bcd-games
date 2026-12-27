@@ -4244,14 +4244,7 @@ static void ios_term_oom_record( TEB *teb )
  * that ended the process. WoW64 keeps the thread's 32-bit registers in its CPU area, saved at the thread's last system call (this terminate
  * call): print them, and the dwords of the guest stack that are return addresses (a call instruction right before them) with module+RVA from
  * the PEB32's own module list. Log only: fault-safe Mach reads of the guest window, nothing written; inside [term-stack]'s cap of 24. */
-static int ios_t32_read( uint64_t addr, void *buf, size_t len )
-{
-    mach_vm_size_t got = 0;
-
-    return addr >= 0x10000 && addr < 0x800000000000ULL &&
-           mach_vm_read_overwrite( mach_task_self(), (mach_vm_address_t)addr, len, (mach_vm_address_t)buf, &got ) == KERN_SUCCESS &&
-           got == len;
-}
+#include "ios_term_code_diag.h"
 
 struct ios_t32_mod { uint32_t base, size; char name[24]; };
 
@@ -4310,27 +4303,6 @@ static char ios_t32_call_kind( uint64_t win, uint32_t v )
     if (b[1] == 0xff && (b[2] & 0x38) == 0x10 && (((b[2] & 0xc0) == 0x80 && (b[2] & 7) == 4) ||
         ((b[2] & 0xc0) == 0x00 && (b[2] & 7) == 4 && (b[3] & 7) == 5))) return 'I';                     /* FF 94 sib d32, FF 14 sib d32 */
     return ' ';
-}
-
-/* Night round 2026-11-11 (agents G8 S4 and D S16; Resident Evil 5 FG7VCN, NMC748, FT2NRC: the game's protected layer ends the process itself, exit code 0x5732d0f or
- * 91-92 million, from re5dx9.exe+0x16ca584 / a 32-bit anonymous page, no fault, so the fault dump never runs): the guest CODE at the exit. Rows of 32 bytes, "[term-code]",
- * through the fault-safe reader; unreadable bytes are printed as "??". */
-static void ios_t32_code_rows( uint64_t win, const char *what, uint32_t at, unsigned before, unsigned after )
-{
-    unsigned off, len = before + after, k;
-    uint32_t from = at - before;
-
-    if (at < before) return;
-    for (off = 0; off < len; off += 32)
-    {
-        uint8_t b[32];
-        char hex[32 * 3 + 1];
-        unsigned n = len - off < 32 ? len - off : 32;
-
-        if (!ios_t32_read( win + from + off, b, n )) { snprintf( hex, sizeof(hex), "??" ); }
-        else for (k = 0; k < n; k++) snprintf( hex + k * 3, 4, "%02x ", b[k] );
-        dprintf( 2, "[term-code] %s %+d: %s\n", what, (int)off - (int)before, hex );
-    }
 }
 
 void ios_wow32_stack_dump( const char *tag )

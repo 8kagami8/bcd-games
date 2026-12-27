@@ -393,9 +393,6 @@ python3 tests/host/check-wow-stack-guard.py
 ## Check the exit-time autorelease pool switches
 python3 tests/host/check-exit-pool.py
 
-## Check the night round's log-only diagnostics
-python3 tests/host/check-w-sig-diagnostics.py
-
 ## Check got diagnostics
 python3 tests/host/check-got-diagnostics.py
 

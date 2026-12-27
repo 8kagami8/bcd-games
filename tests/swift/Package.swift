@@ -1,9 +1,9 @@
 // swift-tools-version: 6.0
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Tests of the app's plain Swift files, its controller slots and its MIDI output, run on the Mac: swift test --package-path tests/swift
+// Tests of the app's plain Swift files, its controller slots, its MIDI output and its fault reports, run on the Mac: swift test --package-path tests/swift
 // Sources/MadeiraCore holds symbolic links to the files of app/Madeira under test; Sources/MadeiraWinios builds
 // app/Madeira/Winios/WiniosGamepad.c; Sources/MadeiraMidi builds build/ntdll-unix/bcd_midi_ios.c and bcd_midi_synth_ios.m, the
-// synthesizer with its offline renderer.
+// synthesizer with its offline renderer; Sources/MadeiraFaultDiag builds the fault reports of build/ntdll-unix (ios_*_diag.h).
 import PackageDescription
 
 let package = Package(
@@ -16,6 +16,8 @@ let package = Package(
         .target(name: "MadeiraMidi", cSettings: [.define("BCD_SYNTH_OFFLINE")],
                 linkerSettings: [.linkedFramework("AVFoundation"), .linkedFramework("AudioToolbox")]),
         .testTarget(name: "MadeiraMidiTests", dependencies: ["MadeiraMidi"]),
+        .target(name: "MadeiraFaultDiag"),
+        .testTarget(name: "MadeiraFaultDiagTests", dependencies: ["MadeiraFaultDiag"]),
     ],
     swiftLanguageModes: [.v5]
 )
