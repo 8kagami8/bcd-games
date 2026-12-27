@@ -8,8 +8,6 @@ import Foundation
 import MadeiraFaultDiag
 import Testing
 
-private let window = "0x" + String(FAULT_DIAG_WINDOW, radix: 16)
-
 private func text(_ result: ExitTest.Result) -> String { String(decoding: result.standardErrorContent, as: UTF8.self) }
 
 private func count(_ part: String, in text: String) -> Int { text.components(separatedBy: part).count - 1 }
@@ -49,7 +47,7 @@ struct FaultPeekTests {
 struct SpinCodeTests {
     @Test func theSpinIsNamedAndItsJumpsFollowedThroughTheImports() async throws {
         let log = text(try await #require(processExitsWith: .success, observing: [\.standardErrorContent]) { fault_diag_spin(3, 1, 1) })
-        #expect(log.contains("[spin-code] the thread spins at guest 0x00401000 (game.exe+0x1000), window \(window), 3 modules in the PEB32 list"))
+        #expect(log.contains(#/\[spin-code\] the thread spins at guest 0x00401000 \(game\.exe\+0x1000\), window 0x[0-9a-f]+0{8}, 3 modules in the PEB32 list/#))
         #expect(log.contains("0x00401000 (the bucket, the spin is inside it): ff 25 00 23 00 01"))
         #expect(log.contains("[spin-code]   hop 0: slot 0x01002300 (winmm.asi+0x2300, import kernel32.dll!Sleep) holds 0x01000500 (winmm.asi+0x500)"))
         #expect(log.contains("[spin-code]   hop 1: slot 0x01002304 (winmm.asi+0x2304, import kernel32.dll!GetTickCount) holds 0x02000100 (kernel32.dll+0x100)"))

@@ -8,13 +8,6 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* Where the 32-bit process's window lies. arm64 macOS reserves 0x1000000000-0x7000000000 in every process. */
-#if defined(__aarch64__)
-#define FAULT_DIAG_WINDOW 0x12000000000ULL
-#else
-#define FAULT_DIAG_WINDOW 0x2000000000ULL
-#endif
-
 int fault_diag_peek_parse( const char *spec, uint64_t *rva, unsigned *len, int max );
 
 /* Each of these prints its report to stderr. `wow`: the thread belongs to a 32-bit process; `key`: MADEIRA_X86_FAULT_DUMP is set. */

@@ -16,6 +16,7 @@
 #include <unistd.h>
 #include <sys/mman.h>
 #include <mach/mach.h>
+#include <mach/mach_error.h>
 #include <mach/mach_vm.h>
 
 #include "fault_diag_host.h"
@@ -89,15 +90,16 @@ static void build_process( uint8_t *W )
       memcpy( W + 0x401000, j0, 6 ); memcpy( W + 0x1000500, j1, 6 ); memcpy( W + 0x2000100, rt, 3 ); }
 }
 
-/* The window of the 32-bit process, 4 GB-aligned: the spin report derives its base from the TEB's address. */
+/* The window of the 32-bit process, 4 GB-aligned (the spin report derives its base from the TEB's address), wherever there is room. */
 static uint8_t *window(void)
 {
-    void *want = (void *)(uintptr_t)FAULT_DIAG_WINDOW;
-    uint8_t *w = mmap( want, 0x4000000, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0 );
+    mach_vm_address_t w = 0;
+    kern_return_t kr = mach_vm_map( mach_task_self(), &w, 0x4000000, 0xffffffffULL, VM_FLAGS_ANYWHERE, MEMORY_OBJECT_NULL, 0, FALSE,
+                                    VM_PROT_READ | VM_PROT_WRITE, VM_PROT_ALL, VM_INHERIT_DEFAULT );
 
-    if (w != want) { fprintf( stderr, "no memory at the window's address\n" ); abort(); }
-    build_process( w );
-    return w;
+    if (kr != KERN_SUCCESS) { fprintf( stderr, "no memory for the window: %s\n", mach_error_string( kr ) ); abort(); }
+    build_process( (uint8_t *)(uintptr_t)w );
+    return (uint8_t *)(uintptr_t)w;
 }
 
 static void set_dump_key( int on )
