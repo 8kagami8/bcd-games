@@ -4225,7 +4225,7 @@ static void *ios_mach_exception_thread( void *arg )
                             /* madeira-bcd: an EC import stub that reached this
                              * PE address through check_icall gets the copy
                              * address in its AuxiliaryIAT slot, so its next
-                             * call does not fault (virtual_ios.c aux-IAT heal) */
+                             * call does not fault (ios_aux_iat_heal.h) */
                             {
                                 extern int ios_jit_heal_aux_iat( uintptr_t fault_pc, uintptr_t lr,
                                                                  void *thread_peb, uintptr_t jit_pc );

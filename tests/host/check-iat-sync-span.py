@@ -50,7 +50,7 @@ def cut(signature):
 # ---------------------------------------------------------------- Part A: sources
 span_fn = cut('static void ios_jit_pe_span(')
 switch_fn = cut('static int ios_iat_sync_span_enabled(')
-lookup_fn = cut('void *ios_jit_translate_addr_for_owner(')
+lookup_fn = (root / 'build/ntdll-unix/ios_jit_translate.h').read_text()
 a = src.index('#define IOS_JIT_MAX_MAPPINGS')
 mapping = src[a:src.index('\n};', a) + 3]
 a = src.index('/* madeira-bcd: a word outside the span of the mapped images is in none of them (ios_jit_pe_span) */')

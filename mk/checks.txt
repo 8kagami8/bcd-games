@@ -450,8 +450,8 @@ python3 tests/host/check-zstd-parallel.py
 ## Check swap coverage
 python3 tests/host/check-swap-coverage.py
 
-## Check aux iat heal
-python3 tests/host/check-aux-iat-heal.py
+## Check aux iat stubs
+python3 tests/host/check-aux-iat-stubs.py
 
 ## Check steam library
 python3 tests/host/check-steam-library.py
