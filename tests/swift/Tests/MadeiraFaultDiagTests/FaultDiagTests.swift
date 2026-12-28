@@ -158,3 +158,49 @@ struct FreedThreadTests {
         #expect(find(0x9) == nil)
     }
 }
+
+/// A 64-bit program that cut an address on its own stack to 32 bits (Gal*Gun: Double Peace's ApexFramework_x64.dll).
+struct StackNarrowTests {
+    private static let reservation: UInt64 = 0x70_3b7b_0000, base: UInt64 = 0x70_3bfb_0000
+
+    private func real(_ address: UInt64, _ length: UInt64 = 1, _ reservation: UInt64 = Self.reservation, _ base: UInt64 = Self.base) -> UInt64 {
+        fault_diag_stack_real(address, length, reservation, base)
+    }
+
+    @Test func anAddressInsideTheStackGetsItsUpperHalfBack() {
+        #expect(real(0x3bfa_f290) == 0x70_3bfa_f290)
+        #expect(real(0x3bfa_f290, 8) == 0x70_3bfa_f290)
+        #expect(real(0x3b7b_0000) == Self.reservation, "the first byte")
+        #expect(real(0x3bfa_ffff) == Self.base - 1, "the last byte")
+    }
+
+    @Test func anAccessThatIsNotInsideTheStack() {
+        #expect(real(0x3b7a_ffff) == 0, "one byte below")
+        #expect(real(0x3bfb_0000) == 0, "one byte above")
+        #expect(real(0x3bfa_fff8, 16) == 0, "it runs off the end")
+        #expect(real(0x3bfa_f290, 0) == 0, "it is empty")
+        #expect(real(0x7b_3bfa_f290) == 0, "the address is above 4 GB")
+    }
+
+    @Test func aStackWithoutALowForm() {
+        #expect(real(0x1_0000, 1, 0x8000, 0x81_0000) == 0, "below 4 GB already")
+        #expect(real(0xfff8_0000, 1, 0x70_fff0_0000, 0x71_0010_0000) == 0, "across a 4 GB line")
+        #expect(real(0x3bfa_f290, 1, Self.base, Self.base) == 0, "empty")
+    }
+
+    @Test func theReportNamesTheStackAtMostFourTimes() async throws {
+        let log = text(try await #require(processExitsWith: .success, observing: [\.standardErrorContent]) {
+            fault_diag_stack(6, 1, 0, 0x3bfa_f290, 0x70_3b7b_0000, 0x70_3bfb_0000)
+        })
+        #expect(count("fault 0x3bfaf290 is the low 32 bits of this thread's own stack [0x703b7b0000,0x703bfb0000) (real 0x703bfaf290)", in: log) == 4)
+    }
+
+    @Test func anotherFaultPrintsNothing() async throws {
+        let log = text(try await #require(processExitsWith: .success, observing: [\.standardErrorContent]) {
+            fault_diag_stack(1, 0, 0, 0x3bfa_f290, 0x70_3b7b_0000, 0x70_3bfb_0000)   // not a bad access
+            fault_diag_stack(1, 1, 1, 0x3bfa_f290, 0x70_3b7b_0000, 0x70_3bfb_0000)   // a 32-bit process
+            fault_diag_stack(1, 1, 0, 0x3b7a_ffff, 0x70_3b7b_0000, 0x70_3bfb_0000)   // not on the stack
+        })
+        #expect(!log.contains("[stack-narrow]"))
+    }
+}

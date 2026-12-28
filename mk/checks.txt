@@ -1093,9 +1093,6 @@ python3 tests/host/check-wow-jumbo-inside.py
 ## Check 32-bit VirtualAlloc2 requests without a ceiling
 python3 tests/host/check-wow-ex-noceiling.py
 
-## Check the narrowed stack address line
-python3 tests/host/check-stack-narrow.py
-
 ## Check alias release
 python3 tests/host/check-alias-release.py
 
