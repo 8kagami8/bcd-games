@@ -419,6 +419,11 @@ check(id(steam + #"\Silent Hunter 3\sh3.exe"#) == "silent-hunter-3", "silent-hun
 check(id(#"D:\Games\Silent Hill 3\sh3.exe"#) == "none" && id(steam + #"\Lego Batman 2"#, 213330) == "none" && id(#"D:\Games\Copy\LEGOBatman2.exe"#) == "none"
       && id(steam + #"\Just Cause 2"#, 8190) == "none", "Silent Hill 3 outside Steam, LEGO Batman 2 and Just Cause 2 do not take these lists")
 check(id(steam + #"\Risk of Rain"#, 248820) == "none" && id(steam + #"\Stardew Valley Expanded"#) == "none", "the first Risk of Rain and a mod folder do not take these lists")
+let cs2 = steam + #"\Counter-Strike Global Offensive"#, cs2Copy = #"C:\Games\CS2\game\bin\win64"#
+check(id(cs2, 730) == "counter-strike-2" && id(cs2) == "counter-strike-2"
+      && id(cs2Copy + #"\cs2.exe"#, files: [cs2Copy + #"\engine2.dll"#]) == "counter-strike-2", "Counter-Strike 2 by App ID, folder and program")
+check(id(#"C:\Games\A Visual Novel\cs2.exe"#) == "none" && id(steam + #"\A Visual Novel\cs2.exe"#) == "none",
+      "a CatSystem2 visual novel's cs2.exe is not Counter-Strike 2")
 check(id(steam + #"\Counter-Strike Global Offensive"#, 730) != "counter-strike-source" && id(steam + #"\Half-Life 2"#, 220) == "half-life-2", "Counter-Strike 2 and Half-Life 2 do not take Counter-Strike: Source's list (Half-Life 2 has its own row, round 707)")
 check(id(steam + #"\Spintires"#, 263280) == "none" && id(steam + #"\Indivisible Soundtrack"#, 1094140) == "none"
       && id(steam + #"\tModLoader"#, 1281930) == "none" && id(steam + #"\Terraria Dedicated Server"#) == "none",

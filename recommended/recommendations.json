@@ -1,7 +1,7 @@
 {
   "format": 1,
-  "version": 106,
-  "generated": "2026-12-26",
+  "version": 107,
+  "generated": "2026-12-28",
   "rules": [
     {
       "id": "turing-complete",
@@ -1205,11 +1205,11 @@
     {
       "id": "counter-strike-2",
       "title": "Counter-Strike 2",
-      "version": 2,
+      "version": 3,
       "match": {
         "steamAppIDs": [730],
         "steamFolders": ["counter-strike global offensive"],
-        "programs": [{"name": "cs2.exe"}]
+        "programs": [{"name": "cs2.exe", "beside": "engine2.dll"}]
       },
       "config": [
         "# BCD's recommended settings for Counter-Strike 2.",
@@ -1219,6 +1219,8 @@
       ],
       "switches": {"avx": false, "nvidia": false, "wineVCRT": false, "display": "fit"},
       "notes": [
+        "v3: cs2.exe counts only beside engine2.dll, as in game\\bin\\win64. The CatSystem2 visual novel engine names its program cs2.exe",
+        "too. Follows willfaust/Madeira commit e40b7287 by allen.",
         "v2 (2026-10-20, the owner's iPhone18,2, build 574, logs d38e1274, 981cb2fc, b657f2e4): no hole",
         "fits the 896 MB JIT pool, it shrinks to 544-592 MB and cs2.exe's DLLs fill it ([jit-pool]",
         "EXHAUSTED, \"ran out of memory while loading the game\"). pool-split = 1, added by hand,",
@@ -12750,16 +12752,20 @@
     {
       "id": "aokana",
       "title": "Aokana - Four Rhythms Across the Blue",
-      "version": 1,
+      "version": 2,
       "match": {"steamAppIDs": [1044620], "steamFolders": ["aokana"], "programs": [{"name": "aokana.exe"}]},
       "config": [
         "# BCD's recommended settings for Aokana - Four Rhythms Across the Blue.",
         "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
         "env.MADEIRA_EC_HOOK_TRACE = 0",
         {"line": "env.MADEIRA_WOW_RWX_PLAIN = 1", "minBuild": 563},
-        "env.MADEIRA_SMC_HOT_PAGE = 0"
+        "env.MADEIRA_SMC_HOT_PAGE = 0",
+        {"line": "env.MADEIRA_REAL_SUSPEND = 1", "minBuild": 620}
       ],
       "notes": [
+        "Version 2: threads are really suspended. With the opening movie played to its end the game still stopped about 3 s later in 2 of 2 runs",
+        "(c0000005 in the thread that plays sound). Unity marks objects through the low bit of their vtable pointer while it frees unused assets",
+        "and expects every other thread to be paused. Follows willfaust/Madeira commit 0db83b86 by allen, tested there on an iPad Air M3.",
         "Aokana (Steam 1044620, a 32-bit Unity game on its own old mono.dll, as The Escapists 2). Without the two lines its stores into Mono's code",
         "memory were 10.5 million faults in two minutes (42 s of handler time): the title screen repeated one piece of sound, and after New Game the",
         "thread that plays sound jumped to 0xb003c20e (c0000005). With them the title and the game play. Ported from the list of allen",
