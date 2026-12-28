@@ -55,7 +55,7 @@ private func with(_ name: String, _ value: String, _ body: () -> Void) {
     @Test func anIPv4OptionReachesItsIPv6Option() {
         withSocket(AF_INET6) { fd in
             var value: Int32 = 99, read: Int32 = 0
-            #expect(setsockopt(fd, IPPROTO_IP, IP_TTL, &value, 4) == -1, "the host itself refuses it")
+            #expect(plain_set_option(fd, IP_TTL, &value, 4) == -1 && errno == EINVAL, "the host itself refuses it")
             #expect(host_set_option(fd, IP_TTL, &value, 4) == 0)
             #expect(ipv6(fd, IPV6_UNICAST_HOPS) == 99)
             #expect(host_get_option(fd, IP_TTL, &read) == 0 && read == 99)

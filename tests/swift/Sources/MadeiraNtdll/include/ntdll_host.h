@@ -20,7 +20,8 @@ int thr_isolate_lists( const char *value, const char *module );
 int low_reserve_taken( unsigned int status, unsigned long wanted, unsigned int type );
 int apc_context_refused( unsigned int flags );
 
-/* ios_dualstack_opt.h: setsockopt and getsockopt of an IPPROTO_IP option. */
+/* ios_dualstack_opt.h: setsockopt and getsockopt of an IPPROTO_IP option; `plain`: the host's own setsockopt, without the header. */
+int plain_set_option( int fd, int option, const void *value, unsigned int size );
 int host_set_option( int fd, int option, const void *value, unsigned int size );
 int host_get_option( int fd, int option, int *value );
 
