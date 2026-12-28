@@ -11,6 +11,8 @@
 #include "ntdll_host.h"
 #include "../../../../build/ntdll-unix/ios_hint_storm.h"
 #include "../../../../build/ntdll-unix/ios_thr_isolate.h"
+#include "../../../../build/ntdll-unix/ios_refusals.h"
+#include "../../../../build/ntdll-unix/ios_dualstack_opt.h"
 
 unsigned int hint_storm_parse( const char *value ) { return ios_hint_storm_parse( value ); }
 hint_storm *hint_storm_new(void) { return calloc( 1, sizeof(hint_storm) ); }
@@ -33,4 +35,16 @@ int thr_isolate_lists( const char *value, const char *module )
     char list[IOS_THR_ISOLATE_MAX][65];
 
     return ios_thr_isolate_match( module, list, ios_thr_isolate_parse( value, list, IOS_THR_ISOLATE_MAX ) );
+}
+
+int low_reserve_taken( unsigned int status, unsigned long wanted, unsigned int type ) { return ios_low_reserve_taken( status, wanted, type ); }
+int apc_context_refused( unsigned int flags ) { return ios_apc_context_refused( flags ); }
+
+int host_set_option( int fd, int option, const void *value, unsigned int size ) { return ios_host_setsockopt( fd, IPPROTO_IP, option, value, size ); }
+
+int host_get_option( int fd, int option, int *value )
+{
+    socklen_t len = sizeof(*value);
+
+    return ios_host_getsockopt( fd, IPPROTO_IP, option, value, &len );
 }
