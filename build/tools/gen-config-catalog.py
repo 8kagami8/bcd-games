@@ -3619,6 +3619,28 @@ OVERLAY = {
                         "app's address space (an old x64 linker's default 0x100000000, which iOS never maps) is mapped elsewhere and "
                         "its own addresses are served through a window, as below 4 GB; before, it failed to start (c0000018: the "
                         "DirectX redistributable's x64 helper). 0: the 4 GB limit."},
+    # From Madeira 0.3.13 (camhoc).
+    "env.MADEIRA_FEX_VEX_UNASKED": {"category": "x86 emulation (FEX)", "title": "64-bit games: run AVX instructions a game uses without asking",
+                "kind": "bool", "default": "1", "sources": ["build/src/fex-xtajit64/Source/Windows/Common/CPUFeatures.cpp"],
+                "note": "On (default): games are still told that there is no AVX, but an AVX instruction they run anyway is carried out (SILENT HILL 2, some Unity games). 0: the game stops with c000001d. No effect with env.MADEIRA_FEX_AVX. Read when a program starts."},
+    "env.MADEIRA_CRT_DETACH_REUSE": {"category": "Wine core (ntdll)", "title": "No use of freed C runtime data when a thread ends",
+                "kind": "bool", "default": "1", "sources": ["wine/dlls/msvcrt/main.c"],
+                "note": "On (default): a C runtime call made while a thread ends, after its data was freed, gets new data. 0: it reads the freed data and can stop with a lock held, which freezes the game."},
+    "env.MADEIRA_TCP_TABLE_ROOM": {"category": "Wine server", "title": "A connection list that changes while it is read",
+                "kind": "bool", "default": "1", "sources": ["wine/server/sock.c"],
+                "note": "On (default): a connection that changes state while a program reads the list of TCP connections is left out of it. 0: that ends the Wine server and with it the app."},
+    "env.MADEIRA_HLSL_REVERSEBITS": {"category": "Wine libraries", "title": "Shader compiler: the reversebits function",
+                "kind": "bool", "default": "1", "sources": ["wine/libs/vkd3d/libs/vkd3d-shader/hlsl.y"],
+                "note": "On (default): a shader that calls reversebits() compiles while the game runs. 0: it fails with 'Function reversebits is not defined'."},
+    "env.MADEIRA_DUALSTACK_IPV4": {"category": "Wine core (ntdll)", "title": "IPv4 options on a game's IPv6 socket",
+                "kind": "bool", "default": "1", "sources": ["build/ntdll-unix/ios_dualstack_opt.h"],
+                "note": "On (default): when iOS refuses an IPv4 option on an IPv6 socket, the IPv6 option with the same meaning is set (Forza Horizon 6's matchmaking). 0: the refusal goes back to the game. Logged as [dualstack-ipv4]."},
+    "env.MADEIRA_LOW_RESERVE_TAKEN": {"category": "Memory & JIT pool", "title": "Addresses below 4 GB count as taken",
+                "kind": "bool", "default": "1", "sources": ["build/ntdll-unix/ios_refusals.h"],
+                "note": "On (default): a program that reserves memory at a fixed address below 4 GB, which no iOS app can have, is told that the address is taken and tries the next one (s&box). 0: it is told that memory ran out. Logged as [low-reserve-taken]."},
+    "env.MADEIRA_APC_CONTEXT_REFUSE": {"category": "Exceptions & threads", "title": "Refuse a thread call with a data context",
+                "kind": "bool", "default": "1", "sources": ["build/ntdll-unix/ios_refusals.h"],
+                "note": "On (default): QueueUserAPC2 with the callback data context flag fails, as on Windows versions without it, and newer .NET uses its older way to stop a thread. 0: the call is delivered without that context."},
     "env.MADEIRA_FEX_PRELOADED_IMAGES": {"category": "x86 emulation (FEX)", "title": "64-bit JIT: record images loaded before it",
                 "kind": "bool", "default": "1", "sources": ["build/src/fex-xtajit64/Source/Windows/ARM64EC/Module.cpp"],
                 "note": "On (default): the ARM64EC JIT records the code of every image the loader mapped before the JIT was ready "

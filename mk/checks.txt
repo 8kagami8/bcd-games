@@ -1647,6 +1647,21 @@ uv run --no-project --with unicorn==2.1.4 python3 tests/host/check-fex-split-loc
 ## Check the FEX ARM64EC data read experiment
 python3 tests/host/check-fex-readfile-rwx.py
 
+## Check AVX instructions a 64-bit game uses without asking
+python3 tests/host/check-fex-vex-unasked.py
+
+## Check the C runtime's data after a thread detaches
+python3 tests/host/check-crt-detach-reuse.py
+
+## Check a TCP table whose sockets change state
+python3 tests/host/check-tcp-table-room.py
+
+## Check reversebits in the HLSL compiler
+python3 tests/host/check-hlsl-reversebits.py
+
+## Check the colours of YUV to RGB on ARM64EC
+python3 tests/host/check-yuv-blue.py
+
 ## Check the FEX lean call return (opt-in)
 python3 tests/host/check-fex-callret-lean.py
 
