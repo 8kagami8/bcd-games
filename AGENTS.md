@@ -81,8 +81,8 @@ Upstream was last read up to `f9bff57` (2026-12-14, after v0.81). Taken from it:
 Last read:
 
 - Wine: up to `4b6832c7412` (2026-12-23, after 12.0-rc3; `9f5592c7bc5` on `bcd/main`); all of it is taken.
-- FEX-Emu: up to `7a1cbc125` (after FEX-2612.1). The forks contain FEX-2612.1 (`89de35899`); nothing after it is taken.
-- Mesa: `src/kosmickrisp` up to `31ffcd5c6` (2026-12-25). `bcd/kosmickrisp-playport` has 28 of its fixes on Mesa `b39d173c`.
+- FEX-Emu: up to `8e471a8` (2026-12-28, after FEX-2612.1). The forks contain FEX-2612.1 (`89de35899`); `58d15b39` is taken after it, on `bcd/xtajit64` and `bcd/xtajit-wow64`.
+- Mesa: up to `248da32` (2026-12-28), where `src/kosmickrisp` is unchanged since `31ffcd5c6` (2026-12-25). `bcd/kosmickrisp-playport` has 28 of its fixes on Mesa `b39d173c`.
 - MoltenVK: up to `5189f8de8` (2026-10-13, where the project gives notice of its deprecation). Both builds are on v1.4.2 (`db6602245`); nothing after it is taken. On hold, fixes for crashes and wrong results that do not apply to the patched branch as they are: `701747d6`, `4aaf4956`, `062a23c6`, `c0af3a56`, `c19c5da1`, `226b6edb`, `cbe49791`.
 
 How to take changes, and what was decided:
@@ -90,13 +90,13 @@ How to take changes, and what was decided:
 - Wine changes in files that `build/ntdll-unix`, `build/win32u-unix` or `build/wineserver` replace have to be made there too, as commits of this repository.
 - A Wine variant branch keeps its change as its last single commit: `build/wine12/profiles.py` reads the variant's files from it.
 - KosmicKrisp has its own geometry shaders and image view layouts here (the Playport authors'), so upstream's geometry shader series (`69f345710` and what follows it) is not needed, and fixes to that code are adapted by hand. Not taken: the barrier rework (`e06eb32f0`, `2768560fc`, `674c54fd7`, `8a48e5faf`), which conflicts with the Playport authors' code; `e3f10eabb`, for input attachment intrinsics the base does not have; the macOS 26 workarounds.
-- FEX-Emu `74270a77e` is not needed: nothing here calls `BTCpuSuspendLocalThread`.
+- FEX-Emu `74270a77e` is not needed: nothing here calls `BTCpuSuspendLocalThread`. `72a22a836` is not needed: the app gives FEX the same number of cores (`FEX_MADEIRA_HOST_CORES`).
 - When taking an upstream commit into a fork (`bcd-wine`, `bcd-fex`, `bcd-mesa`), make one commit per upstream commit, keep its author and author date, and add `(cherry picked from commit <full hash> of <repository>)`: `wine/wine` (gitlab.winehq.org), `FEX-Emu/FEX` (github.com) or `mesa/mesa` (gitlab.freedesktop.org).
 - When the patch does not apply, make the same change by hand and keep the author and that line all the same. When only a part was taken, say which.
 
 ### Following Madeira
 
-Upstream (`willfaust/Madeira`) was last read up to `206f98e` (2026-12-27). BCD had ported v0.2.0 (`5fda6a0`) and later pull requests by hand; `THIRD-PARTY-NOTICES.md` ("Code from Madeira after BCD's fork") records everything taken.
+Upstream (`willfaust/Madeira`) was last read up to `1d3310a` (2026-12-28). BCD had ported v0.2.0 (`5fda6a0`) and later pull requests by hand; `THIRD-PARTY-NOTICES.md` ("Code from Madeira after BCD's fork") records everything taken.
 
 - Pick changes; do not merge. Both sides changed the same files, upstream's Wine is 11.x (ours is 12.0-rc3), and since 0.3.0 upstream publishes large squashed commits, so one commit often holds several unrelated changes: take the part that is wanted.
 - Compare the code before porting. A change can already be here under another commit, in a fork's branch or as BCD's own version, and a patch that applies cleanly does not show that it is missing.
@@ -109,7 +109,7 @@ Upstream (`willfaust/Madeira`) was last read up to `206f98e` (2026-12-27). BCD h
 - Give switches read only in a variant branch an entry in `build/tools/gen-config-catalog.py`.
 - Record what was taken in `THIRD-PARTY-NOTICES.md` and copy it to `app/Madeira/legal/THIRD-PARTY-NOTICES.md`.
 
-Decided on so far, up to `206f98e`:
+Decided on so far, up to `1d3310a`:
 
 | Madeira commit | Decision |
 | --- | --- |
@@ -137,6 +137,10 @@ Decided on so far, up to `206f98e`:
 | `e9cd353`, `780439a`, `c55bd6a` | not taken; on hold: `msc-crash-retry` and `d3d12-cross-wait` |
 | `89f6bf3`, `93fbeaa`, `cb77936` (DXMT) | not taken; on hold: `MADEIRA_DXMT_INT_TARGET` and `MADEIRA_DXGI_LATENCY_ZERO`, which would reach 64-bit games only through the seed's DLLs |
 | `de49884`, `006b296`, `f4a34aa` | not taken: the app's interface and Lossless Scaling, which this fork has in its own form |
+| `8e5de07`, with `camhoc/wine` `eac9934`, `camhoc/dxmt` `759cc8d` and `camhoc/FEX` `2c82c74` | taken: `vcruntime140_1.dll` gets its handlers from ntdll, `reg.exe` in system32 shows the 64-bit registry (`MADEIRA_REG_SYSTEM32_VIEW`), `nvapi64.dll` stays loaded after "no NVIDIA card" (`MADEIRA_NVAPI_STAY`); the switches are on by default. Not needed: slices of 3D textures in DXMT, whose overlap check is not here. Not taken: the rest (FEX reports, Overwatch's sections) |
+| `e56115c` | taken: `check-vcruntime-own-handler.py`; the parts taken in the forks have this fork's own checks |
+| `b7badf9`, `30eadf4`, `5f71373` | not needed: room for Unity's addresses (here `MADEIRA_UNITY_SMALL_VA`) and for a game's program (Hogwarts Legacy's list here names enough). Not taken: Xbox services, hidden DLLs for imports, a controller's rumble on the iPhone, the app's interface. On hold: `MADEIRA_EXE_WINVER`, `MADEIRA_STEAM_AWAY_RETRY` |
+| `22f4dc7` | not needed: games get the Xbox 360 HID device by default |
 
 ### Compatibility work
 

@@ -816,6 +816,18 @@ Counted as above (lines added):
 | `tests/host/check-srv-direct.py` | portions | 41 | `b8b1500` camhoc 41 |
 | bcd-fex commit `44518b1dbf` on `bcd/xtajit64` | portions | 14 | camhoc/FEX `55f2478` camhoc 14 |
 
+Taken on 2026-12-29 from Madeira's main (read up to `1d3310a`, 2026-12-28), with the author kept and the source commit named in the commit's log; under
+the same terms as those above:
+
+- `e56115c` (camhoc), one part: the check of the functions `vcruntime140_1.dll` imports. The parts of `camhoc/wine` `eac9934` and `camhoc/dxmt`
+  `759cc8d` taken with it are in `wine/LICENSE-MADEIRA.md` and `dxmt/LICENSE-MADEIRA.md`.
+
+Counted as above (lines added):
+
+| File | Taken | Lines | Source, author, lines |
+|---|---|---|---|
+| `tests/host/check-vcruntime-own-handler.py` | whole file | 70 | `e56115c` camhoc 70 |
+
 Vulkan for 32-bit programs (2026-11-14, build 660) is BCD's own work on that route and on Wine's own WoW64 Vulkan path; Madeira has no 32-bit
 Vulkan and no Madeira code was taken for it. bcd-wine commit `45ed483b88e` on `bcd/main` changes Wine's `dlls/winevulkan` (the generator `make_vulkan`, the
 generated `vulkan_thunks.c`, `vulkan.c`, `vulkan_private.h`) and `dlls/win32u/vulkan.c` in the checked-out tree at build time: the text it writes and
