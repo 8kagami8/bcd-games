@@ -1184,9 +1184,6 @@ python3 tests/host/check-icu-optin.py
 ## Check the combase implicit MTA
 python3 tests/host/check-combase-implicit-mta.py
 
-## Check WoW64 explicit section base
-python3 tests/host/check-wow-map-zero-bits.py
-
 ## Check DXMT SRV GetDesc mip count
 python3 tests/host/check-dxmt-srv-getdesc.py
 

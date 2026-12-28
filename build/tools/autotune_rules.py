@@ -1813,12 +1813,12 @@ RULES = [
         # NtMapViewOfSection refused the window-biased base with wow64's zero_bits 0xffffffff ("[nt-fail] #2 NtMapViewOfSection status=c00000f2
         # ... hint=0x7950000000 zb=0xffffffff", L11394), dplayx retries only on 487, gives up ("DPLAYX_ConstructData : unable to map static data
         # into process memory space (87)", L11395) and reads through NULL; the game shows "Network Problem: Could not connect." Same in Hotline
-        # Miami (15HRX1, build 580). Build 620 judges the guest address (virtual_ios.c, ios_nt_impl_NtMapViewOfSection;
-        # tests/host/check-wow-map-zero-bits.py). No line changes it on an older build.
+        # Miami (15HRX1, build 580). Build 620 judges the guest address (ios_zero_bits.h;
+        # tests/swift/Tests/MadeiraNtdllTests/NtdllTests.swift). No line changes it on an older build.
         "all": [s("NtMapViewOfSection status=c00000f2", "zb=0xffffffff"),
                 s("DPLAYX_ConstructData : unable to map static data into process memory space")],
         "reason": "A 32-bit game's DirectPlay could not map its shared data because BCD refused the address it asked for; fixed in build 620.",
-        "evidence": ["requiem-dplayx-map-2026-10-27 (EDZH2K, build 614)", "tests/host/check-wow-map-zero-bits.py (build 620)"],
+        "evidence": ["requiem-dplayx-map-2026-10-27 (EDZH2K, build 614)", "tests/swift/Tests/MadeiraNtdllTests/NtdllTests.swift (build 620)"],
     },
     {
         "id": "d3d12-typed-uav-load-required",

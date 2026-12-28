@@ -5,6 +5,8 @@
 #ifndef NTDLL_HOST_H
 #define NTDLL_HOST_H
 
+#include <stdint.h>
+
 /* ios_hint_storm.h. The state of one thread; `refused`: a request that can never succeed was refused; `success`: a request succeeded. */
 typedef struct ios_hint_storm hint_storm;
 unsigned int hint_storm_parse( const char *value );
@@ -15,6 +17,9 @@ int hint_storm_note( hint_storm *storm, int refused, int success, unsigned long 
 /* ios_thr_isolate.h. The number of DLL names in the key's value, and whether the value lists a module. */
 int thr_isolate_count( const char *value );
 int thr_isolate_lists( const char *value, const char *module );
+
+/* ios_zero_bits.h. `window`: the base of the 32-bit program's window, 0 for none. */
+int zero_bits_match( uintptr_t address, uintptr_t window, uintptr_t zero_bits );
 
 /* ios_refusals.h. */
 int low_reserve_taken( unsigned int status, unsigned long wanted, unsigned int type );
