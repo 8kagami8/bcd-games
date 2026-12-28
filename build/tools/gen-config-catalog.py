@@ -3641,6 +3641,12 @@ OVERLAY = {
     "env.MADEIRA_APC_CONTEXT_REFUSE": {"category": "Exceptions & threads", "title": "Refuse a thread call with a data context",
                 "kind": "bool", "default": "1", "sources": ["build/ntdll-unix/ios_refusals.h"],
                 "note": "On (default): QueueUserAPC2 with the callback data context flag fails, as on Windows versions without it, and newer .NET uses its older way to stop a thread. 0: the call is delivered without that context."},
+    "env.MADEIRA_REG_SYSTEM32_VIEW": {"category": "Wine libraries", "title": "reg shows 64-bit programs the 64-bit registry",
+                "kind": "bool", "default": "1", "sources": ["wine/programs/reg/reg.c"],
+                "note": "On (default): reg.exe, a 32-bit program here, uses the 64-bit registry when a 64-bit program starts it (Car Detailing Simulator's launcher reads the computer's ID that way). 0: it uses the 32-bit half and finds nothing there."},
+    "env.MADEIRA_NVAPI_STAY": {"category": "Direct3D 9/10/11 (DXMT)", "title": "Keep nvapi64.dll loaded after 'no NVIDIA card'",
+                "kind": "bool", "default": "1", "sources": ["dxmt/src/nvapi/nvapi.cpp"],
+                "note": "On (default): once nvapi64.dll has answered that there is no NVIDIA card it stays loaded until the game ends (SecretFlasherManaka frees it and still calls it). 0: it is unloaded and such a call ends the game."},
     "env.MADEIRA_FEX_PRELOADED_IMAGES": {"category": "x86 emulation (FEX)", "title": "64-bit JIT: record images loaded before it",
                 "kind": "bool", "default": "1", "sources": ["build/src/fex-xtajit64/Source/Windows/ARM64EC/Module.cpp"],
                 "note": "On (default): the ARM64EC JIT records the code of every image the loader mapped before the JIT was ready "

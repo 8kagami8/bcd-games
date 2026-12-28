@@ -1653,6 +1653,18 @@ python3 tests/host/check-tcp-table-room.py
 ## Check reversebits in the HLSL compiler
 python3 tests/host/check-hlsl-reversebits.py
 
+## Check where vcruntime140_1.dll gets its handlers
+python3 tests/host/check-vcruntime-own-handler.py
+
+## Check the registry reg.exe shows
+python3 tests/host/check-reg-system32-view.py
+
+## Check that nvapi64.dll stays loaded
+python3 tests/host/check-nvapi-stay.py
+
+## Check interrupts FEX does not know
+python3 tests/host/check-fex-unknown-interrupt.py
+
 ## Check the colours of YUV to RGB on ARM64EC
 python3 tests/host/check-yuv-blue.py
 
