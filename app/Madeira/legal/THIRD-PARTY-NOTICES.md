@@ -795,6 +795,27 @@ Counted as above (lines added):
 | `tests/host/check-wma-decoder.py` | portions | 5 | `f5b7e7a` allen 5 |
 | `tests/host/host_ffmpeg.py` | whole file | 42 | `f5b7e7a` allen 42 |
 
+Taken on 2026-12-28 from Madeira's main (read up to `206f98e`, 2026-12-27) and from Madeira's forks, one commit each, with the author kept and the
+source commit named in the commit's log; under the same terms as those above (the lines in `build/ntdll-unix` and `build/wineserver`: LGPL-2.1-or-later):
+
+- `7fbed7b` (camhoc), two parts: a reservation below 4 GB is answered as a taken address, and an APC with a data context is refused.
+- `b8b1500` (camhoc), one part: a direct request never sleeps on the server's lock and copies its reply after releasing it.
+- `camhoc/wine` `6a2d870` (camhoc), one part in this repository: IPv4 options on an IPv6 socket, after `patches-arm64/0059` of prsloan in Highball
+  (`gauthierpiarrette/highball-engine`). Its parts in Wine are in `wine/LICENSE-MADEIRA.md`; the check of `reversebits` is Madeira's.
+- `camhoc/FEX` `55f2478` (camhoc), one part: AVX instructions run in a 64-bit program that was told there is no AVX.
+
+Counted as above (lines added):
+
+| File | Taken | Lines | Source, author, lines |
+|---|---|---|---|
+| `build/ntdll-unix/ios_dualstack_opt.h` | portions | 29 | camhoc/wine `6a2d870` camhoc 29 |
+| `build/ntdll-unix/ios_refusals.h` | portions | 7 | `7fbed7b` camhoc 7 |
+| `build/ntdll-unix/virtual_ios.c` | portions | 5 | `7fbed7b` camhoc 5 |
+| `build/wineserver/request_ios.c` | portions | 22 | `b8b1500` camhoc 22 |
+| `tests/host/check-hlsl-reversebits.py` | whole file | 82 | `7fbed7b` camhoc 82 |
+| `tests/host/check-srv-direct.py` | portions | 41 | `b8b1500` camhoc 41 |
+| bcd-fex commit `44518b1dbf` on `bcd/xtajit64` | portions | 14 | camhoc/FEX `55f2478` camhoc 14 |
+
 Vulkan for 32-bit programs (2026-11-14, build 660) is BCD's own work on that route and on Wine's own WoW64 Vulkan path; Madeira has no 32-bit
 Vulkan and no Madeira code was taken for it. bcd-wine commit `45ed483b88e` on `bcd/main` changes Wine's `dlls/winevulkan` (the generator `make_vulkan`, the
 generated `vulkan_thunks.c`, `vulkan.c`, `vulkan_private.h`) and `dlls/win32u/vulkan.c` in the checked-out tree at build time: the text it writes and
@@ -813,7 +834,8 @@ Fallout 3 (the older NVIDIA card, ported 2026-10-28 from the list of ft7t8drgwf-
 Black Ops (the card and the resolution, from Madeira #519 by ft7t8drgwf-wq), The Escapists 2 (from Madeira #548 by ft7t8drgwf-wq),
 Borderlands 2 (from Madeira #531 by ft7t8drgwf-wq) and Dark Souls: Remastered (from Madeira #461, combined by intraducine), all ported on
 2026-11-05; Persona 3 Reload (from Madeira #568 by Henry Morin, with 125hz's follow-up), ported on 2026-11-14;
-Aokana - Four Rhythms Across the Blue and Senren*Banka (from Madeira `4e539c6` and `a70ad47` by allen), ported on 2026-12-26.
+Aokana - Four Rhythms Across the Blue and Senren*Banka (from Madeira `4e539c6` and `a70ad47` by allen), ported on 2026-12-26, and Aokana's real thread suspension (from Madeira `0db83b8` by allen),
+ported on 2026-12-28.
 
 ### The submodule forks
 

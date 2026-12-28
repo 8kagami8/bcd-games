@@ -80,10 +80,10 @@ Upstream was last read up to `f9bff57` (2026-12-14, after v0.81). Taken from it:
 
 Last read:
 
-- Wine: up to 12.0-rc3 (`b59d71e796b` on `bcd/main`); all of it is taken.
-- FEX-Emu: up to `1a5f14aa0` (2026-12-24, after FEX-2612.1). The forks contain FEX-2612.1 (`89de35899`); nothing after it is taken.
+- Wine: up to `4b6832c7412` (2026-12-23, after 12.0-rc3; `9f5592c7bc5` on `bcd/main`); all of it is taken.
+- FEX-Emu: up to `7a1cbc125` (after FEX-2612.1). The forks contain FEX-2612.1 (`89de35899`); nothing after it is taken.
 - Mesa: `src/kosmickrisp` up to `31ffcd5c6` (2026-12-25). `bcd/kosmickrisp-playport` has 28 of its fixes on Mesa `b39d173c`.
-- MoltenVK: at v1.4.2 (`db6602245`); the commits after it have not been reviewed.
+- MoltenVK: up to `5189f8de8` (2026-10-13, where the project gives notice of its deprecation). Both builds are on v1.4.2 (`db6602245`); nothing after it is taken. On hold, fixes for crashes and wrong results that do not apply to the patched branch as they are: `701747d6`, `4aaf4956`, `062a23c6`, `c0af3a56`, `c19c5da1`, `226b6edb`, `cbe49791`.
 
 How to take changes, and what was decided:
 
@@ -96,7 +96,7 @@ How to take changes, and what was decided:
 
 ### Following Madeira
 
-Upstream (`willfaust/Madeira`) was last read up to `d7b30a3` (2026-12-25). BCD had ported v0.2.0 (`5fda6a0`) and later pull requests by hand; `THIRD-PARTY-NOTICES.md` ("Code from Madeira after BCD's fork") records everything taken.
+Upstream (`willfaust/Madeira`) was last read up to `206f98e` (2026-12-27). BCD had ported v0.2.0 (`5fda6a0`) and later pull requests by hand; `THIRD-PARTY-NOTICES.md` ("Code from Madeira after BCD's fork") records everything taken.
 
 - Pick changes; do not merge. Both sides changed the same files, upstream's Wine is 11.x (ours is 12.0-rc3), and since 0.3.0 upstream publishes large squashed commits, so one commit often holds several unrelated changes: take the part that is wanted.
 - Compare the code before porting. A change can already be here under another commit, in a fork's branch or as BCD's own version, and a patch that applies cleanly does not show that it is missing.
@@ -109,7 +109,7 @@ Upstream (`willfaust/Madeira`) was last read up to `d7b30a3` (2026-12-25). BCD h
 - Give switches read only in a variant branch an entry in `build/tools/gen-config-catalog.py`.
 - Record what was taken in `THIRD-PARTY-NOTICES.md` and copy it to `app/Madeira/legal/THIRD-PARTY-NOTICES.md`.
 
-Decided on so far, up to `d7b30a3`:
+Decided on so far, up to `206f98e`:
 
 | Madeira commit | Decision |
 | --- | --- |
@@ -129,6 +129,14 @@ Decided on so far, up to `d7b30a3`:
 | `08a78ff` | not needed: this fork has its own WMV decoder (`winegstreamer_wmv_ios.c`) |
 | `10e42fc`, `988912e` | not taken: short names for existing switches, one of which (`MADEIRA_D3D11_NO_VIDEO_DEVICE`) needs a DXMT change that is not here |
 | `7d5a565`, `930ff77` | not needed: this fork has its own iPhone Duo layout |
+| `7fbed7b`, with `camhoc/wine` `6a2d870` and `camhoc/FEX` `55f2478` | taken: reservations below 4 GB count as taken (`MADEIRA_LOW_RESERVE_TAKEN`), APCs with a data context are refused (`MADEIRA_APC_CONTEXT_REFUSE`), IPv4 options on IPv6 sockets (`MADEIRA_DUALSTACK_IPV4`), the TCP table (`MADEIRA_TCP_TABLE_ROOM`), the C runtime's data at thread detach (`MADEIRA_CRT_DETACH_REUSE`), `reversebits` (`MADEIRA_HLSL_REVERSEBITS`), blue in YUV to RGB, AVX instructions used without asking (`MADEIRA_FEX_VEX_UNASKED`); all on by default. Not taken: the rest (performance, opt-in switches, reports) |
+| `b8b1500` | taken: direct requests do not sleep on the server's lock; not taken: the rest |
+| `96f5bea` | not taken: performance and opt-in switches |
+| `e40b728` | taken with this fork's own rule: `cs2.exe` is Counter-Strike 2 only beside `engine2.dll` |
+| `0db83b8` | taken: recommended settings for Aokana, version 2 |
+| `e9cd353`, `780439a`, `c55bd6a` | not taken; on hold: `msc-crash-retry` and `d3d12-cross-wait` |
+| `89f6bf3`, `93fbeaa`, `cb77936` (DXMT) | not taken; on hold: `MADEIRA_DXMT_INT_TARGET` and `MADEIRA_DXGI_LATENCY_ZERO`, which would reach 64-bit games only through the seed's DLLs |
+| `de49884`, `006b296`, `f4a34aa` | not taken: the app's interface and Lossless Scaling, which this fork has in its own form |
 
 ### Compatibility work
 
