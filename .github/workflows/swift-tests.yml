@@ -11,4 +11,4 @@ jobs:
 
       - uses: owngoal-dev/xcodebuild-linux-action-arm64@main
         with:
-          command: make swift-test
+          command: BCD_TEST_LINUX_SOCKETS=1 make swift-test
