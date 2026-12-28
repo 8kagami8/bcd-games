@@ -2,6 +2,7 @@
 
 // The answers .NET tests for (ios_refusals.h) and IPv4 options on IPv6 sockets (ios_dualstack_opt.h), on the Mac's own sockets.
 import Darwin
+import Foundation
 import MadeiraNtdll
 import Testing
 
@@ -38,6 +39,10 @@ private func with(_ name: String, _ value: String, _ body: () -> Void) {
     }
 }
 
+/// The pull request workflow sets this: its macOS runs on a Linux kernel, whose IPv6 sockets take IPv4 options, so there is no
+/// refusal to test. On a Mac these tests always run.
+private let refusesIPv4Options = ProcessInfo.processInfo.environment["BCD_TEST_LINUX_SOCKETS"] != "1"
+
 @Suite(.serialized) struct DualStackOptionTests {
     private func withSocket(_ family: Int32, _ body: (Int32) -> Void) {
         let fd = socket(family, SOCK_DGRAM, 0)
@@ -52,7 +57,8 @@ private func with(_ name: String, _ value: String, _ body: () -> Void) {
         return value
     }
 
-    @Test func anIPv4OptionReachesItsIPv6Option() {
+    @Test(.enabled(if: refusesIPv4Options, "Linux sockets take the option"))
+    func anIPv4OptionReachesItsIPv6Option() {
         withSocket(AF_INET6) { fd in
             var value: Int32 = 99, read: Int32 = 0
             #expect(setsockopt(fd, IPPROTO_IP, IP_TTL, &value, 4) == -1, "the host itself refuses it")
@@ -71,7 +77,8 @@ private func with(_ name: String, _ value: String, _ body: () -> Void) {
         }
     }
 
-    @Test func otherRefusalsStay() {
+    @Test(.enabled(if: refusesIPv4Options, "Linux sockets take the option"))
+    func otherRefusalsStay() {
         withSocket(AF_INET6) { fd in
             var value: Int32 = 9
             #expect(host_set_option(fd, IP_TOS, &value, 4) == -1)
