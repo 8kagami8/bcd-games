@@ -1639,6 +1639,15 @@ python3 tests/host/check-reg-system32-view.py
 ## Check that nvapi64.dll stays loaded
 python3 tests/host/check-nvapi-stay.py
 
+## Check that a movie's decoder stops
+python3 tests/host/check-dmo-stop-order.py
+
+## Check XACT sounds whose wave has ended
+python3 tests/host/check-xact-ended-wave.py
+
+## Check the monitor of native Direct3D 9
+python3 tests/host/check-d3d9-native-monitor.py
+
 ## Check interrupts FEX does not know
 python3 tests/host/check-fex-unknown-interrupt.py
 
