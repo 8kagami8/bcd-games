@@ -574,7 +574,7 @@ final class GamepadInput: @unchecked Sendable {
 // outside its hit-test bounds, so their buttons appeared but could not be tapped.
 struct ClaimGamepadEvents: ViewModifier {
     @ViewBuilder func body(content: Content) -> some View {
-        if BCDDuoFeatures.active {
+        if BCDFoldableDevice.isThisDevice {
             content.background(GamepadWindowClaimProbe())
         } else if GamepadInput.enabled {
             content.handlesGameControllerEvents(matching: .gamepad)
