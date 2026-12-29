@@ -128,6 +128,7 @@ extern kern_return_t vm_protect(mach_port_t target_task, vm_address_t address,
 #include "wine/rbtree.h"
 #include "unix_private.h"
 #include "ios_wow.h"
+#include "ios_zero_bits.h"
 #include "ios_mixed.h"   /* madeira-bcd: ios_cur_ntdll_funcs (MADEIRA_NTDLL_DATA_SYNC_RANGE, thebcd69/bcd-games#4 by mckenna654) */
 #include "wine/debug.h"
 
@@ -45755,25 +45756,9 @@ static inline __attribute__((always_inline)) NTSTATUS ios_nt_impl_NtMapViewOfSec
     if (zero_bits > 21 && zero_bits < 32)
         return STATUS_INVALID_PARAMETER_4;
 
-    /* If both addr_ptr and zero_bits are passed, they have match */
-    {
-        /* madeira-bcd (round 620): a 32-bit program's explicit base arrives here window-biased (guest 0x50000000 is
-         * <window base> + 0x50000000) with wow64's zero_bits 0xffffffff, so the mask test below refused EVERY explicit base
-         * in a WoW64 window with STATUS_INVALID_PARAMETER_4 (c00000f2). DirectPlay's dplayx maps its static data at
-         * 0x50000000 and retries without a base only on ERROR_INVALID_ADDRESS (487), so it gave up ("unable to map static
-         * data into process memory space (87)") and read through NULL: Requiem: Avenging Angel (EDZH2K, build 614),
-         * Hotline Miami (15HRX1, build 580); StarCraft (TS5WR4) hit the same refusal. The test now uses the guest address
-         * for a base inside this process's own window, as Windows sees it. Only calls that were refused change; the
-         * mapping itself still goes through virtual_map_section, whose window limits refuse a range that does not fit
-         * (STATUS_CONFLICTING_ADDRESSES, the answer dplayx falls back on). */
-        UINT_PTR check_addr = (UINT_PTR)*addr_ptr;
-        if (check_addr && process == NtCurrentProcess() && ios_wow_in_window( *addr_ptr ))
-            check_addr -= ios_wow_base();
-        if (zero_bits && zero_bits < 32 && (check_addr >> (32 - zero_bits)))
-            return STATUS_INVALID_PARAMETER_4;
-        if (zero_bits >= 32 && (check_addr & ~zero_bits))
-            return STATUS_INVALID_PARAMETER_4;
-    }
+    /* If both addr_ptr and zero_bits are passed, they have match (a 32-bit program's base by its guest address: ios_zero_bits.h) */
+    if (!ios_zero_bits_match( (UINT_PTR)*addr_ptr, process == NtCurrentProcess() ? ios_wow_base() : 0, zero_bits ))
+        return STATUS_INVALID_PARAMETER_4;
 
     if (!is_win64 && !is_wow64())
     {

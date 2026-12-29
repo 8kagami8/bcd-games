@@ -4,7 +4,7 @@
 // Sources/MadeiraCore holds symbolic links to the files of app/Madeira under test; Sources/MadeiraWinios builds
 // app/Madeira/Winios/WiniosGamepad.c; Sources/MadeiraMidi builds build/ntdll-unix/bcd_midi_ios.c and bcd_midi_synth_ios.m, the
 // synthesizer with its offline renderer; Sources/MadeiraFaultDiag builds the fault reports of build/ntdll-unix (ios_*_diag.h);
-// Sources/MadeiraNtdll builds decisions of build/ntdll-unix (ios_hint_storm.h, ios_thr_isolate.h) and its aux-IAT heal
+// Sources/MadeiraNtdll builds decisions of build/ntdll-unix (ios_hint_storm.h, ios_thr_isolate.h, ios_zero_bits.h) and its aux-IAT heal
 // (ios_aux_iat_heal.h, ios_jit_translate.h).
 import PackageDescription
 

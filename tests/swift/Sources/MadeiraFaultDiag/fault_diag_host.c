@@ -49,6 +49,8 @@ uintptr_t ios_jit_anon_alias_lookup_rx( uintptr_t a ) { (void)a; return g_alias_
 #include "../../../../build/ntdll-unix/ios_noexec_alias_diag.h"
 #include "../../../../build/ntdll-unix/ios_term_code_diag.h"
 #include "../../../../build/ntdll-unix/ios_teb_free_ring.h"
+typedef struct { struct { void *StackBase; } Tib; void *DeallocationStack; uint8_t rest[0x2000]; } TEB;   /* the two fields the report reads */
+#include "../../../../build/ntdll-unix/ios_stack_narrow_diag.h"
 
 static void put32( uint8_t *W, uint32_t g, uint32_t v ) { memcpy( W + g, &v, 4 ); }
 static void put16( uint8_t *W, uint32_t g, uint16_t v ) { memcpy( W + g, &v, 2 ); }
@@ -209,4 +211,20 @@ void fault_diag_ring_fill( unsigned frees, uint64_t freed_ms )
 int fault_diag_ring_find( uint64_t addr, uint64_t now_ms, char *out, size_t size )
 {
     return ios_teb_free_find( (uintptr_t)addr, now_ms, out, size );
+}
+
+uint64_t fault_diag_stack_real( uint64_t address, uint64_t length, uint64_t reservation, uint64_t base )
+{
+    return ios_stack_narrow_real( address, length, reservation, base );
+}
+
+void fault_diag_stack( int times, int access, int wow, uint64_t address, uint64_t reservation, uint64_t base )
+{
+    static TEB teb;
+    int32_t offset = wow ? 0x2000 : 0;
+
+    teb.DeallocationStack = (void *)(uintptr_t)reservation;
+    teb.Tib.StackBase = (void *)(uintptr_t)base;
+    memcpy( (uint8_t *)&teb + IOS_WN32_TEB_WOWOFF, &offset, sizeof(offset) );
+    while (times--) ios_stack_narrow_diag( (uintptr_t)&teb, access ? EXC_BAD_ACCESS : EXC_BAD_INSTRUCTION, address );
 }

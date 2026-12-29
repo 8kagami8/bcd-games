@@ -3396,7 +3396,7 @@ enum AutoTuneBuiltInRules {
   ],
   "evidence": [
    "requiem-dplayx-map-2026-10-27 (EDZH2K, build 614)",
-   "tests/host/check-wow-map-zero-bits.py (build 620)"
+   "tests/swift/Tests/MadeiraNtdllTests/NtdllTests.swift (build 620)"
   ],
   "fixedIn": 620,
   "id": "wow-map-explicit-base-refused",

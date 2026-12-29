@@ -85,3 +85,37 @@ struct ThreadIsolateTests {
         #expect(thr_isolate_lists("GfeSDK.dll,nvapi64.DLL", module) == 0)
     }
 }
+
+/// NtMapViewOfSection's explicit base and zero_bits. wow64 passes 0xffffffff for a 32-bit program, whose addresses arrive inside its 4 GB
+/// window; judged as they arrive, every such base was refused with c00000f2 (DirectPlay's dplayx: Requiem, Hotline Miami, StarCraft).
+struct ZeroBitsTests {
+    private let window: UInt = 0x79_0000_0000, wow64: UInt = 0xffff_ffff
+
+    @Test(arguments: [0x79_0000_0000, 0x79_5000_0000, 0x79_ffff_ffff] as [UInt]) func aBaseInsideTheWindowIsJudgedByItsGuestAddress(base: UInt) {
+        #expect(zero_bits_match(base, window, wow64) == 1)
+        #expect(zero_bits_match(base, 0, wow64) == 0, "another process, or a program without a window")
+    }
+
+    @Test(arguments: [0x78_ffff_ffff, 0x7a_0000_0000, 0x7a_5000_0000] as [UInt]) func aBaseOutsideTheWindowIsRefused(base: UInt) {
+        #expect(zero_bits_match(base, window, wow64) == 0)
+    }
+
+    @Test func aNumberOfHighBitsIsJudgedByTheGuestAddressToo() {
+        #expect(zero_bits_match(0x79_0001_0000, window, 8) == 1)
+        #expect(zero_bits_match(0x79_00ff_ffff, window, 8) == 1)
+        #expect(zero_bits_match(0x79_0100_0000, window, 8) == 0)
+        #expect(zero_bits_match(0x79_5000_0000, window, 8) == 0)
+    }
+
+    @Test func aProgramWithoutAWindow() {
+        #expect(zero_bits_match(0x5000_0000, 0, wow64) == 1)
+        #expect(zero_bits_match(0x7fff_0000, 0, 0x7fff_ffff) == 1)
+        #expect(zero_bits_match(0x8000_0000, 0, 0x7fff_ffff) == 0)
+        #expect(zero_bits_match(0x79_5000_0000, 0, 0) == 1, "no zero_bits: any address")
+    }
+
+    @Test(arguments: [0, 8, 0xffff_ffff] as [UInt]) func noBaseMatchesEverything(zeroBits: UInt) {
+        #expect(zero_bits_match(0, window, zeroBits) == 1)
+        #expect(zero_bits_match(0, 0, zeroBits) == 1)
+    }
+}

@@ -18,6 +18,11 @@ void fault_diag_x64( int wow, int key, int readable_page );
 void fault_diag_alias( int code );
 void fault_diag_rows(void);
 
+/* [stack-narrow]: the address a 32-bit one was cut from, or 0; and the report, `times` times, for a fault at `address` on a thread with
+ * this stack reservation. `access`: the fault is a bad access; `wow`: the thread belongs to a 32-bit process. */
+uint64_t fault_diag_stack_real( uint64_t address, uint64_t length, uint64_t reservation, uint64_t base );
+void fault_diag_stack( int times, int access, int wow, uint64_t address, uint64_t reservation, uint64_t base );
+
 /* Slot k of the ring holds the thread 0xe0 + 4 * k, its TEB at 0x70000000 + k * 0x100000. */
 void fault_diag_ring_fill( unsigned frees, uint64_t freed_ms );
 int fault_diag_ring_find( uint64_t addr, uint64_t now_ms, char *out, size_t size );

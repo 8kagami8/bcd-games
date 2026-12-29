@@ -13,8 +13,8 @@
  * stack reservation [DeallocationStack, StackBase). Nothing serves the access yet (an opt-in key that would, MADEIRA_STACK_LOW_ALIAS,
  * waits for a second game that needs it); the line is how a second one would show.
  *
- * The arithmetic is ios_stack_narrow_real (pure, host-tested by tests/host/check-stack-narrow.py): a reservation that crosses a
- * 4 GB line, or that already lies below 4 GB, has no unambiguous low form and gives 0.
+ * The arithmetic is ios_stack_narrow_real (pure): a reservation that crosses a
+ * 4 GB line, or that already lies below 4 GB, has no unambiguous low form and gives 0. Tested by tests/swift (MadeiraFaultDiagTests).
  */
 #ifndef IOS_STACK_NARROW_DIAG_H
 #define IOS_STACK_NARROW_DIAG_H

@@ -1093,9 +1093,6 @@ python3 tests/host/check-wow-jumbo-inside.py
 ## Check 32-bit VirtualAlloc2 requests without a ceiling
 python3 tests/host/check-wow-ex-noceiling.py
 
-## Check the narrowed stack address line
-python3 tests/host/check-stack-narrow.py
-
 ## Check alias release
 python3 tests/host/check-alias-release.py
 
@@ -1183,9 +1180,6 @@ python3 tests/host/check-icu-optin.py
 
 ## Check the combase implicit MTA
 python3 tests/host/check-combase-implicit-mta.py
-
-## Check WoW64 explicit section base
-python3 tests/host/check-wow-map-zero-bits.py
 
 ## Check DXMT SRV GetDesc mip count
 python3 tests/host/check-dxmt-srv-getdesc.py
@@ -1658,6 +1652,18 @@ python3 tests/host/check-tcp-table-room.py
 
 ## Check reversebits in the HLSL compiler
 python3 tests/host/check-hlsl-reversebits.py
+
+## Check where vcruntime140_1.dll gets its handlers
+python3 tests/host/check-vcruntime-own-handler.py
+
+## Check the registry reg.exe shows
+python3 tests/host/check-reg-system32-view.py
+
+## Check that nvapi64.dll stays loaded
+python3 tests/host/check-nvapi-stay.py
+
+## Check interrupts FEX does not know
+python3 tests/host/check-fex-unknown-interrupt.py
 
 ## Check the colours of YUV to RGB on ARM64EC
 python3 tests/host/check-yuv-blue.py
