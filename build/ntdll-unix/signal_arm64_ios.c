@@ -3264,7 +3264,7 @@ static void *ios_mach_exception_thread( void *arg )
                 {
                     /* build 1006 (AEG5RB Vintage Story): report the key matching the faulting process's bitness
                      * (MADEIRA_WOW_RWX_PLAIN on 32-bit, MADEIRA_X64_RWX_PLAIN on 64-bit). Log text only;
-                     * the unchanged prefix keeps every rule table entry and check-wow-unity-plain.py matching. */
+                     * the unchanged prefix keeps every rule table entry matching. */
                     uintptr_t hint_teb = 0;
                     void *hint_tramp = NULL;
                     uint64_t hint_peb = 0;

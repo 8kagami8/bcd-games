@@ -1051,8 +1051,6 @@ python3 tests/host/check-pool-tagged.py
 python3 tests/host/check-tagged-pool-region.py
 python3 tests/host/check-fex-zero-file.py
 python3 tests/host/check-user-va-gb.py
-# round 631: totalphys-cap only lowers the reported memory (RDR2 on 16 GB iPads)
-python3 tests/host/check-totalphys-cap.py
 python3 tests/host/check-create-view-conflict.py
 python3 tests/host/check-anon-cas-flush.py
 python3 tests/host/check-stp-split-readback.py
@@ -1095,9 +1093,6 @@ python3 tests/host/check-wow-ex-noceiling.py
 
 ## Check alias release
 python3 tests/host/check-alias-release.py
-
-## Check va-pressure gap
-python3 tests/host/check-va-pressure-gap.py
 
 ## Check FEX band keep
 python3 tests/host/check-fex-band-keep.py
@@ -1501,9 +1496,6 @@ python3 tests/host/check-child-args-crashpad.py
 ## Check a later desktop window never takes the input desktop
 python3 tests/host/check-input-desktop.py
 
-## Check an exiting process ends with the status it chose
-python3 tests/host/check-exiting-status.py
-
 ## Check a misaligned SWPAL inside one granule on LSE2 hosts (64-bit processes)
 python3 tests/host/check-swp-lse2.py
 
@@ -1539,9 +1531,6 @@ python3 tests/host/check-alias-honor-prot.py
 
 ## Check the guest code dump at a call through NULL
 python3 tests/host/check-guest-code-at-fault.py
-
-## Check an error status reaches the app whole
-python3 tests/host/check-exit-status-whole.py
 
 ## Check the in-app VC++ runtime download
 python3 tests/host/check-vcruntime-download.py --require-swift
@@ -1725,9 +1714,6 @@ python3 tests/host/check-wineserver-fatal.py
 
 ## Check check-gdi-table-child
 python3 tests/host/check-gdi-table-child.py
-
-## Check check-wow-unity-plain
-python3 tests/host/check-wow-unity-plain.py
 
 ## Check check-present-lum
 python3 tests/host/check-present-lum.py

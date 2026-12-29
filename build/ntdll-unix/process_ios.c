@@ -80,6 +80,7 @@
 #include "ddk/ntddk.h"
 #include "unix_private.h"
 #include "ios_wow.h"
+#include "ios_exiting_status.h"
 #include "ios_spawn_swap.h"   /* Modified by BCD (2026-10-24): env.MADEIRA_SPAWN_SWAP, below */
 #include "ios_cef_images.h"   /* madeira-bcd: env.MADEIRA_CEF_POOL_IMAGES (cef_one_kind, below) */
 #include "wine/condrv.h"
@@ -4395,32 +4396,12 @@ static int ios_kill_reap_enabled(void)
  *              NtTerminateProcess  (NTDLL.@)
  */
 #ifdef WINE_IOS
-/* madeira-bcd (round 630, agent T1 S30; Marvel's Spider-Man Remastered and Miles Morales 569HA2, Palworld QW0FG6, RoboCop 5SM9M3,
- * Ride TC2KZ9): ExitProcess's first step, NtTerminateProcess( NULL, code ), names the status the process chose. When its DLL shutdown
- * then faults in a storm and the storm breaker ends the process (signal_arm64_ios.c ios_storm_end_child_only), that status is the
- * one reported, not c0000005: the Dock then sees the game end as it chose to, and the app no longer reads a quit as a crash. */
-static struct { void *peb; LONG code; } ios_exiting_tab[8];
-static unsigned int ios_exiting_next;
-
-static void ios_exiting_record( void *peb, LONG code )
-{
-    unsigned int i = __atomic_fetch_add( &ios_exiting_next, 1, __ATOMIC_RELAXED ) % 8;
-    __atomic_store_n( &ios_exiting_tab[i].peb, NULL, __ATOMIC_RELEASE );
-    __atomic_store_n( &ios_exiting_tab[i].code, code, __ATOMIC_RELEASE );
-    __atomic_store_n( &ios_exiting_tab[i].peb, peb, __ATOMIC_RELEASE );
-}
+static struct ios_exiting_table ios_exiting;   /* the processes inside ExitProcess: ios_exiting_status.h */
 
 /* 1 and the status a process gave ExitProcess, if it is exiting; 0 otherwise. */
 int ios_exiting_status( void *peb, LONG *code )
 {
-    unsigned int i;
-    for (i = 0; peb && i < 8; i++)
-    {
-        if (__atomic_load_n( &ios_exiting_tab[i].peb, __ATOMIC_ACQUIRE ) != peb) continue;
-        *code = __atomic_load_n( &ios_exiting_tab[i].code, __ATOMIC_ACQUIRE );
-        return 1;
-    }
-    return 0;
+    return ios_exiting_find( &ios_exiting, peb, code );
 }
 #endif
 
@@ -4433,7 +4414,7 @@ NTSTATUS WINAPI NtTerminateProcess( HANDLE handle, LONG exit_code )
 #endif
 
 #ifdef WINE_IOS
-    if (!handle) ios_exiting_record( NtCurrentTeb()->Peb, exit_code );   /* madeira-bcd (round 630): see ios_exiting_status */
+    if (!handle) ios_exiting_record( &ios_exiting, NtCurrentTeb()->Peb, exit_code );   /* madeira-bcd (round 630): see ios_exiting_status */
     /* madeira-bcd (round 630, agent G3 S4; TEKKEN 7 37CPHE): env.MADEIRA_THREAD_FAULT_ISOLATE (thread_ios.c): a thread whose entry point
      * lies in a listed DLL and that ends the process with an NTSTATUS error (the unhandled-exception exit) ends only itself. Nothing
      * else here runs for it; without the key, with another status, the process's first thread or a thread of another module, nothing

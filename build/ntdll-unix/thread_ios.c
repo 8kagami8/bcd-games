@@ -83,6 +83,7 @@ volatile long long ios_affinity_sets;   /* ml1117 */
 #include "wine/debug.h"
 #include "unix_private.h"
 #include "ios_wow.h"
+#include "ios_exit_code.h"
 
 WINE_DEFAULT_DEBUG_CHANNEL(thread);
 WINE_DECLARE_DEBUG_CHANNEL(seh);
@@ -92,20 +93,6 @@ WINE_DECLARE_DEBUG_CHANNEL(threadname);
 pthread_key_t teb_key = 0;
 
 static LONG nb_threads = 1;
-
-static inline int get_unix_exit_code( NTSTATUS status )
-{
-#ifdef WINE_IOS
-    /* madeira-bcd (round 630, agent G3 S19; the Resident Evil Requiem demo RVW5FD and four older Dock logs): the app reads a pseudo-process's
-     * end whole (the table of ended processes, DockGameEndRules, the exit report). Wine's stub status 0x80000100 ("unimplemented function
-     * ... aborting") has a zero low byte and became 1 below, a plain code, so nothing downstream saw an error. On iOS nothing truncates the
-     * value (wine_ios_exit keeps the int). */
-    if ((unsigned int)status >= 0x80000000u) return status;
-#endif
-    /* prevent a nonzero exit code to end up truncated to zero in unix */
-    if (status && !(status & 0xff)) return 1;
-    return status;
-}
 
 
 /***********************************************************************
