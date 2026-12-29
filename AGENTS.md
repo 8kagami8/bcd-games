@@ -82,7 +82,7 @@ Last read:
 
 - Wine: up to `4b6832c7412` (2026-12-23, after 12.0-rc3; `9f5592c7bc5` on `bcd/main`); all of it is taken.
 - FEX-Emu: up to `8e471a8` (2026-12-28, after FEX-2612.1). The forks contain FEX-2612.1 (`89de35899`); `58d15b39` is taken after it, on `bcd/xtajit64` and `bcd/xtajit-wow64`.
-- Mesa: up to `248da32` (2026-12-28), where `src/kosmickrisp` is unchanged since `31ffcd5c6` (2026-12-25). `bcd/kosmickrisp-playport` has 28 of its fixes on Mesa `b39d173c`.
+- Mesa: up to `ce9a1c2` (2026-12-29), where `src/kosmickrisp` is unchanged since `31ffcd5c6` (2026-12-25). `bcd/kosmickrisp-playport` has 28 of its fixes on Mesa `b39d173c`.
 - MoltenVK: up to `5189f8de8` (2026-10-13, where the project gives notice of its deprecation). Both builds are on v1.4.2 (`db6602245`); nothing after it is taken. On hold, fixes for crashes and wrong results that do not apply to the patched branch as they are: `701747d6`, `4aaf4956`, `062a23c6`, `c0af3a56`, `c19c5da1`, `226b6edb`, `cbe49791`.
 
 How to take changes, and what was decided:
@@ -96,7 +96,7 @@ How to take changes, and what was decided:
 
 ### Following Madeira
 
-Upstream (`willfaust/Madeira`) was last read up to `1d3310a` (2026-12-28). BCD had ported v0.2.0 (`5fda6a0`) and later pull requests by hand; `THIRD-PARTY-NOTICES.md` ("Code from Madeira after BCD's fork") records everything taken.
+Upstream (`willfaust/Madeira`) was last read up to `bbe835d` (2026-12-29). BCD had ported v0.2.0 (`5fda6a0`) and later pull requests by hand; `THIRD-PARTY-NOTICES.md` ("Code from Madeira after BCD's fork") records everything taken.
 
 - Pick changes; do not merge. Both sides changed the same files, upstream's Wine is 11.x (ours is 12.0-rc3), and since 0.3.0 upstream publishes large squashed commits, so one commit often holds several unrelated changes: take the part that is wanted.
 - Compare the code before porting. A change can already be here under another commit, in a fork's branch or as BCD's own version, and a patch that applies cleanly does not show that it is missing.
@@ -109,7 +109,7 @@ Upstream (`willfaust/Madeira`) was last read up to `1d3310a` (2026-12-28). BCD h
 - Give switches read only in a variant branch an entry in `build/tools/gen-config-catalog.py`.
 - Record what was taken in `THIRD-PARTY-NOTICES.md` and copy it to `app/Madeira/legal/THIRD-PARTY-NOTICES.md`.
 
-Decided on so far, up to `1d3310a`:
+Decided on so far, up to `bbe835d`:
 
 | Madeira commit | Decision |
 | --- | --- |
@@ -141,6 +141,11 @@ Decided on so far, up to `1d3310a`:
 | `e56115c` | taken: `check-vcruntime-own-handler.py`; the parts taken in the forks have this fork's own checks |
 | `b7badf9`, `30eadf4`, `5f71373` | not needed: room for Unity's addresses (here `MADEIRA_UNITY_SMALL_VA`) and for a game's program (Hogwarts Legacy's list here names enough). Not taken: Xbox services, hidden DLLs for imports, a controller's rumble on the iPhone, the app's interface. On hold: `MADEIRA_EXE_WINVER`, `MADEIRA_STEAM_AWAY_RETRY` |
 | `22f4dc7` | not needed: games get the Xbox 360 HID device by default |
+| `f703851`, with `camhoc/wine` `4ec486a` and `camhoc/dxmt` `2f3a076` | taken: a WMV movie's decoder stops without waiting for a buffer (`MADEIRA_DMO_STOP_ORDER`), XACT sounds whose wave has ended (`MADEIRA_XACT_ENDED_WAVE`), the monitor of native Direct3D 9 (`MADEIRA_D3D9_NATIVE_MONITOR`); all on by default. Not needed: LEGO City Undercover's window buffer format, which is not refused here. Not taken: the log line for DLLs that refuse to start |
+| `17bdf1f` | taken with this fork's own switch: an access beside a guard page passes in 32-bit programs by default (`MADEIRA_GUARD_NEIGHBOUR_PASS`, Madeira's `MADEIRA_GUARD_4K`). Not taken: log lines |
+| `6843776` | taken: `check-xact-ended-wave.py`, changed to compile whole files |
+| `d4a6124` | not needed: Godot's packs are not read here, and Forza Horizon 4 has recommended settings. Not taken: the rest (reported settings, the app's interface) |
+| `bd8b8c8`, `1f8a259` | not taken: sliding between touch buttons, a new feature of the app's interface; not needed: translated labels, this app has no translations |
 
 ### Compatibility work
 
