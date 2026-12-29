@@ -1464,7 +1464,7 @@ RULES = [
         # loading its first level the band ran out again; mode 1 handed the 8 GB holdback to Wine ("[cage] holdback handed to the
         # allocator", for a 16 MB view at 1:10), and three seconds later the host's own allocator had no room: "NSMallocException ...
         # attempt to allocate object of class 'AGXG18PFamilyBuffer' failed" ([window] free=518 MB in the whole map a minute in). Mode 1
-        # keeps the 8 GB a Wine reserved area; mode 2 (build 651, tests/host/check-cage-boot-skip.py) never holds it, so the kernel
+        # keeps the 8 GB a Wine reserved area; mode 2 (build 651, tests/swift CageReleaseTests) never holds it, so the kernel
         # shares it between Wine and the host from the start. Build 650 knows only 1: there 2 is the same as no line.
         "all": [s("[cage] holdback handed to the allocator"), s("NSMallocException")],
         "none": [s("[cage] holdback NOT reserved (MADEIRA_CAGE_RELEASE=2)")],

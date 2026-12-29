@@ -1166,12 +1166,13 @@ OVERLAY = {
                         "secure connections never use it. METAL GEAR SOLID V checks its steam_api64.dll this way. Needs the rebuilt 64-bit Wine set "
                         "(env.MADEIRA_WIN64_FRESH = 1) for a 64-bit game. Logged as [wintrust]."},
     # round 707 (agent M4 S7; Half-Life 2 J17QEB, JSJ8EP): round 660's M074, built.
-    "env.MADEIRA_GUARD_NEIGHBOUR_PASS": {"category": "Memory & JIT pool", "title": "Let a write beside a guard page through", "kind": "bool", "default": "0",
-                "sources": ["build/ntdll-unix/virtual_ios.c"],
-                "note": "Default off (build 708). A 16 KB host page holds four 4 KB Windows pages, and a guard bit on one of them makes the whole host page "
-                        "unreadable. 1: a fault on a committed page with no guard bit of its own, in such a host page, is let through (the guard is the "
-                        "neighbour's, which loses its one-time notice) instead of a guard-page violation: Half-Life 2 died 7-9 s after the start, every time. "
-                        "A thread stack's guard is not touched. Logged as [guard-neighbour]. Read once per session."},
+    "env.MADEIRA_GUARD_NEIGHBOUR_PASS": {"category": "Memory & JIT pool", "title": "Let a write beside a guard page through", "kind": "bool", "default": "",
+                "sources": ["build/ntdll-unix/ios_guard_neighbour.h"],
+                "note": "Not set: on for 32-bit programs, off for 64-bit ones. A 16 KB host page holds four 4 KB Windows pages, and a guard bit on one of them "
+                        "makes the whole host page unreadable. On: a fault on a committed page with no guard bit of its own, in such a host page, is let "
+                        "through (the guard is the neighbour's, which loses its one-time notice) instead of a guard-page violation: Half-Life 2 died 7-9 s "
+                        "after the start, every time, and 32-bit programs with an old built-in Chromium cannot start (Wizard101's launcher). 1: 64-bit "
+                        "programs too. 0: off. A thread stack's guard is not touched. Logged as [guard-neighbour]. Read once per session."},
     "oversize-reserve-min-mb": {"category": "Memory & JIT pool", "title": "Large memory reservations: the smallest one served in part (MB)", "kind": "int", "default": "65536",
                 "sources": ["build/ntdll-unix/virtual_ios.c"],
                 "note": "Default 65536 (64 GB; at least 1024). With oversize-reserve = 1: an unhinted reserve-only request of at least this size is served in "
@@ -3638,6 +3639,15 @@ OVERLAY = {
     "env.MADEIRA_REG_SYSTEM32_VIEW": {"category": "Wine libraries", "title": "reg shows 64-bit programs the 64-bit registry",
                 "kind": "bool", "default": "1", "sources": ["wine/programs/reg/reg.c"],
                 "note": "On (default): reg.exe, a 32-bit program here, uses the 64-bit registry when a 64-bit program starts it (Car Detailing Simulator's launcher reads the computer's ID that way). 0: it uses the 32-bit half and finds nothing there."},
+    "env.MADEIRA_DMO_STOP_ORDER": {"category": "Wine libraries", "title": "Skipping a WMV movie can't hang",
+                "kind": "bool", "default": "1", "sources": ["wine/dlls/qasf/dmowrapper.c"],
+                "note": "On (default): a movie's decoder that is stopped gives up its buffers before it waits for its thread (Sabbat of the Witch hung when its opening movie was skipped). 0: it waits first."},
+    "env.MADEIRA_XACT_ENDED_WAVE": {"category": "Audio", "title": "XACT: a sound whose wave has ended",
+                "kind": "bool", "default": "1", "sources": ["wine/libs/faudio/src/FACT.c"],
+                "note": "On (default): a game that asks about a playing XACT sound gets the wave a track last played when that wave has ended. 0: only a wave that still plays is asked, and Resident Evil 4 (2005) stopped with a division by zero."},
+    "env.MADEIRA_D3D9_NATIVE_MONITOR": {"category": "Direct3D 9/10/11 (DXMT)", "title": "Native Direct3D 9: games get the real monitor",
+                "kind": "bool", "default": "1", "sources": ["dxmt/src/d3d9shim/d3d9shim_custom.c"],
+                "note": "Only with d3d9 = native. On (default): a game that asks which monitor it draws on gets one Windows knows. 0: it gets a placeholder, and Spelunky stopped with 'Error getting monitor info'."},
     "env.MADEIRA_NVAPI_STAY": {"category": "Direct3D 9/10/11 (DXMT)", "title": "Keep nvapi64.dll loaded after 'no NVIDIA card'",
                 "kind": "bool", "default": "1", "sources": ["dxmt/src/nvapi/nvapi.cpp"],
                 "note": "On (default): once nvapi64.dll has answered that there is no NVIDIA card it stays loaded until the game ends (SecretFlasherManaka frees it and still calls it). 0: it is unloaded and such a call ends the game."},
@@ -4066,6 +4076,7 @@ def category(path):
         ("madeira-dock", "Steam & Dock"), ("FEX/", "x86 emulation (FEX)"),
         ("winegstreamer", "Media"), ("audio", "Audio"), ("madsync", "Synchronisation"),
         ("/sync", "Synchronisation"), ("virtual_ios", "Memory & JIT pool"), ("ios_va_pressure", "Memory & JIT pool"),
+        ("ios_cage_release", "Memory & JIT pool"),
         ("JITAllocator", "Memory & JIT pool"),
         ("StikJIT", "Memory & JIT pool"), ("signal_", "Exceptions & threads"), ("thread", "Exceptions & threads"),
         ("wine/server", "Wine server"), ("wineserver", "Wine server"), ("win32u", "Windows, display & input"),

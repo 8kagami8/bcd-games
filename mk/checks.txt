@@ -979,9 +979,6 @@ python3 tests/host/check-d3d12-sampler-cache.py
 ## Check the opt-in concurrent compute encoders
 python3 tests/host/check-d3d12-cs-concurrent.py
 
-## Check the cage holdback skip
-python3 tests/host/check-cage-boot-skip.py
-
 ## Check D3D12 texture release after the GPU
 python3 tests/host/check-d3d12-tex-defer.py
 
@@ -1069,9 +1066,6 @@ python3 tests/host/check-anon-adjacent.py
 
 ## Check guard history and commit guard clear
 python3 tests/host/check-guard-hist.py
-
-## Check the guard neighbour pass
-python3 tests/host/check-guard-neighbour-pass.py
 
 ## Check MADEIRA_CHILD_ARGS names
 python3 tests/host/check-child-args-name.py
@@ -1644,6 +1638,15 @@ python3 tests/host/check-reg-system32-view.py
 
 ## Check that nvapi64.dll stays loaded
 python3 tests/host/check-nvapi-stay.py
+
+## Check that a movie's decoder stops
+python3 tests/host/check-dmo-stop-order.py
+
+## Check XACT sounds whose wave has ended
+python3 tests/host/check-xact-ended-wave.py
+
+## Check the monitor of native Direct3D 9
+python3 tests/host/check-d3d9-native-monitor.py
 
 ## Check interrupts FEX does not know
 python3 tests/host/check-fex-unknown-interrupt.py

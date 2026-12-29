@@ -82,7 +82,7 @@ Last read:
 
 - Wine: up to `4b6832c7412` (2026-12-23, after 12.0-rc3; `9f5592c7bc5` on `bcd/main`); all of it is taken.
 - FEX-Emu: up to `8e471a8` (2026-12-28, after FEX-2612.1). The forks contain FEX-2612.1 (`89de35899`); `58d15b39` is taken after it, on `bcd/xtajit64` and `bcd/xtajit-wow64`.
-- Mesa: up to `248da32` (2026-12-28), where `src/kosmickrisp` is unchanged since `31ffcd5c6` (2026-12-25). `bcd/kosmickrisp-playport` has 28 of its fixes on Mesa `b39d173c`.
+- Mesa: up to `ce9a1c2` (2026-12-29), where `src/kosmickrisp` is unchanged since `31ffcd5c6` (2026-12-25). `bcd/kosmickrisp-playport` has 28 of its fixes on Mesa `b39d173c`.
 - MoltenVK: up to `5189f8de8` (2026-10-13, where the project gives notice of its deprecation). Both builds are on v1.4.2 (`db6602245`); nothing after it is taken. On hold, fixes for crashes and wrong results that do not apply to the patched branch as they are: `701747d6`, `4aaf4956`, `062a23c6`, `c0af3a56`, `c19c5da1`, `226b6edb`, `cbe49791`.
 
 How to take changes, and what was decided:
@@ -96,7 +96,7 @@ How to take changes, and what was decided:
 
 ### Following Madeira
 
-Upstream (`willfaust/Madeira`) was last read up to `1d3310a` (2026-12-28). BCD had ported v0.2.0 (`5fda6a0`) and later pull requests by hand; `THIRD-PARTY-NOTICES.md` ("Code from Madeira after BCD's fork") records everything taken.
+Upstream (`willfaust/Madeira`) was last read up to `bbe835d` (2026-12-29). BCD had ported v0.2.0 (`5fda6a0`) and later pull requests by hand; `THIRD-PARTY-NOTICES.md` ("Code from Madeira after BCD's fork") records everything taken.
 
 - Pick changes; do not merge. Both sides changed the same files, upstream's Wine is 11.x (ours is 12.0-rc3), and since 0.3.0 upstream publishes large squashed commits, so one commit often holds several unrelated changes: take the part that is wanted.
 - Compare the code before porting. A change can already be here under another commit, in a fork's branch or as BCD's own version, and a patch that applies cleanly does not show that it is missing.
@@ -109,7 +109,7 @@ Upstream (`willfaust/Madeira`) was last read up to `1d3310a` (2026-12-28). BCD h
 - Give switches read only in a variant branch an entry in `build/tools/gen-config-catalog.py`.
 - Record what was taken in `THIRD-PARTY-NOTICES.md` and copy it to `app/Madeira/legal/THIRD-PARTY-NOTICES.md`.
 
-Decided on so far, up to `1d3310a`:
+Decided on so far, up to `bbe835d`:
 
 | Madeira commit | Decision |
 | --- | --- |
@@ -141,6 +141,11 @@ Decided on so far, up to `1d3310a`:
 | `e56115c` | taken: `check-vcruntime-own-handler.py`; the parts taken in the forks have this fork's own checks |
 | `b7badf9`, `30eadf4`, `5f71373` | not needed: room for Unity's addresses (here `MADEIRA_UNITY_SMALL_VA`) and for a game's program (Hogwarts Legacy's list here names enough). Not taken: Xbox services, hidden DLLs for imports, a controller's rumble on the iPhone, the app's interface. On hold: `MADEIRA_EXE_WINVER`, `MADEIRA_STEAM_AWAY_RETRY` |
 | `22f4dc7` | not needed: games get the Xbox 360 HID device by default |
+| `f703851`, with `camhoc/wine` `4ec486a` and `camhoc/dxmt` `2f3a076` | taken: a WMV movie's decoder stops without waiting for a buffer (`MADEIRA_DMO_STOP_ORDER`), XACT sounds whose wave has ended (`MADEIRA_XACT_ENDED_WAVE`), the monitor of native Direct3D 9 (`MADEIRA_D3D9_NATIVE_MONITOR`); all on by default. Not needed: LEGO City Undercover's window buffer format, which is not refused here. Not taken: the log line for DLLs that refuse to start |
+| `17bdf1f` | taken with this fork's own switch: an access beside a guard page passes in 32-bit programs by default (`MADEIRA_GUARD_NEIGHBOUR_PASS`, Madeira's `MADEIRA_GUARD_4K`). Not taken: log lines |
+| `6843776` | taken: `check-xact-ended-wave.py`, changed to compile whole files |
+| `d4a6124` | not needed: Godot's packs are not read here, and Forza Horizon 4 has recommended settings. Not taken: the rest (reported settings, the app's interface) |
+| `bd8b8c8`, `1f8a259` | not taken: sliding between touch buttons, a new feature of the app's interface; not needed: translated labels, this app has no translations |
 
 ### Compatibility work
 
@@ -217,7 +222,7 @@ make check
 - Many tests in `tests/host` still cut functions out. Move such a test when you change the code it covers, not in bulk: large moves in the engine's files make upstream changes harder to take. Delete it instead when it covers a failure that can no longer happen, or only a log line's wording.
 - `mk/checks.txt` holds the checks, one `## <name>` block of shell commands each. `mk/check.py` runs them in parallel after `mk/env.sh` (logs in `build/logs/check/NNN.log`).
 - `mk/check-tools.sh` runs first and makes what the checks need besides the build: ffmpeg, LLVM 15 and dxc for the Mac, winedump, the Wine Mono archive, and two Docker images. `bcd-host-wine` (`tests/host/wine`) is Wine for arm64 Linux with FEX and runs x86-64 and ARM64EC Windows code (`tests/host/host_wine.py`); `bcd-host-amd64` (`tests/host/amd64`) is x86-64 Linux.
-- `tests/swift` is a Swift package that tests plain Swift files of the app on the Mac with Swift Testing. To test a file that compiles without the rest of the app, add a symbolic link to it in `tests/swift/Sources/MadeiraCore` and its tests in `tests/swift/Tests/MadeiraCoreTests`; `mk/checks.txt` needs no new entry. `Sources/MadeiraWinios` builds `app/Madeira/Winios/WiniosGamepad.c`. `Sources/MadeiraMidi` builds the MIDI driver and synthesizer of `build/ntdll-unix` (C and Objective-C) for `Tests/MadeiraMidiTests`. `Sources/MadeiraFaultDiag` builds the fault reports of `build/ntdll-unix` (`ios_*_diag.h` and the headers next to them) with stand-ins for the engine; what prints to stderr runs in an exit test. `Sources/MadeiraNtdll` builds decisions of `build/ntdll-unix` that need nothing of the engine (`ios_hint_storm.h`, `ios_thr_isolate.h`, `ios_zero_bits.h`, `ios_exit_code.h`, `ios_exiting_status.h`, `ios_totalphys_cap.h`, `ios_va_pressure.h`, `ios_wow_mono.h`), and the aux-IAT heal (`ios_aux_iat_heal.h`, `ios_jit_translate.h`) over a small model of the JIT pool (`aux_iat_host.c`).
+- `tests/swift` is a Swift package that tests plain Swift files of the app on the Mac with Swift Testing. To test a file that compiles without the rest of the app, add a symbolic link to it in `tests/swift/Sources/MadeiraCore` and its tests in `tests/swift/Tests/MadeiraCoreTests`; `mk/checks.txt` needs no new entry. `Sources/MadeiraWinios` builds `app/Madeira/Winios/WiniosGamepad.c`. `Sources/MadeiraMidi` builds the MIDI driver and synthesizer of `build/ntdll-unix` (C and Objective-C) for `Tests/MadeiraMidiTests`. `Sources/MadeiraFaultDiag` builds the fault reports of `build/ntdll-unix` (`ios_*_diag.h` and the headers next to them) with stand-ins for the engine; what prints to stderr runs in an exit test. `Sources/MadeiraNtdll` builds decisions of `build/ntdll-unix` that need nothing of the engine (`ios_hint_storm.h`, `ios_thr_isolate.h`, `ios_zero_bits.h`, `ios_exit_code.h`, `ios_exiting_status.h`, `ios_totalphys_cap.h`, `ios_va_pressure.h`, `ios_wow_mono.h`, `ios_cage_release.h`, `ios_guard_neighbour.h`), and the aux-IAT heal (`ios_aux_iat_heal.h`, `ios_jit_translate.h`) over a small model of the JIT pool (`aux_iat_host.c`).
 - Some checks need the archived app (`make build` first). Tests that read sources read the submodules and the worktrees in `build/src`.
 
 ### Prebuilt seed
