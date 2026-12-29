@@ -1,7 +1,7 @@
 {
   "format": 1,
-  "version": 108,
-  "generated": "2026-12-28",
+  "version": 109,
+  "generated": "2026-12-29",
   "rules": [
     {
       "id": "turing-complete",
@@ -12794,6 +12794,27 @@
         "window with sound: DXMT's Direct3D 9 has no NV12 surface for the EVR (rgb32) and does not stretch into a surface that is not a render target",
         "(MADEIRA_DXVA2_RENDER_TARGET). MADEIRA_WG_VIDEO_AHEAD decodes the picture ahead, so the sound is not held up behind it. Ported from the list of",
         "allen (willfaust/Madeira commit a70ad470). Not tried on a device yet."
+      ]
+    },
+    {
+      "id": "pathogenic",
+      "title": "Pathogenic",
+      "version": 1,
+      "match": {
+        "steamAppIDs": [3808690],
+        "steamFolders": ["pathogenic"],
+        "programs": [{"name": "pathogenic.exe"}]
+      },
+      "config": [
+        "# BCD's recommended settings for Pathogenic.",
+        "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
+        "env.MADEIRA_EC_HOOK_TRACE = 0",
+        "d3d12-typed-uav-load = 1"
+      ],
+      "notes": [
+        "Pathogenic (Steam 3808690, Godot 4), 2026-12-29, iPhone19,4, build 1023: \"No support for Typed UAV Load Additional Formats has been found\",",
+        "Godot's Direct3D 12 driver refuses the device, Vulkan and OpenGL are absent, and the game ends with its box \"Unable to initialize video",
+        "driver\". d3d12-typed-uav-load = 1 reports the option. Not tried on a device. See docs/compatibility/pathogenic.md."
       ]
     },
     {

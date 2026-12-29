@@ -247,6 +247,8 @@ struct AutoTuneLogFacts: Codable, Equatable {
     /// at most 4, 200 characters each: Darksiders II's "resolution 1112 x 832 is not
     /// supported for fullscreen display" is the reason, not anything in Wine's lines.
     var dialogs: [String] = []
+    /// An error box was up before the player's close (closing a game that showed only its error box is no play).
+    var errorBoxBeforeQuit = false
     /// A process that ended itself with an NTSTATUS error, a child the Dock saw exit with a
     /// negative code, or a DLL whose initialisation failed: in none of the logs of a session
     /// that played (2026-10-16 corpus: 16 of 16 clean), in most crashes.
@@ -977,6 +979,7 @@ final class AutoTuneLogScanner {
                 let beforeWindowNow = facts.gameWindowSeen ? facts.unhandledBeforeWindow + (helperOnlyNow ? 0 : facts.errorExitsBeforeWindow) : 0
                 facts.crashEvidenceAtQuit = facts.crashEvidence - (helperOnlyNow ? facts.errorExits : 0) - beforeWindowNow
                 facts.launcherErrorBeforeQuit = facts.launcherErrors > 0
+                facts.errorBoxBeforeQuit = !facts.dialogs.isEmpty
                 facts.lockFreezeAtQuit = facts.lockFreeze
                 facts.spinFreezeAtQuit = facts.spinFreeze
             }
@@ -1360,7 +1363,9 @@ enum AutoTuneEngine {
         if f.dockNeverDrew && crashStatus == nil && !crashedInLog { return "exited-early" }
         // The user quit a game that was on screen: whatever it logged on the way out, it played,
         // unless it had crashed before the user asked (the quit line's moment, when it is logged).
-        if end.quitRequested && f.stage >= 3 && (f.crashEvidenceAtQuit ?? 0) == 0 && !(launcherFailed && f.launcherErrorBeforeQuit) { return "quit" }
+        // An error box below stage 4 is such a crash too (Pathogenic, 2026-12-29: Godot's "Unable to initialize video driver").
+        if end.quitRequested && f.stage >= 3 && (f.crashEvidenceAtQuit ?? 0) == 0 && !(launcherFailed && f.launcherErrorBeforeQuit)
+            && !(f.errorBoxBeforeQuit && f.stage < 4) { return "quit" }
         if crashStatus != nil || crashedInLog { return "crashed" }
         // madeira-bcd (round 624): a launcher's child that failed before the game ever presented (Control's control_dx11.exe, FGTGM8: the
         // launcher ended with code 0 and the child died in the game's audio start, 11 s in). Only here, after the killed and quit verdicts,

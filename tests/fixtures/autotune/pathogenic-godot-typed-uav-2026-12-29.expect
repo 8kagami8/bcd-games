@@ -1,0 +1,18 @@
+{
+ "dialogs": [
+  "Unable to initialize video driver"
+ ],
+ "end": {
+  "quitRequested": true
+ },
+ "matched": [
+  "d3d12-typed-uav-load-required"
+ ],
+ "next": [
+  "d3d12-typed-uav-load = 1"
+ ],
+ "note": "Pathogenic (Steam 3808690, Godot 4), build 1023, iPhone19,4: Godot's D3D12 driver refuses the device over typed UAV loads and shows its box, and the player closes the session. The close is no play, and neither the Vulkan line nor the Direct3D 9 line comes first.",
+ "outcome": "crashed",
+ "stage": 3,
+ "status": "trying"
+}

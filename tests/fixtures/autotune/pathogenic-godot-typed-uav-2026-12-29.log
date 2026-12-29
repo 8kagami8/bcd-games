@@ -1,0 +1,79 @@
+[13:59:02.061] [INFO] [build] v0.1.1023 (1023)
+[13:59:02.062] [INFO] [device] model=iPhone19,4 idiom=phone os=iOS Version 27.3 (Build 24C69) ram=11563MB available=8160MB cores=6
+[13:59:02.062] [INFO] [device] address-map=[0x100df0000,0x8000000000) 512GB increased-memory=1 extended-va=1
+[13:59:02.072] [INFO] [device] gpu="Apple A20 Pro GPU" family=apple10 argument-buffers=tier2 mesh=1 bc=1 atomics64=1
+[15:00:14.708] [INFO] [bcd] library launch Pathogenic: avx=0 wine-vcrt=0 nvidia=0 game-config=1 metalfx=off lc=0
+[15:00:14.801] [INFO] [device] launch: cs-flags=0x32003005 get-task-allow=1 cs-debugged=1 debugger-attached=1 traced=1 address-map=[0x100df0000,0x8000000000) 512GB available=8118MB low-power=0 thermal=nominal
+[15:00:14.803] [INFO] [game-cfg] env.MADEIRA_EC_HOOK_TRACE=0
+[game-cfg] <container>/Library/Application Support/GameConfigs/4621305f8f9e648b.cfg (read)
+[phase] spawn:L"C:\\windows\\system32\\dockhost.exe" t+  1.555s rev=ml526
+[guest-log] madeira-bcd text-log mirror: error/GPU/display lines, 64 lines (MADEIRA_GUEST_LOG=all|0, MADEIRA_GUEST_LOG_LIMIT=N)
+[phase] spawn:L"C:\\windows\\system32\\conhost.exe" t+  1.632s rev=ml526
+[footprint] rev=ml358 phys=1403 MB (peak 1403) internal=1304 MB compressed=95 MB external=155 MB reusable=12 MB (cycle=2)
+D 50 Load module opengl32.dll (opengl32.dll-9fdcefc255181784): 71F4C10000
+[unixlib] opengl32 (GL-absent stub table) (module 0x71f4c10000) -> 64-bit table (0x104ce4fc8)
+0050:err:d3d:wined3d_adapter_gl_init Failed to get a GL context for adapter 000000704A64C040.
+0050:err:d3d9:d3d9_ios_probe [d3d9-probe] rev=ml700 Direct3DCreate9 called -> d3d9_init FAILED
+[phase] spawn:L"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Pathogenic\\pathogenic.exe" t+  4.469s rev=ml526
+ml985: map_image_view size=0x55c4000 base=0x140000000 info_base=0x140000000 map_addr=0 flags=0x4 charact=0x22 limits=0x10000..0x73fffeffff
+[footprint] rev=ml358 phys=1864 MB (peak 1864) internal=1505 MB compressed=354 MB external=202 MB reusable=2 MB (cycle=3)
+D AC Load module D3D12.dll (d3d12.dll-d66398a14018fc76): 71ED740000
+D AC Load module Dcomp.dll (dcomp.dll-1083fbb7aabea359): 71ED6A0000
+[madeira-d3d12] device created: madeira-d3d12 M2 ipa 1023, Dec 25 2026 12:40:02 [arm64ec]
+[d3d12-caps] madeira-bcd CheckFeatureSupport(feature 2, 24 bytes) -> 0x00000000 050000000000000010e5c94d7000000000c0000000000000
+[d3d12-caps] madeira-bcd CheckFeatureSupport(feature 7, 4 bytes) -> 0x00000000 66000000
+[d3d12-caps] ml1970 typed-uav-load-additional=0 (default)
+[d3d12-caps] madeira-bcd CheckFeatureSupport(feature 0, 60 bytes) -> 0x00000000 000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000100000002000000
+[guest-log] file <container>/Documents/wine/drive_c/users/mythic/AppData/Roaming/Godot/app_userdata/Pathogenic/logs/godot.log
+[guest-log] #1 tid=00ac ERROR: No support for Typed UAV Load Additional Formats has been found.
+[guest-log] #2 tid=00ac    at: _check_capabilities (drivers\d3d12\rendering_device_driver_d3d12.cpp:6329)
+[guest-log] #3 tid=00ac ERROR: Condition "err != OK" is true. Returning: ERR_CANT_CREATE
+[guest-log] #4 tid=00ac    at: initialize (drivers\d3d12\rendering_device_driver_d3d12.cpp:6565)
+[guest-log] #5 tid=00ac ERROR: Failed to initialize driver for device.
+00ac:err:sync:RtlDeleteCriticalSection [cs-life] ml672 delete crit=0000007052989D08 sem=0000000000000000 lock=-1
+[madeira-d3d12] destroyed Device
+D AC Load module vulkan-1.dll (vulkan-1.dll-2c1a3868f9ee03eb): 71EDB80000
+[guest-log] #6 tid=00ac ERROR: No instance extensions were found.
+[guest-log] #7 tid=00ac    at: _initialize_instance_extensions (drivers\vulkan\rendering_context_driver_vulkan.cpp:467)
+[guest-log] #8 tid=00ac ERROR: Condition "err != OK" is true. Returning: err
+[guest-log] #9 tid=00ac    at: initialize (drivers\vulkan\rendering_context_driver_vulkan.cpp:915)
+[guest-log] #10 tid=00ac WARNING: Your video card drivers seem not to support Direct3D 12 or Vulkan, switching to OpenGL 3.
+[guest-log] #11 tid=00ac    at: DisplayServerWindows (platform\windows\display_server_windows.cpp:8136)
+D AC Load module opengl32.dll (opengl32.dll-9fdcefc255181784): 71ED910000
+[unixlib] opengl32 (GL-absent stub table) (module 0x71ed910000) -> 64-bit table (0x104ce4fc8)
+[guest-log] #12 tid=00ac ERROR: Failed to create native OpenGL window.
+[guest-log] #13 tid=00ac    at: _create_gl_window (platform\windows\display_server_windows.cpp:7530)
+[guest-log] #14 tid=00ac ERROR: Unexpected window message 0x1f received for window we cannot recognize in our collection; sequence error.
+[guest-log] #15 tid=00ac    at: _handle_early_window_message (platform\windows\display_server_windows.cpp:5612)
+[win-name] #90 hwnd=0x1006a class='#32770' text="Unable to initialize video driver" rev=ml853
+[win-name] #94 hwnd=0x1006a class='#32770' text="Unable to initialize video driver" rev=ml853
+[win-name] #95 hwnd=0x1006a class='#32770' text="Unable to initialize video driver" rev=ml853
+[win-name] #96 hwnd=0x1006a class='#32770' text="Unable to initialize video driver" rev=ml853
+[win-name] #97 hwnd=0x1006a class='#32770' text="Unable to initialize video driver" rev=ml853
+[win-name] #98 hwnd=0x1006a class='#32770' text="Unable to initialize video driver" rev=ml853
+[win-name] #99 hwnd=0x1006a class='#32770' text="Unable to initialize video driver" rev=ml853
+[win-name] #100 hwnd=0x1006a class='#32770' text="Unable to initialize video driver" rev=ml853
+[win-name] #101 hwnd=0x1006a class='#32770' text="Unable to initialize video driver" rev=ml853
+[win-name] #103 hwnd=0x1006a class='#32770' text="Unable to initialize video driver" rev=ml853
+[win-name] #104 hwnd=0x1006a class='#32770' text="Unable to initialize video driver" rev=ml853
+[win-name] #106 hwnd=0x10086 class='Static' text="Your video card drivers seem not to support the required Vulkan or Direct3D 12 version.??If possible, consider updating your video card drivers or using the OpenGL 3 driver.??You can enable the OpenG" rev=ml853
+[win-name] #108 hwnd=0x1006a class='#32770' text="Unable to initialize video driver" rev=ml853
+[launch-view] dismissed reason=game-window logs=0
+[footprint] rev=ml358 phys=2045 MB (peak 2045) internal=1694 MB compressed=346 MB external=203 MB reusable=2 MB (cycle=4)
+[win-name] #109 hwnd=0x1006a class='#32770' text="Unable to initialize video driver" rev=ml853
+[win-name] #110 hwnd=0x1006a class='#32770' text="Unable to initialize video driver" rev=ml853
+[win-name] #111 hwnd=0x1006a class='#32770' text="Unable to initialize video driver" rev=ml853
+[win-name] #112 hwnd=0x1006a class='#32770' text="Unable to initialize video driver" rev=ml853
+[guest-log] #16 tid=00ac ERROR: Unable to create DisplayServer, all display drivers failed.
+00ac:err:process:NtTerminateProcess NtTerminateProcess(handle=0x0, exit_code=0x1) syscalls=0 unix_calls=6666
+00ac:err:process:NtTerminateProcess NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0x1) syscalls=0 unix_calls=6669
+[15:00:28.801] [INFO] [dock-game-end] pathogenic.exe ended with status 0x1; the session goes on for now (grace)
+[footprint] rev=ml358 phys=1900 MB (peak 2045) internal=1552 MB compressed=344 MB external=203 MB reusable=2 MB (cycle=8)
+[footprint] rev=ml358 phys=1909 MB (peak 2045) internal=1561 MB compressed=343 MB external=203 MB reusable=2 MB (cycle=9)
+[frontend] graceful close requested
+[15:00:32.810] [INFO] [dock-game-end] pathogenic.exe ended with status 0x1; the session goes on for now (host-still-counts-the-game)
+[15:00:35.309] [INFO] [dock-game-end] pathogenic.exe ended with status 0x1; the session goes on for now (host-not-finished)
+[15:00:35.812] [INFO] [dock-game-end] pathogenic.exe ended with status 0x1 after 9 s, the host finished and nothing of the game runs (the player had asked to close): ending the session
+[WineProc] madeira-bcd: the player asked to close and the Dock game's last process ended with status 0x1; nothing of it is left; ending the session here
+[15:00:36.306] [INFO] [session] length=21s play=0s frames=0 stalls=0/0s peak=2047MB limit=8191MB thermal=nominal lpm=0 res=1280x720 cap=60 game=Pathogenic
+[frontend] returned to library

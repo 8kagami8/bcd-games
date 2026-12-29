@@ -3413,7 +3413,8 @@ enum AutoTuneBuiltInRules {
    }
   ],
   "evidence": [
-   "just-volleyball-demo-typed-uav-2026-10-27 (CJN86P, build 611)"
+   "just-volleyball-demo-typed-uav-2026-10-27 (CJN86P, build 611)",
+   "pathogenic-godot-typed-uav-2026-12-29 (build 1023)"
   ],
   "id": "d3d12-typed-uav-load-required",
   "lines": [
@@ -13883,6 +13884,12 @@ enum AutoTuneBuiltInRules {
     "has": [
      "wow64cpu"
     ]
+   },
+   {
+    "has": [
+     "[win-name] #",
+     "Direct3D 12 version"
+    ]
    }
   ],
   "priority": 8,
@@ -19979,7 +19986,8 @@ enum AutoTuneBuiltInRules {
    },
    {
     "has": [
-     "at: swap_chain_resize (drivers/d3d12/rendering_device_driver_d3d12.cpp:"
+     "at: swap_chain_resize (",
+     "rendering_device_driver_d3d12.cpp:"
     ]
    }
   ],
@@ -24603,7 +24611,8 @@ enum AutoTuneBuiltInRules {
    },
    {
     "has": [
-     "at: swap_chain_resize (drivers/d3d12/rendering_device_driver_d3d12.cpp:"
+     "at: swap_chain_resize (",
+     "rendering_device_driver_d3d12.cpp:"
     ]
    }
   ],
@@ -32357,6 +32366,11 @@ enum AutoTuneBuiltInRules {
     "has": [
      "[guest-log]",
      "Could not initialize ANGLE OpenGL"
+    ]
+   },
+   {
+    "has": [
+     "No support for Typed UAV Load Additional Formats"
     ]
    }
   ],

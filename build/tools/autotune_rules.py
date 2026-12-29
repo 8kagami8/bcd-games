@@ -1835,7 +1835,7 @@ RULES = [
         "none": [s("[d3d12-caps] ml1970 typed-uav-load-additional=1")],
         "reason": "The game's Direct3D 12 renderer needs a capability BCD reports only on request (typed UAV loads of more formats) and refused "
                   "the device; the line reports it for this game.",
-        "evidence": ["just-volleyball-demo-typed-uav-2026-10-27 (CJN86P, build 611)"],
+        "evidence": ["just-volleyball-demo-typed-uav-2026-10-27 (CJN86P, build 611)", "pathogenic-godot-typed-uav-2026-12-29 (build 1023)"],
     },
     {
         "id": "d3d12-shader-cache-library-bit-required",
@@ -6667,7 +6667,8 @@ RULES = [
         # engine says it through OutputDebugString ("Failed to create D3D9!." and "System (VMaterialSystem082) failed during stage CONNECTION.") and
         # exits with code 0. The first wording joins the box texts below; it is in one log of the 1,232 of the intake, the one that matches.
         "any": [s("[win-name] #", "graphics subsystem"), s("[win-name] #", "Direct3D"), s("[win-name] #", "DirectX 9"), s("[win-name] #", "D3D9"), s("OutputDebugStringA: \"Failed to create D3D9!.\"")],
-        "none": [s("MADEIRA_D3D9_X64=dxmt: d3d9.dll -> d3d9-dxmt.dll"), s("[wow-window]"), s("wow64cpu")],
+        # Godot 4's box names Direct3D 12, and the failed probe before it is the Dock's Steam client's (Pathogenic, 2026-12-29).
+        "none": [s("MADEIRA_D3D9_X64=dxmt: d3d9.dll -> d3d9-dxmt.dll"), s("[wow-window]"), s("wow64cpu"), s("[win-name] #", "Direct3D 12 version")],
         "reason": "This 64-bit Direct3D 9 game ran on Wine's Direct3D 9, which could not start OpenGL in this session. The line gives it BCD's "
                   "Direct3D 9 for 64-bit games (DXMT, drawing through Metal).",
         "evidence": ["darksiders-2-d3d9-64bit-2026-10-23 (Discord tester, build 592, iPad16,5, Send Log 3F3TYX)",
@@ -9394,7 +9395,7 @@ RULES = [
         # Godot's swap_chain_resize failed ("Returning: ERR_CANT_CREATE") on every try and the window stayed black. From build 626
         # WineProcessBridge.m links such a name in system32 too ("also in system32" on the line).
         "all": [s("fixme:dcomp:DCompositionCreateDevice"), s("[WineProc] MADEIRA_OPTIN_DLLS: dcomp.dll -> dcomp-optin.dll"),
-                s("at: swap_chain_resize (drivers/d3d12/rendering_device_driver_d3d12.cpp:")],
+                s("at: swap_chain_resize (", "rendering_device_driver_d3d12.cpp:")],
         "none": [s("also in system32, where Wine's own file would come first")],
         "reason": "The game's picture could not be set up: BCD gave it Wine's own DirectComposition instead of BCD's (a bug in BCD Dock and "
                   "Wine-desktop starts, fixed in build 626), so the window stayed black. Update BCD.",
@@ -11391,7 +11392,7 @@ RULES = [
         # and Godot stopped at "swap_chain_resize ... ERR_CANT_CREATE": a black window, then the session ends. From build 624 dxgi-src.dll serves
         # such a swap chain on the game's window (tools/patch-dxgi-composition.py) and dcomp-optin.dll accepts Godot's composition calls
         # (tools/patch-wine-dcomp-null.py). The three lines come together: without the device Godot stops one call later.
-        "all": [s("err:   Not implemented"), s("at: swap_chain_resize (drivers/d3d12/rendering_device_driver_d3d12.cpp:")],
+        "all": [s("err:   Not implemented"), s("at: swap_chain_resize (", "rendering_device_driver_d3d12.cpp:")],
         # the composition swap chain already served (the patched factory's own line): a stop after it is another one
         "none": [s("[dxgi-composition] madeira-bcd: composition swap chain")],
         "reason": "The game's engine (Godot 4) draws through a DirectComposition swap chain, which this build refused, so the window stayed "
@@ -14898,7 +14899,9 @@ RULES = [
         # asks for it once. "none": the session already ran with it. The 4.0-4.2 wording has its own noFix rule godot-vulkan-or-opengl-only.
         "all": [s("[win-name] #", "Unable to initialize video driver")],
         "any": [s("[guest-log]", "No instance extensions were found"), s("rendering_context_driver_vulkan.cpp")],
-        "none": [s("vulkan=moltenvk: Vulkan is on for this session"), s("vulkan=moltenvk-patched: Vulkan is on for this session"), s("[guest-log]", "Could not initialize ANGLE OpenGL")],
+        # A game that tried Direct3D 12 first and refused the device over typed UAV loads (Pathogenic) belongs to d3d12-typed-uav-load-required.
+        "none": [s("vulkan=moltenvk: Vulkan is on for this session"), s("vulkan=moltenvk-patched: Vulkan is on for this session"), s("[guest-log]", "Could not initialize ANGLE OpenGL"),
+                 s("No support for Typed UAV Load Additional Formats")],
         "reason": "This game (made with Godot 4) starts its Vulkan renderer and found no Vulkan. BCD's Vulkan on Metal is experimental and off by "
                   "default; the line turns it on for this game.",
         "evidence": ["find-the-needle-godot-vulkan-2026-11-06 (Send Logs GEMCB8, YP9107, WBWJPG, build 630)", "docs/VULKAN.md"],
