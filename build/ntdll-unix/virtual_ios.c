@@ -129,6 +129,9 @@ extern kern_return_t vm_protect(mach_port_t target_task, vm_address_t address,
 #include "unix_private.h"
 #include "ios_wow.h"
 #include "ios_zero_bits.h"
+#include "ios_totalphys_cap.h"
+#include "ios_va_pressure.h"
+#include "ios_wow_mono.h"
 #include "ios_mixed.h"   /* madeira-bcd: ios_cur_ntdll_funcs (MADEIRA_NTDLL_DATA_SYNC_RANGE, thebcd69/bcd-games#4 by mckenna654) */
 #include "wine/debug.h"
 
@@ -9103,43 +9106,6 @@ static unsigned long long ios_bigres_reserved_total;
  * starving one steers every subsequent arena out of the window from the moment it is
  * genuinely tight. */
 static int ios_va_pressure;
-
-/* madeira-bcd: a slow scan that ground through the hole iOS refuses below the app
- * image is not pressure.
- *
- * A bottom-up scan from 0x100000000 first tries the free-looking range below the
- * app image, which iOS refuses (ENOMEM, "FREE hole ... iOS REFUSED A FREE
- * ADDRESS"). That range is as large as ASLR made it: with the image high
- * (address-map=[0x104d54000,...), 4 of 11 Rift Apart launches) one such scan cost
- * 1398 tries and latched ios_va_pressure 0.4 s after start, while the furniture
- * census said free=7645 MB. The steer valve then sent every 32 MB-1 GB
- * reservation into the FEX band, which the swap tier never backs: 2.9 GB more
- * anonymous memory and 1.0-1.4 GB more compressed (build 556, log 13:23:04),
- * and A/B runs that differ by launch.
- *
- * MADEIRA_VA_PRESSURE_GAP_OK=1: a scan that SUCCEEDED and whose first refusal was
- * ENOMEM below the guest band (0x7000000000) does not latch. A failed scan, and
- * grinding inside the band (EEXIST, occupied), latch as before. Default off. */
-static int ios_va_pressure_low_hole( const void *ptr, const void *fail_addr, int fail_errno )
-{
-    static int enabled = -1;
-    static unsigned said;
-    if (enabled < 0)
-    {
-        /* 1: a slow address-space scan that succeeded after grinding through the
-         * hole iOS refuses below the app image does not mark the address space as
-         * under pressure (which steers big reservations out of the swap tier's
-         * reach). For Ratchet & Clank: Rift Apart. Default off. */
-        const char *s = getenv( "MADEIRA_VA_PRESSURE_GAP_OK" );
-        enabled = (s && *s == '1') ? 1 : 0;
-    }
-    if (!enabled || !ptr || !fail_addr || fail_errno != ENOMEM) return 0;
-    if ((ULONG_PTR)fail_addr >= 0x7000000000ull) return 0;
-    if (said++ < 8)
-        dprintf( 2, "[va-pressure] madeira-bcd: not latched -- the scan succeeded and its first refusal was the "
-                    "hole below the app image (%p, ENOMEM; MADEIRA_VA_PRESSURE_GAP_OK)\n", fail_addr );
-    return 1;
-}
 
 /* ml116 ROOT CAUSE of the ceiling regressions (disassembly + code-path proof,
  * no device run needed):
@@ -21305,39 +21271,9 @@ static struct ios_wow_window *ios_wow_rwx_plain_window( const void *addr )
     return NULL;
 }
 
-/* madeira-bcd (round 624, agent D2 S4b): the last component of an image path equals `want` (ASCII, lower case), any case. */
 static int ios_wow_image_named( const UNICODE_STRING *nt_name, const char *want )
 {
-    size_t n = strlen( want ), len, i;
-    const WCHAR *name;
-
-    if (!nt_name || !nt_name->Buffer) return 0;
-    len = nt_name->Length / sizeof(WCHAR);
-    if (len < n) return 0;
-    name = nt_name->Buffer + len - n;
-    if (len > n && name[-1] != '\\' && name[-1] != '/') return 0;
-    for (i = 0; i < n; i++)
-    {
-        WCHAR c = name[i];
-        if (c >= 'A' && c <= 'Z') c += 'a' - 'A';
-        if (c != (unsigned char)want[i]) return 0;
-    }
-    return 1;
-}
-
-/* madeira-bcd (round 624, agent D2 S4b; From the Darkness PA7PQB and 8 archive logs of 32-bit Unity games: 92,000 emulated stores a
- * second, 2.2 FPS): a Unity game runs its own Mono (mono-2.0-bdwgc.dll, or mono.dll in older Unity), not Wine Mono, so the default
- * "plain once Mono is mapped" never applied to it. env.MADEIRA_WOW_UNITY_PLAIN = 1 counts those two as a Mono runtime as well.
- * Unset (or anything else): only Wine Mono, as before. Read once. */
-static int ios_wow_unity_plain(void)
-{
-    static int cached = -1;
-    if (cached < 0)
-    {
-        const char *s = getenv( "MADEIRA_WOW_UNITY_PLAIN" );
-        cached = s && s[0] == '1' && !s[1];
-    }
-    return cached;
+    return nt_name && ios_image_path_named( nt_name->Buffer, nt_name->Length / sizeof(WCHAR), want );
 }
 
 /* Called for every image mapping: notice Wine Mono's 32-bit runtime (and, with MADEIRA_WOW_UNITY_PLAIN = 1, a Unity game's own Mono). */
@@ -32183,27 +32119,26 @@ void virtual_get_system_info( SYSTEM_BASIC_INFORMATION *info, BOOL wow64 )
          * 7/8 of what it is told in one block: 28,672 MB at the 15,389 MB a 16 GB iPad reports, which no address map here
          * can place (the game shows its own error box and stops); at 8191 MB it asks the 8960 MB the list holds free
          * (4DTB43: 193 s, 11,201 frames). Unlike totalphys = N it never raises a report (a 6 GB iPhone stays at its
-         * jetsam limit). sys-cap-begin */
+         * jetsam limit). The rule: ios_totalphys_cap.h */
         {
             static long long cap_mb = -1;
-            unsigned long long cap_pages;
+            unsigned long long capped;
 
             if (cap_mb < 0)
             {
                 cap_mb = madeira_cfg_int( "totalphys-cap", 0 );
                 if (cap_mb > 0) dprintf( 2, "ml993: totalphys-cap -> %lld MB: a larger report is cut to it\n", cap_mb );
             }
-            cap_pages = cap_mb > 0 ? ((unsigned long long)cap_mb << 20) / page_size : 0;
-            if (cap_pages && (unsigned long long)info->MmHighestPhysicalPage > cap_pages)
+            capped = ios_totalphys_cap( info->MmHighestPhysicalPage, cap_mb, page_size );
+            if (capped != (unsigned long long)info->MmHighestPhysicalPage)
             {
                 static int cap_said;
                 if (cap_said++ < 3)
                     dprintf( 2, "ml993: totalphys-cap: reported physical memory %llu MB -> %lld MB\n",
                              ((unsigned long long)info->MmHighestPhysicalPage * page_size) >> 20, cap_mb );
-                info->MmHighestPhysicalPage = max( 1, cap_pages );
+                info->MmHighestPhysicalPage = capped;
             }
         }
-        /* sys-cap-end */
     }
 #elif defined(_SC_PHYS_PAGES)
     LONG64 phys_pages = sysconf( _SC_PHYS_PAGES );

@@ -1919,7 +1919,7 @@ OVERLAY = {
                         "window's RWX memory plain read/write, as Wine Mono's runtime does when env.MADEIRA_WOW_RWX_PLAIN is unset; the "
                         "emulated stores of Mono's code patcher stop (From the Darkness ran at 2 FPS with 92,000 of them a second). "
                         "env.MADEIRA_WOW_RWX_PLAIN = 0 still keeps every window pool-aliased. Read once per session.",
-                "sources": ["build/ntdll-unix/virtual_ios.c"]},
+                "sources": ["build/ntdll-unix/ios_wow_mono.h"]},
     "env.MADEIRA_WINEMONO_BRIDGE": {"note": "FEX's Mono backpatcher bridge (ml712). On by itself for Wine Mono, 32- and 64-bit (ml1282/ml1286); for the 32-bit runtime in a guest window it also turns SMC detection off once the backpatcher is found (ml1280). 0 keeps it off."},
     "env.MADEIRA_MONO_DEFAULTS": {"category": "Wine libraries", "note": "Wine Mono, 32- and 64-bit: mscoree sets MONO_THREADS_SUSPEND=coop and adds keep-delegates to MONO_DEBUG before Mono loads, and puts the previous values back once Mono has read them (ml1282); values already set win. 0 sets nothing."},
     "cpu-count": {"title": "Reported CPU count (0 = device)"},
@@ -4073,7 +4073,8 @@ def category(path):
         ("madeira-d3d12", "Direct3D 12"), ("dxmt", "Direct3D 9/10/11 (DXMT)"),
         ("madeira-dock", "Steam & Dock"), ("FEX/", "x86 emulation (FEX)"),
         ("winegstreamer", "Media"), ("audio", "Audio"), ("madsync", "Synchronisation"),
-        ("/sync", "Synchronisation"), ("virtual_ios", "Memory & JIT pool"), ("JITAllocator", "Memory & JIT pool"),
+        ("/sync", "Synchronisation"), ("virtual_ios", "Memory & JIT pool"), ("ios_va_pressure", "Memory & JIT pool"),
+        ("JITAllocator", "Memory & JIT pool"),
         ("StikJIT", "Memory & JIT pool"), ("signal_", "Exceptions & threads"), ("thread", "Exceptions & threads"),
         ("wine/server", "Wine server"), ("wineserver", "Wine server"), ("win32u", "Windows, display & input"),
         ("Winios", "Windows, display & input"), ("Input", "Windows, display & input"), ("Gamepad", "Controllers"),

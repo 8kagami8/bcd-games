@@ -6402,7 +6402,7 @@ RULES = [
                   "game showed its own error and stopped. Update BCD: from build 631 RDR2's recommended settings report at most 8 GB (the "
                   "game then asks for the 9 GB they keep free). Today: add totalphys = 8191 to the game's settings.",
         "evidence": ["rdr2-reserve-28gb-cap-2026-10-26 (Send Log NKSXWK, build 611, iPad17,4, scored ran)", "QKWFC3, P8H75J, 91C75Y",
-                     "4DTB43 (build 611, iPad16,6, totalphys = 8191: 193 s played)", "tests/host/check-totalphys-cap.py"],
+                     "4DTB43 (build 611, iPad16,6, totalphys = 8191: 193 s played)", "tests/swift/Tests/MadeiraNtdllTests/ProcessAndMemoryTests.swift"],
     },
     {
         "id": "external-steam-library-game-without-steam",
@@ -13614,7 +13614,7 @@ RULES = [
         "reason": "The game stopped itself because it called a Windows function BCD does not have yet, and BCD kept the session open on the empty "
                   "desktop; from build 630 BCD ends the session after a few seconds and names the function. Update BCD.",
         "evidence": ["dock-game-stub-abort-session-open-2026-10-31 (Send Log RVW5FD, build 625)", "tests/host/check-dock-game-end.py",
-                     "tests/host/check-session-end.py", "tests/host/check-exit-status-whole.py"],
+                     "tests/host/check-session-end.py", "tests/swift/Tests/MadeiraNtdllTests/ProcessAndMemoryTests.swift"],
     },
     {
         "id": "fex-processorid-unsupported",

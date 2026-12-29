@@ -15,7 +15,20 @@
 #include "../../../../build/ntdll-unix/ios_hint_storm.h"
 #include "../../../../build/ntdll-unix/ios_thr_isolate.h"
 #include "../../../../build/ntdll-unix/ios_zero_bits.h"
+#include "../../../../build/ntdll-unix/ios_exiting_status.h"
+#include "../../../../build/ntdll-unix/ios_totalphys_cap.h"
+#include "../../../../build/ntdll-unix/ios_va_pressure.h"
+#include "../../../../build/ntdll-unix/ios_wow_mono.h"
 #include "../../../../build/ntdll-unix/ios_refusals.h"
+
+/* once as the app builds it, once without WINE_IOS */
+#define WINE_IOS 1
+#include "../../../../build/ntdll-unix/ios_exit_code.h"
+#undef WINE_IOS
+#undef IOS_EXIT_CODE_H
+#define get_unix_exit_code get_unix_exit_code_not_ios
+#include "../../../../build/ntdll-unix/ios_exit_code.h"
+#undef get_unix_exit_code
 
 /* The pull request workflow runs macOS on a Linux kernel, whose IPv6 sockets take IPv4 options. It sets BCD_TEST_LINUX_SOCKETS=1, and
  * these two then refuse such an option as a Mac's kernel does. Without it, on a Mac, the refusal is the kernel's own. */
@@ -73,6 +86,27 @@ int thr_isolate_lists( const char *value, const char *module )
 }
 
 int zero_bits_match( uintptr_t address, uintptr_t window, uintptr_t zero_bits ) { return ios_zero_bits_match( address, window, zero_bits ); }
+
+int exit_code( int status ) { return get_unix_exit_code( status ); }
+int exit_code_not_ios( int status ) { return get_unix_exit_code_not_ios( status ); }
+
+exiting_table *exiting_table_new(void) { return calloc( 1, sizeof(exiting_table) ); }
+void exiting_table_free( exiting_table *table ) { free( table ); }
+void exiting_record( exiting_table *table, uintptr_t peb, int code ) { ios_exiting_record( table, (void *)peb, code ); }
+int exiting_find( exiting_table *table, uintptr_t peb, int *code ) { return ios_exiting_find( table, (void *)peb, code ); }
+
+unsigned long long totalphys_cap( unsigned long long pages, long long cap_mb, unsigned long long page_size )
+{
+    return ios_totalphys_cap( pages, cap_mb, page_size );
+}
+
+int va_pressure_low_hole( uintptr_t found, uintptr_t fail_address, int error )
+{
+    return ios_va_pressure_low_hole( (const void *)found, (const void *)fail_address, error );
+}
+
+int image_path_named( const uint16_t *path, size_t length, const char *name ) { return ios_image_path_named( path, length, name ); }
+int wow_unity_plain(void) { return ios_wow_unity_plain(); }
 
 int low_reserve_taken( unsigned int status, unsigned long wanted, unsigned int type ) { return ios_low_reserve_taken( status, wanted, type ); }
 int apc_context_refused( unsigned int flags ) { return ios_apc_context_refused( flags ); }

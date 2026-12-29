@@ -5,6 +5,7 @@
 #ifndef NTDLL_HOST_H
 #define NTDLL_HOST_H
 
+#include <stddef.h>
 #include <stdint.h>
 
 /* ios_hint_storm.h. The state of one thread; `refused`: a request that can never succeed was refused; `success`: a request succeeded. */
@@ -20,6 +21,27 @@ int thr_isolate_lists( const char *value, const char *module );
 
 /* ios_zero_bits.h. `window`: the base of the 32-bit program's window, 0 for none. */
 int zero_bits_match( uintptr_t address, uintptr_t window, uintptr_t zero_bits );
+
+/* ios_exit_code.h: the exit code of a status, as the app builds it and as a build without WINE_IOS does. */
+int exit_code( int status );
+int exit_code_not_ios( int status );
+
+/* ios_exiting_status.h. The processes inside ExitProcess, by PEB. */
+typedef struct ios_exiting_table exiting_table;
+exiting_table *exiting_table_new(void);
+void exiting_table_free( exiting_table *table );
+void exiting_record( exiting_table *table, uintptr_t peb, int code );
+int exiting_find( exiting_table *table, uintptr_t peb, int *code );
+
+/* ios_totalphys_cap.h. */
+unsigned long long totalphys_cap( unsigned long long pages, long long cap_mb, unsigned long long page_size );
+
+/* ios_va_pressure.h. `found`: what the scan returned; `fail_address`: its first refusal, with `error`. 0: none. Reads its switch once a process. */
+int va_pressure_low_hole( uintptr_t found, uintptr_t fail_address, int error );
+
+/* ios_wow_mono.h. `length`: UTF-16 units. wow_unity_plain reads its switch once a process. */
+int image_path_named( const uint16_t *path, size_t length, const char *name );
+int wow_unity_plain(void);
 
 /* ios_refusals.h. */
 int low_reserve_taken( unsigned int status, unsigned long wanted, unsigned int type );

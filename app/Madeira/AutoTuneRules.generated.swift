@@ -13136,7 +13136,7 @@ enum AutoTuneBuiltInRules {
    "rdr2-reserve-28gb-cap-2026-10-26 (Send Log NKSXWK, build 611, iPad17,4, scored ran)",
    "QKWFC3, P8H75J, 91C75Y",
    "4DTB43 (build 611, iPad16,6, totalphys = 8191: 193 s played)",
-   "tests/host/check-totalphys-cap.py"
+   "tests/swift/Tests/MadeiraNtdllTests/ProcessAndMemoryTests.swift"
   ],
   "fixedIn": 631,
   "id": "rdr2-reserve-28gb-cap",
@@ -29332,7 +29332,7 @@ enum AutoTuneBuiltInRules {
    "dock-game-stub-abort-session-open-2026-10-31 (Send Log RVW5FD, build 625)",
    "tests/host/check-dock-game-end.py",
    "tests/host/check-session-end.py",
-   "tests/host/check-exit-status-whole.py"
+   "tests/swift/Tests/MadeiraNtdllTests/ProcessAndMemoryTests.swift"
   ],
   "fixedIn": 630,
   "id": "dock-game-stub-abort-session-open",
