@@ -1600,12 +1600,6 @@ OVERLAY = {
                 "note": "Set by BCD itself for a BCD Dock session (Valve's client runs inside the host process); not a setting to change by hand. "
                         "A few log lines and the Steam start checks are only made in such a session.",
                 "sources": ["app/Madeira/ContentView.swift", "app/Madeira/WineProcessBridge.m", "build/ntdll-unix/thread_ios.c"]},
-    # Branch steam-client (2026-11-21, milestone M1): Steam for Windows (app/Madeira/SteamDesktop.swift, docs/STEAM_DESKTOP.md).
-    "env.MADEIRA_STEAM_DESKTOP_SESSION": {"category": "App & front end", "title": "Set by BCD: this is a Steam for Windows session",
-                "note": "Set by BCD itself for a Steam for Windows session (Valve's own Steam client in the Wine desktop; experimental, "
-                        "Settings > BCD Dock > Steam for Windows); not a setting to change by hand. Such a session publishes no fixed Steam "
-                        "game identity: Valve's client gives each game it starts that game's own.",
-                "sources": ["app/Madeira/ContentView.swift", "app/Madeira/WineProcessBridge.m", "app/Madeira/SteamDesktop.swift"]},
     "env.MADEIRA_WIN_TEXT": {"category": "Windows, display & input", "title": "Diagnostic: log an error box's details pane",
                 "kind": "bool", "default": "0",
                 "note": "Default off. 1: when a read-only multi-line text box becomes visible (the details pane of an error box: a .NET launcher's "
@@ -3723,14 +3717,12 @@ OVERLAY = {
                         "address window; a minute into the session the address map can be too full to find one and the program does not "
                         "start (GTA IV through BCD Dock: its window was refused, the launcher's error 137). 1 or 2: that many windows are "
                         "reserved when the session starts, before the launcher and its helpers take the space. Read once per session."},
-    # Branch steam-client (2026-11-21, build 693): Steam for Windows' session sets it with its held window (app/Madeira/SteamDesktop.swift).
     "env.MADEIRA_WOW_HIGH_SIDE_CAP": {"category": "Memory & JIT pool", "title": "Held 32-bit window: keep 64-bit memory below the furniture ceiling",
-                "kind": "bool", "default": "0", "sources": ["build/ntdll-unix/virtual_ios.c", "app/Madeira/SteamDesktop.swift"],
+                "kind": "bool", "default": "0", "sources": ["build/ntdll-unix/virtual_ios.c"],
                 "note": "Default off (build 693). With a window held from the session start (env.MADEIRA_WOW_PLACEHOLDER_SLOTS) and Social "
                         "Club's layout 2 (env.MADEIRA_SC_PA_POOLS = 2), the held slot is the 64-bit programs' floor, so their memory went "
-                        "above it, up to Chromium's pools: Steam for Windows' web helper then could not reserve its pools and Steam never "
-                        "opened (build 691). 1: 64-bit memory above the held window stops at the furniture ceiling, and goes there first "
-                        "when there is no room below. Steam for Windows' session sets it. Read once per session."},
+                        "above it, up to Chromium's pools, and a Chromium program then could not reserve its pools (build 691). 1: 64-bit memory above the held window stops at the furniture ceiling, and goes there first "
+                        "when there is no room below. Read once per session."},
     "env.MADEIRA_TLS_CLEAR_OWN_PROCESS": {"category": "Wine core (ntdll)", "title": "TlsFree only touches the calling program's threads",
                 "kind": "bool", "default": "1",
                 "note": "Default on from build 652 (builds 579 to 651: off). TlsFree frees a thread-local slot in the threads of the calling program only, as on "

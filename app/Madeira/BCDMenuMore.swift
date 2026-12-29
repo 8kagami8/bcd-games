@@ -9,7 +9,7 @@ import os
 
 // The in-game menu's rows of round 604, in one place so that BCDSessionLive.swift needs a one-line hook per entry point:
 //   Game      Pause the game, Windows (a page), Task Manager (a page), "Save these settings for this game"
-//   Display   Picture filter, the screen's turn and flip, Magnifier, Frame generation, Cooling when hot
+//   Display   Picture filter, the screen's turn and flip, Frame generation, Cooling when hot
 //   Controls  the touch controls' tick, hiding and colour, what a touch that misses them does, phone vibration, the controller chord, Gestures
 //   Tools     the live log's pause / clear / export, Wine debug channels for the next start
 // Every row's id starts with "mm." (BCDMenuMore.handles). BCDLibraryMenuSource calls `arrange` with the sections it built, and `act`, `toggle`,
@@ -146,12 +146,6 @@ import os
                                detail: "Turns the picture upside down: camera to the other side. Handy when the device lies flat.",
                                symbol: "arrow.triangle.2.circlepath",
                                kind: .action()))
-        let zoom = BCDMagnifierState.nearestZoom(BCDMagnifierCurrent.state.zoom)
-        rows.append(BCDMenuRow(id: "mm.mag",
-                               title: "Magnifier",
-                               detail: "Enlarges the picture to read small text. A bar over the game moves the view; touches still land on what is under the finger.",
-                               kind: .choice(BCDMagnifierState.zooms.map { BCDChoice(id: String(format: "%g", $0), title: $0 == 1 ? "Off" : String(format: "%g×", $0)) },
-                                             selected: String(format: "%g", zoom))))
         return BCDMenuSection(id: "mm.picture", title: "Picture", rows: rows)
     }
 
@@ -561,8 +555,6 @@ import os
                 BCDOrientationLock.shared.onLog = { LogStore.shared.log($0) }
                 BCDOrientationLock.shared.apply(choice)
             }
-        case "mm.mag":
-            if let zoom = Double(value) { BCDMagnifierLive.shared.setZoom(zoom) }
         case "mm.fgen":
             if let entry = model.activeEntry {
                 GameProfile(windowsPath: entry.windowsPath).set("env.MADEIRA_FRAMEGEN", value.isEmpty ? nil : value)

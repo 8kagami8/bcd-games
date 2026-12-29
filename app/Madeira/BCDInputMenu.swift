@@ -18,11 +18,11 @@ enum BCDInputMenu {
     static func setting(of row: String) -> String { String(row.dropFirst(prefix.count)) }
 
     static func sections(_ profile: BCDInputProfile, players: BCDPlayersSnapshot = BCDPlayersSnapshot()) -> [BCDMenuSection] {
-        [playersSection(profile, players), turboSection(profile), radialSection(profile), aimSection(profile), gestureSection(profile), pencilSection(profile),
+        [playersSection(profile, players), turboSection(profile), radialSection(profile), aimSection(profile), gestureSection(profile),
          touchLookSection(profile)]
     }
 
-    // MARK: Radial menu, aim mode, gestures and the Pencil
+    // MARK: Radial menu, aim mode and gestures
 
     static func radialSection(_ profile: BCDInputProfile) -> BCDMenuSection {
         let radial = profile.radial
@@ -65,17 +65,6 @@ enum BCDInputMenu {
             ? map.bindings.sorted { $0.key.rawValue < $1.key.rawValue }.map { "\($0.key.title): \($0.value.title)" }.joined(separator: "  ·  ")
             : "No gesture is bound. Taps, swipes and pinches with several fingers can each run a key or an action: Options › Touch gestures."
         return BCDMenuSection(id: "gestures", title: "Touch gestures", rows: [BCDMenuRow(id: "in.gestures.note", title: text, kind: .note(.soft))])
-    }
-
-    static func pencilSection(_ profile: BCDInputProfile) -> BCDMenuSection {
-        let pencil = profile.pencil
-        var rows = [BCDMenuRow(id: "in.pencil", title: "The Apple Pencil is a mouse",
-                               detail: "Its tip puts the pointer exactly where it touches; a squeeze or a double tap clicks.", symbol: "pencil.tip", kind: .toggle(pencil.isOn))]
-        if pencil.isOn {
-            rows.append(BCDMenuRow(id: "in.pencil-tap", title: "A squeeze or a double tap",
-                                   kind: .choice(BCDPencilSettings.Tap.allCases.map { BCDChoice(id: $0.rawValue, title: $0.title) }, selected: pencil.tap.rawValue)))
-        }
-        return BCDMenuSection(id: "pencil", title: "Apple Pencil", rows: rows)
     }
 
     /// The page a `.page` row names, or nil.

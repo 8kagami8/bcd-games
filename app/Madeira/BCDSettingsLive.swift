@@ -865,7 +865,7 @@ struct BCDTouchEditorHost: View {
     }
 
     static func protectedDriveCRoots() -> Set<String> {
-        var out: Set<String> = [SteamDesktop.relativeRoot]
+        var out: Set<String> = []
         for game in SteamGamesModel.shared.games {
             if !game.library.isEmpty, ExternalDrives.driveName(library: game.library) == nil, !game.installDir.isEmpty {
                 out.insert(game.library + "/common/" + game.installDir)

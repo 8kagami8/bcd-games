@@ -178,9 +178,6 @@ python3 tests/host/check-dock-path.py
 ## Check dock report
 python3 tests/host/check-dock-report.py
 
-## Check dock friends
-python3 tests/host/check-dock-friends.py
-
 ## Check frame generation follows one layer
 python3 tests/host/check-dxmt-framegen-one-layer.py
 

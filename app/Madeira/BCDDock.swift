@@ -68,7 +68,7 @@ struct BCDDockComponents: Equatable {
          "January 2026: the client Dock has been tested with the longest. The one to use unless a game asks for more."),
         (202609, "September 2026", "Sep 2026",
          "September 2026: for games that ask for a newer Steam interface than the January client has, such as Grim Dawn, Hades II and "
-            + "Enshrouded. Steam Friends are not available with it."),
+            + "Enshrouded."),
         (202611, "November 2026", "Nov 2026",
          "November 2026: Valve's current client, for games that ask for a Steam interface neither of the others has. New in BCD and less "
             + "tested: if a game no longer starts with it, switch back."),
@@ -112,13 +112,6 @@ struct BCDDockSectionState: Equatable {
     func setRunsInstalls(_ appID: Int, _ run: Bool)
     /// Saves a request for the game's next Dock start; nil cancels the saved one.
     func setRequest(_ appID: Int, _ request: BCDDockRequest?)
-    /// Branch steam-client (2026-11-21, M1): what a copy of BCD draws under the Dock's own cards: Steam for Windows' card
-    /// (BCDSteamDesktop.swift), which BCDDockLive brings. Empty where a copy has none.
-    var extraCards: AnyView { get }
-}
-
-extension BCDDockBackend {
-    var extraCards: AnyView { AnyView(EmptyView()) }
 }
 
 // MARK: - The section
@@ -161,7 +154,6 @@ struct BCDDockSection<Backend: BCDDockBackend>: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                backend.extraCards
             }
         }
         .modifier(BCDSectionKit.Buttons(focus: focus, key: asking, inner: closeQuestion, back: back, hook: backHook))

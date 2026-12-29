@@ -55,9 +55,6 @@ enum BCDWineUpgrade {
 
     static let transientDriveFiles = [
         "madeira-dock.txt",
-        "madeira-friends.bin",
-        "madeira-friends.tmp",
-        "madeira-friends.taken",
         "bcd-dock-installers.cmd",
         "bcd-dock-installers.result",
         "rpm-poison.log",

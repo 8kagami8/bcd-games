@@ -1573,7 +1573,6 @@ struct BCDGamePage: View {
     @State private var options: BCDGameOptionsPage?
     /// The Steam Workshop page, full screen over this one while it is up (it holds the controller's buttons).
     @State private var workshop: BCDWorkshopRoute?
-    @State private var achievements: BCDAchievementRoute?
     @State private var modsGame: BCDGame?
     @State private var didRequestInstall = false
     /// The layout as the size classes last said. Closures handed to the focus outlive the render
@@ -1708,10 +1707,6 @@ struct BCDGamePage: View {
             }
         }
         .bcdWorkshop($workshop)
-        .fullScreenCover(item: $achievements, onDismiss: BCDPresentation.didClose) { route in
-            BCDAchievementPage(route: route) { achievements = nil }
-                .environmentObject(focus)
-        }
         .fullScreenCover(item: $modsGame, onDismiss: BCDPresentation.didClose) { game in
             BCDModsView(game: game) { modsGame = nil }.environmentObject(focus)
         }
@@ -1731,7 +1726,7 @@ struct BCDGamePage: View {
     static let askLayer = "game.ask."
     static let dlcLayer = BCDDLCChooserView.layer
 
-    private var gameCoverOpen: Bool { workshop != nil || achievements != nil || modsGame != nil }
+    private var gameCoverOpen: Bool { workshop != nil || modsGame != nil }
 
     private func deactivateEmbeddedPage() {
         guard visible else { return }
@@ -1888,11 +1883,10 @@ struct BCDGamePage: View {
         BCDGameOptionsList(game: game, model: model, page: page,
                            show: { showOptions($0, focusing: $1) }, close: closeOptions,
                            openWorkshop: {
-                               if let steam = BCDAchievementRoute(game) {
-                                   workshop = .game(Int(steam.appID))
+                               if let appID = game.steamAppID {
+                                   workshop = .game(appID)
                                }
                            },
-                           openAchievements: { achievements = BCDAchievementRoute(game) },
                            openMods: { modsGame = game })
     }
 
@@ -1994,7 +1988,6 @@ struct BCDGamePage: View {
                             editionPlayControls(plan)
                         }
                         if !plan.notes.isEmpty { editionNotes(plan.notes) }
-                        achievementButton(game)
                         editionFacts(game)
                     }
                     .frame(maxWidth: 900, alignment: .leading)
@@ -2239,19 +2232,6 @@ struct BCDGamePage: View {
                 Text(line).font(BCDStyle.body(m.pad ? 15 : 13)).foregroundStyle(BCDStyle.textSoft)
             }
             notes(plan.notes, m)
-            achievementButton(game)
-        }
-    }
-
-    @ViewBuilder private func achievementButton(_ game: BCDGame) -> some View {
-        if let route = BCDAchievementRoute(game) {
-            Button { achievements = route } label: {
-                Label("Achievements", systemImage: "medal").frame(minHeight: 44)
-            }
-            .buttonStyle(.plain)
-            .bcdFocusable("game.achievements", cornerRadius: 12) { achievements = route }
-            .accessibilityIdentifier("game.achievements")
-            .id("game.achievements")
         }
     }
 
@@ -2608,7 +2588,6 @@ private struct BCDGameOptionsList: View {
     let close: () -> Void
     /// The Steam Workshop row: opens the game's Workshop page over the page.
     var openWorkshop: () -> Void = {}
-    var openAchievements: () -> Void = {}
     var openMods: () -> Void = {}
     @EnvironmentObject private var focus: BCDFocus
     @State private var sharing: BCDGameShare?
@@ -2785,13 +2764,12 @@ private struct BCDGameOptionsList: View {
         var copyLink: () -> Void
         var backUp: () -> Void
         var restore: () -> Void
-        var openAchievements: () -> Void
         var openMods: () -> Void
     }
 
     private var commands: Commands {
         Commands(show: show, copyLink: copyLink, backUp: backUp, restore: { importFile(.saves) },
-                 openAchievements: openAchievements, openMods: openMods)
+                 openMods: openMods)
     }
 
     private func copyLink() {
@@ -2880,13 +2858,9 @@ private struct BCDGameOptionsList: View {
                                    chevron: true, run: { commands?.show(.config, nil) }))
         }
         if let game, !game.isWindowsDesktop {
-            if BCDAchievementRoute(game) != nil {
-                rows.append(BCDGameRow(id: "achievements", title: "Achievements", symbol: "trophy", chevron: true,
-                                       run: { commands?.openAchievements() }))
-                if game.state.isInstalled {
-                    rows.append(BCDGameRow(id: "mods", title: "Mods", symbol: "puzzlepiece", chevron: true,
-                                           run: { commands?.openMods() }))
-                }
+            if game.steamAppID != nil, game.state.isInstalled {
+                rows.append(BCDGameRow(id: "mods", title: "Mods", symbol: "puzzlepiece", chevron: true,
+                                       run: { commands?.openMods() }))
             }
         }
         if d.shortcut {

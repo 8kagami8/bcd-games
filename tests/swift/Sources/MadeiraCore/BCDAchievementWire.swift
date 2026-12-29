@@ -1,1 +1,0 @@
-../../../../app/Madeira/BCDAchievements/BCDAchievementWire.swift

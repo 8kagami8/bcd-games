@@ -87,7 +87,7 @@ page_fixture = owner + r'''
  var visible = false, phoneUpright = false
  let layout = Layout.other
  let preview: (panel: String?, ask: LifecycleModel.Action?, after: Double) = (nil, nil, 0)
- var options: String?, workshop: String?, achievements: String?, modsGame: String?
+ var options: String?, workshop: String?, modsGame: String?
  var startInstall = false, didRequestInstall = false
  var handlersInstalled = 0
  init(_ focus: BCDFocus) { self.focus = focus }
@@ -124,7 +124,7 @@ lifecycle_tests = r'''
    BCDDuoPageOwner.end()
   }
   let covers: [(String, ReferenceWritableKeyPath<PageLifecycleFixture, String?>)] = [
-   ("achievements.", \.achievements), ("mods.", \.modsGame),
+   ("mods.", \.modsGame),
   ]
   for (prefix, child) in covers {
    let focus = BCDFocus(), page = PageLifecycleFixture(BCDFocus())

@@ -257,17 +257,6 @@ enum SteamRuntimeFiles {
     /// before each Dock start, while no session runs: `registry` returns the text unchanged when everything is there (nothing is written); a section
     /// or value that is missing is added (the hive's `.dock-setup-bak` copy is kept first); a value that differs stays as it is. Returns one word
     /// per hive and logs the line `[dock-registry]`, so the next log says what each hive held. env.MADEIRA_DOCK_REGISTRY_REPAIR = 0 skips it.
-    /// Branch steam-client (2026-11-21, real-client measurement M0): the real Steam client installed for the Wine desktop lives in
-    /// `desktopRoot` and, when it runs, points the discovery values at its own folder (Steam writes them lower case with slashes). A value that
-    /// names that folder is the one differing value put back to the Dock's (`desktop-client N` in the log), so a Dock start after a desktop
-    /// session still hands games the Dock's client. Any other differing value stays as before; no folder of that name exists without the user
-    /// installing Steam there.
-    static let desktopRoot = "C:\\Program Files (x86)\\Steam Desktop"
-    static func namesDesktopClient(_ value: String) -> Bool {
-        let v = value.lowercased().replacingOccurrences(of: "/", with: "\\")
-        let root = desktopRoot.lowercased()
-        return v == root || v.hasPrefix(root + "\\")
-    }
     @discardableResult
     static func repairRegistry(prefix: URL, log: (String) -> Void) -> [String] {
         let fm = FileManager.default
@@ -286,20 +275,14 @@ enum SteamRuntimeFiles {
                   let text = try? String(contentsOf: url, encoding: .utf8) else { state.append("\(file)=unreadable"); continue }
             lastConflict = nil
             do {
-                var reclaimed = 0
-                let fixed = try registry(text, machine: machine, stale: { value in
-                    guard namesDesktopClient(value) else { return false }
-                    reclaimed += 1
-                    return true
-                })
+                let fixed = try registry(text, machine: machine)
                 if fixed == text { state.append("\(file)=ok"); continue }
                 let known = Set(headers(text).map { $0.lowercased() })
                 let added = headers(fixed).filter { !known.contains($0.lowercased()) }
                 let backup = url.appendingPathExtension("dock-setup-bak")
                 if !fm.fileExists(atPath: backup.path) { try fm.copyItem(at: url, to: backup) }
                 try Data(fixed.utf8).write(to: url, options: .atomic)
-                let desktop = reclaimed > 0 ? ", desktop-client \(reclaimed)" : ""
-                state.append("\(file)=put-back(sections \(added.count), values \(max(0, fixed.split(separator: "\n").count - text.split(separator: "\n").count - added.count))\(desktop))")
+                state.append("\(file)=put-back(sections \(added.count), values \(max(0, fixed.split(separator: "\n").count - text.split(separator: "\n").count - added.count)))")
             } catch Failure.prefixMissing {
                 state.append("\(file)=not-a-registry-file")
             } catch Failure.conflict {
@@ -496,12 +479,7 @@ actor SteamRuntimeInstaller {
         // Preflight all destinations and both hives before publishing anything.
         // A discovery value naming a C:\ folder (or a file in one) without steam.exe
         // points at no Steam client: an emulator's or a removed client's leftover.
-        // Branch steam-client (2026-11-21, M1): a value that names Steam for Windows' own folder (SteamDesktop.swift; Steam writes it in
-        // lower case with slashes when it runs) is that client's and is put back to the Dock's, as repairRegistry does before a Dock
-        // start. Its folder has a steam.exe, so the rule below took it for a live client in the Dock's place and the setup stopped
-        // with "Steam files already here conflict".
         let stale: (String) -> Bool = { value in
-            if SteamRuntimeFiles.namesDesktopClient(value) { return true }
             guard value.lowercased().hasPrefix("c:\\") else { return false }
             var folder = drive.appendingPathComponent(value.dropFirst(3).replacingOccurrences(of: "\\", with: "/"))
             if [".exe", ".dll"].contains(where: value.lowercased().hasSuffix) { folder.deleteLastPathComponent() }

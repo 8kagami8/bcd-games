@@ -513,19 +513,6 @@ Taken after this count (2026-11-14, build 660), from Madeira's main (pull reques
 Madeira's main on that day, under
 GPL-3.0-or-later with the Madeira Converter Exception unless said otherwise; BCD's section 7 terms do not apply to these lines. Counted as above.
 
-*Steam Friends through the Dock*: Madeira pull request #572 by Vugar (branch `steam-friends-pr-572-replacement`: commits `ac65265`, `6626a28`,
-`044babd`, `244ebd8`, `ccd7a3d`, `8286d1b`, `f9bf0c3` of 2026-11-04 to 2026-11-08) with `willfaust/madeira-dock` pull request #10 (see "The submodule
-forks"). 408 lines in 6 files, all Vugar:
-
-| File | Taken | Lines | Source, author, lines |
-|---|---|---|---|
-| `app/Madeira/DockFriends.swift` | whole file (Madeira's row view left out) | 178 | #572 Vugar 178 |
-| `app/Madeira/DockFriendsMenu.swift` | portions | 3 | #572 Vugar 3 |
-| `app/Madeira/MadeiraDock.swift` | portions | 19 | #572 Vugar 19 |
-| `docs/MADEIRA_DOCK.md` | portions | 5 | #572 Vugar 5 |
-| `tests/host/check-dock-friends.py` | whole file | 197 | #572 Vugar 197 |
-| `tests/host/check-dock-report.py` | portions | 6 | #572 Vugar 6 |
-
 *KosmicKrisp*: the build recipe of Madeira pull request #462 (125hz's `build-kosmickrisp.sh` and cross file, squashed by intraducine) and
 branch `playport/kosmickrisp` (commit `07471e3`, intraducine, 2026-10-28: the profile switch, the pinned source and the Playport authors'
 patches). The files of it this repository carries:

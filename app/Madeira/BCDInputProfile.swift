@@ -23,10 +23,9 @@ struct BCDInputProfile: Equatable {
     var radial: BCDRadialSettings { .parse { get(BCDInputLines.radial, $0) } }
     var aim: BCDAimSettings { .parse { get(BCDInputLines.aim, $0) } }
     var gestures: BCDGestureSettings { .parse { get(BCDInputLines.gestures, $0) } }
-    var pencil: BCDPencilSettings { .parse { get(BCDInputLines.pencil, $0) } }
 
     /// Whether any feature is on for this game (the session hooks have work).
-    var anyOn: Bool { turbo.isOn || macros.isOn || radial.isOn || aim.isOn || gestures.isOn || pencil.isOn }
+    var anyOn: Bool { turbo.isOn || macros.isOn || radial.isOn || aim.isOn || gestures.isOn }
 }
 
 enum BCDInputLines {
@@ -36,10 +35,9 @@ enum BCDInputLines {
     static let radial = "radial"
     static let aim = "aim"
     static let gestures = "gestures"
-    static let pencil = "pencil"
 
     /// Every feature that keeps lines, in the order the profile loads them.
-    static let features = [turbo, touchLook, players, radial, aim, gestures, pencil]
+    static let features = [turbo, touchLook, players, radial, aim, gestures]
 
     /// The features whose choices are the same for every game (kept under BCDInputPrefs.everyone).
     static let global: Set<String> = [touchLook, players]
@@ -52,7 +50,6 @@ enum BCDInputLines {
         if BCDRadialSettings.lineNames.contains(line) { return radial }
         if BCDAimSettings.lineNames.contains(line) { return aim }
         if BCDGestureSettings.lineNames.contains(line) { return gestures }
-        if BCDPencilSettings.lineNames.contains(line) { return pencil }
         return nil
     }
 
@@ -60,7 +57,7 @@ enum BCDInputLines {
     static let turboToggle = "turbo:"
 
     /// The lines that are a switch: off is no line.
-    static let toggles: Set<String> = ["radial", "aim-invert", "aim-tap", "aim-accel", "pencil"]
+    static let toggles: Set<String> = ["radial", "aim-invert", "aim-tap", "aim-accel"]
 
     /// Whether a setting of the game's page is one of this round's (checked before anything is looked up).
     static func handles(_ setting: String) -> Bool { setting.hasPrefix(turboToggle) || feature(of: setting) != nil }

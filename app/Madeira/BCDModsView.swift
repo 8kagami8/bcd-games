@@ -45,10 +45,10 @@ struct BCDModsView: View {
             ScrollViewReader { scroller in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
-                        if game.store == .steam, BCDWorkshopSource.backend?.available == true, let steam = BCDAchievementRoute(game) {
+                        if game.store == .steam, BCDWorkshopSource.backend?.available == true, let appID = game.steamAppID {
                             panel("Steam Workshop") {
                                 action("Browse Steam Workshop", id: "workshop", symbol: "square.stack.3d.up") {
-                                    workshop = .game(Int(steam.appID))
+                                    workshop = .game(appID)
                                 }
                             }
                         }

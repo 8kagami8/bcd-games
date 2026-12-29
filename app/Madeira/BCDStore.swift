@@ -107,6 +107,20 @@ struct BCDGame: Identifiable, Hashable {
     }
 }
 
+extension BCDGame {
+    /// The Steam App ID of a game of the Steam library; nil for any other game.
+    var steamAppID: Int? {
+        guard store == .steam else { return nil }
+        #if BCD_PREVIEW
+        let id = id.hasPrefix("steam.") ? String(id.dropFirst(6)) : id
+        #else
+        guard id.hasPrefix("steam.") else { return nil }
+        let id = String(id.dropFirst(6))
+        #endif
+        return UInt32(id).flatMap { $0 > 0 ? Int($0) : nil }
+    }
+}
+
 struct BCDDownload: Identifiable, Hashable {
     var id: String              // the game's id
     var title: String

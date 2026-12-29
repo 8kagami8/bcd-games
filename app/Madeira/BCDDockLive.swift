@@ -153,9 +153,6 @@ struct BCDDockLiveSection: View {
         startDock(game, dock.compactPool)
     }
 
-    /// Branch steam-client (2026-11-21, M1): Steam for Windows' card under the Dock's own (BCDSteamDesktop.swift); it reads its own model.
-    var extraCards: AnyView { AnyView(BCDSteamDesktopCard(backend: BCDSteamDesktopLive.shared)) }
-
     func setCompactPool(_ on: Bool) { MadeiraDockModel.shared.compactPool = on }
     func setRunsInstalls(_ appID: Int, _ run: Bool) { MadeiraDockModel.shared.setRunsInstallers(appID, run) }
     func setRequest(_ appID: Int, _ request: BCDDockRequest?) {
