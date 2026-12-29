@@ -4066,6 +4066,7 @@ def category(path):
         ("madeira-dock", "Steam & Dock"), ("FEX/", "x86 emulation (FEX)"),
         ("winegstreamer", "Media"), ("audio", "Audio"), ("madsync", "Synchronisation"),
         ("/sync", "Synchronisation"), ("virtual_ios", "Memory & JIT pool"), ("ios_va_pressure", "Memory & JIT pool"),
+        ("ios_cage_release", "Memory & JIT pool"),
         ("JITAllocator", "Memory & JIT pool"),
         ("StikJIT", "Memory & JIT pool"), ("signal_", "Exceptions & threads"), ("thread", "Exceptions & threads"),
         ("wine/server", "Wine server"), ("wineserver", "Wine server"), ("win32u", "Windows, display & input"),

@@ -20,6 +20,7 @@
 #include "../../../../build/ntdll-unix/ios_va_pressure.h"
 #include "../../../../build/ntdll-unix/ios_wow_mono.h"
 #include "../../../../build/ntdll-unix/ios_refusals.h"
+#include "../../../../build/ntdll-unix/ios_cage_release.h"
 
 /* once as the app builds it, once without WINE_IOS */
 #define WINE_IOS 1
@@ -107,6 +108,8 @@ int va_pressure_low_hole( uintptr_t found, uintptr_t fail_address, int error )
 
 int image_path_named( const uint16_t *path, size_t length, const char *name ) { return ios_image_path_named( path, length, name ); }
 int wow_unity_plain(void) { return ios_wow_unity_plain(); }
+
+int cage_boot_skip(void) { return ios_cage_boot_skip(); }
 
 int low_reserve_taken( unsigned int status, unsigned long wanted, unsigned int type ) { return ios_low_reserve_taken( status, wanted, type ); }
 int apc_context_refused( unsigned int flags ) { return ios_apc_context_refused( flags ); }

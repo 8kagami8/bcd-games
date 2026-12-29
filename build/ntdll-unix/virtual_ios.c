@@ -132,6 +132,7 @@ extern kern_return_t vm_protect(mach_port_t target_task, vm_address_t address,
 #include "ios_totalphys_cap.h"
 #include "ios_va_pressure.h"
 #include "ios_wow_mono.h"
+#include "ios_cage_release.h"
 #include "ios_mixed.h"   /* madeira-bcd: ios_cur_ntdll_funcs (MADEIRA_NTDLL_DATA_SYNC_RANGE, thebcd69/bcd-games#4 by mckenna654) */
 #include "wine/debug.h"
 
@@ -12700,32 +12701,6 @@ static ULONG_PTR ios_wow_extend_holdback_tail( unsigned *guard_owned )
  * Off unless MADEIRA_CAGE_RELEASE=1, which the app sets for a Madeira Dock
  * session (headless Steam client, no CEF). Called with virtual_mutex held.
  * Returns 1 if the holdback was handed over. */
-/* madeira-bcd: env.MADEIRA_CAGE_RELEASE = 2 -- do not reserve the holdback at boot.
- *
- * Mode 1 hands the holdback to WINE when the band runs out: it stays mapped,
- * as a Wine reserved area, so only Wine's views can use it. The Last of Us
- * Part I (build 650, the owner's start of 2026-11-10 09:05, the line by hand)
- * filled the rest of the band while loading its first level: the holdback was
- * handed over at 1:10 for a 16 MB view, and three seconds later the host's own
- * allocator had no room left ("NSMallocException ... attempt to allocate
- * object of class 'AGXG18PFamilyBuffer' failed"; [window] free=518 MB in the
- * whole map a minute in). Wine's band and the host both grow there, and only
- * the kernel can share a hole between them. With 2 the 8 GB is never held:
- * the kernel places Wine's views and the host's allocations in it from the
- * start, as before ml433. For a 64-bit game that never asks for a V8 cage
- * (no Chromium in the session); a Chromium helper's 8 GB-aligned cage ask then
- * finds no 8 GB hole. The first host page stays held: a 32-bit guest window at
- * 0x7100000000 borrows its overrun guard from it (ios_wow_window_try). */
-static int ios_cage_boot_skip( void )
-{
-    /* 1: when the guest band is exhausted, hand the unclaimed 8 GB V8 cage
-     * holdback to it (set by the app for a BCD Dock session). 2: never hold the
-     * 8 GB, so Wine and the host share it from the start (a 64-bit game that
-     * starts no Chromium). Off otherwise. */
-    const char *e = getenv( "MADEIRA_CAGE_RELEASE" );
-    return e && e[0] == '2' && !e[1];
-}
-
 static int ios_cage_release_on_exhaustion( void *start, void *end, size_t want )
 {
     /* 1: when the guest band is exhausted, hand the unclaimed 8 GB V8 cage

@@ -144,3 +144,15 @@ struct WowMonoTests {
         }
     }
 }
+
+/// env.MADEIRA_CAGE_RELEASE = 2: the 8 GB held for a Chromium cage is never held (The Last of Us Part I filled the rest of the band while its
+/// first level loaded, and the host's allocator had no room left).
+struct CageReleaseTests {
+    @Test(arguments: [(nil, 0), ("", 0), ("0", 0), ("1", 0), ("21", 0), (" 2", 0), ("2 ", 0), ("2", 1)] as [(String?, Int32)])
+    func onlyTwoSkipsTheHoldback(value: String?, skips: Int32) async {
+        await #expect(processExitsWith: .success) { [value, skips] in
+            if let value { setenv("MADEIRA_CAGE_RELEASE", value, 1) } else { unsetenv("MADEIRA_CAGE_RELEASE") }
+            #expect(cage_boot_skip() == skips)
+        }
+    }
+}

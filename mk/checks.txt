@@ -979,9 +979,6 @@ python3 tests/host/check-d3d12-sampler-cache.py
 ## Check the opt-in concurrent compute encoders
 python3 tests/host/check-d3d12-cs-concurrent.py
 
-## Check the cage holdback skip
-python3 tests/host/check-cage-boot-skip.py
-
 ## Check D3D12 texture release after the GPU
 python3 tests/host/check-d3d12-tex-defer.py
 
