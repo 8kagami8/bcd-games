@@ -1067,9 +1067,6 @@ python3 tests/host/check-anon-adjacent.py
 ## Check guard history and commit guard clear
 python3 tests/host/check-guard-hist.py
 
-## Check the guard neighbour pass
-python3 tests/host/check-guard-neighbour-pass.py
-
 ## Check MADEIRA_CHILD_ARGS names
 python3 tests/host/check-child-args-name.py
 

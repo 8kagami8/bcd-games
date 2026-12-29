@@ -46,6 +46,9 @@ int wow_unity_plain(void);
 /* ios_cage_release.h: no 8 GB holdback at the start. */
 int cage_boot_skip(void);
 
+/* ios_guard_neighbour.h. `guarded`, `committed`: the 4 KB page touched; `wow`: in a 32-bit program. Reads its switch once a process. */
+int guard_is_neighbour( int guarded, int committed, int wow );
+
 /* ios_refusals.h. */
 int low_reserve_taken( unsigned int status, unsigned long wanted, unsigned int type );
 int apc_context_refused( unsigned int flags );

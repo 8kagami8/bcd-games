@@ -133,6 +133,7 @@ extern kern_return_t vm_protect(mach_port_t target_task, vm_address_t address,
 #include "ios_va_pressure.h"
 #include "ios_wow_mono.h"
 #include "ios_cage_release.h"
+#include "ios_guard_neighbour.h"
 #include "ios_mixed.h"   /* madeira-bcd: ios_cur_ntdll_funcs (MADEIRA_NTDLL_DATA_SYNC_RANGE, thebcd69/bcd-games#4 by mckenna654) */
 #include "wine/debug.h"
 
@@ -33896,37 +33897,21 @@ static NTSTATUS grow_thread_stack( char *page, struct thread_stack_info *stack_i
 }
 
 
-/* madeira-bcd (round 707, agent M4 S7; Half-Life 2 J17QEB, JSJ8EP, C6Z5YZ = round 660's M074): env.MADEIRA_GUARD_NEIGHBOUR_PASS = 1, default off,
- * per game. A host page is 16 KB, a guest page 4 KB, and get_host_page_vprot ORs the four guest bytes: a guard bit on ONE committed guest page
- * (HL2: vprot 0x23,0x31,0x27,0x27, page 1 READ|GUARD|COMMITTED) makes the whole host page PROT_NONE, and a store to page 0, which has no guard,
- * was taken for the guard page's: STATUS_GUARD_PAGE_VIOLATION (0x80000001) at tier0, 7-9 s in, every start. When the guest page touched is
- * itself committed and has no guard bit, Windows lets the access through (the guard is the neighbour's): drop the bit on the host page (the
- * neighbour loses its one-shot notification, as it does today after the violation) and let the guest retry. A thread stack's guard is handled
- * before this (stack growth) and is untouched. dprintf only: the Mach path runs on the exception thread, which has no TEB. */
-static int ios_guard_neighbour_on( void )
-{
-    static int on = -1;
-    if (on < 0)
-    {
-        const char *e = getenv( "MADEIRA_GUARD_NEIGHBOUR_PASS" );
-        on = e && e[0] == '1' && !e[1];
-    }
-    return on;
-}
-
+/* madeira-bcd: a fault beside a guard page (ios_guard_neighbour.h) drops the guard bit on the host page (the neighbour loses its one-shot
+ * notification, as it does after the violation) and lets the guest retry. A thread stack's guard is handled before this (stack growth) and is
+ * untouched. dprintf only: the Mach path runs on the exception thread, which has no TEB, so the address tells whether the program is a 32-bit one. */
 static int ios_guard_neighbour_pass( void *addr, char *host_page )
 {
     static unsigned said;
     BYTE own;
 
-    if (!ios_guard_neighbour_on()) return 0;
     own = get_page_vprot( addr );   /* the guest page touched, not the host page's ORed byte */
-    if ((own & VPROT_GUARD) || !(own & VPROT_COMMITTED)) return 0;   /* its own guard, or nothing committed: the normal path */
+    if (!ios_guard_is_neighbour( own & VPROT_GUARD, own & VPROT_COMMITTED, ios_wow_addr_in_any_window( addr ))) return 0;
     set_page_vprot_bits( host_page, host_page_size, 0, VPROT_GUARD );
     mprotect_range( host_page, host_page_size, 0, 0 );
     if (said++ < 16)
         dprintf( 2, "[guard-neighbour] r708 touched %p (vprot 0x%02x) beside a guard page in its 16 KB host page %p: passed, no "
-                 "STATUS_GUARD_PAGE_VIOLATION (env.MADEIRA_GUARD_NEIGHBOUR_PASS=1)\n", addr, own, host_page );
+                 "STATUS_GUARD_PAGE_VIOLATION (env.MADEIRA_GUARD_NEIGHBOUR_PASS=0 turns this off)\n", addr, own, host_page );
     return 1;
 }
 

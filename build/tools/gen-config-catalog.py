@@ -1166,12 +1166,13 @@ OVERLAY = {
                         "secure connections never use it. METAL GEAR SOLID V checks its steam_api64.dll this way. Needs the rebuilt 64-bit Wine set "
                         "(env.MADEIRA_WIN64_FRESH = 1) for a 64-bit game. Logged as [wintrust]."},
     # round 707 (agent M4 S7; Half-Life 2 J17QEB, JSJ8EP): round 660's M074, built.
-    "env.MADEIRA_GUARD_NEIGHBOUR_PASS": {"category": "Memory & JIT pool", "title": "Let a write beside a guard page through", "kind": "bool", "default": "0",
-                "sources": ["build/ntdll-unix/virtual_ios.c"],
-                "note": "Default off (build 708). A 16 KB host page holds four 4 KB Windows pages, and a guard bit on one of them makes the whole host page "
-                        "unreadable. 1: a fault on a committed page with no guard bit of its own, in such a host page, is let through (the guard is the "
-                        "neighbour's, which loses its one-time notice) instead of a guard-page violation: Half-Life 2 died 7-9 s after the start, every time. "
-                        "A thread stack's guard is not touched. Logged as [guard-neighbour]. Read once per session."},
+    "env.MADEIRA_GUARD_NEIGHBOUR_PASS": {"category": "Memory & JIT pool", "title": "Let a write beside a guard page through", "kind": "bool", "default": "",
+                "sources": ["build/ntdll-unix/ios_guard_neighbour.h"],
+                "note": "Not set: on for 32-bit programs, off for 64-bit ones. A 16 KB host page holds four 4 KB Windows pages, and a guard bit on one of them "
+                        "makes the whole host page unreadable. On: a fault on a committed page with no guard bit of its own, in such a host page, is let "
+                        "through (the guard is the neighbour's, which loses its one-time notice) instead of a guard-page violation: Half-Life 2 died 7-9 s "
+                        "after the start, every time, and 32-bit programs with an old built-in Chromium cannot start (Wizard101's launcher). 1: 64-bit "
+                        "programs too. 0: off. A thread stack's guard is not touched. Logged as [guard-neighbour]. Read once per session."},
     "oversize-reserve-min-mb": {"category": "Memory & JIT pool", "title": "Large memory reservations: the smallest one served in part (MB)", "kind": "int", "default": "65536",
                 "sources": ["build/ntdll-unix/virtual_ios.c"],
                 "note": "Default 65536 (64 GB; at least 1024). With oversize-reserve = 1: an unhinted reserve-only request of at least this size is served in "

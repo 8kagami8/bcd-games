@@ -156,3 +156,25 @@ struct CageReleaseTests {
         }
     }
 }
+
+/// env.MADEIRA_GUARD_NEIGHBOUR_PASS: an access beside a guard page, in the same 16 KB host page, is not that guard page's (Half-Life 2,
+/// Wizard101's launcher).
+struct GuardNeighbourTests {
+    @Test(arguments: [(nil, 1, 0), ("", 1, 0), ("1", 1, 1), ("0", 0, 0), ("11", 0, 0), ("2", 0, 0)] as [(String?, Int32, Int32)])
+    func whichProgramsAreLetThrough(value: String?, program32: Int32, program64: Int32) async {
+        await #expect(processExitsWith: .success) { [value, program32, program64] in
+            if let value { setenv("MADEIRA_GUARD_NEIGHBOUR_PASS", value, 1) } else { unsetenv("MADEIRA_GUARD_NEIGHBOUR_PASS") }
+            #expect(guard_is_neighbour(0, 1, 1) == program32)
+            #expect(guard_is_neighbour(0, 1, 0) == program64)
+        }
+    }
+
+    @Test(arguments: [nil, "1"] as [String?]) func theGuardPageItselfAndAnUncommittedPageAreNot(value: String?) async {
+        await #expect(processExitsWith: .success) { [value] in
+            if let value { setenv("MADEIRA_GUARD_NEIGHBOUR_PASS", value, 1) } else { unsetenv("MADEIRA_GUARD_NEIGHBOUR_PASS") }
+            #expect(guard_is_neighbour(1, 1, 1) == 0, "its own guard")
+            #expect(guard_is_neighbour(0, 0, 1) == 0, "nothing committed")
+            #expect(guard_is_neighbour(1, 0, 1) == 0)
+        }
+    }
+}

@@ -21,6 +21,7 @@
 #include "../../../../build/ntdll-unix/ios_wow_mono.h"
 #include "../../../../build/ntdll-unix/ios_refusals.h"
 #include "../../../../build/ntdll-unix/ios_cage_release.h"
+#include "../../../../build/ntdll-unix/ios_guard_neighbour.h"
 
 /* once as the app builds it, once without WINE_IOS */
 #define WINE_IOS 1
@@ -110,6 +111,7 @@ int image_path_named( const uint16_t *path, size_t length, const char *name ) { 
 int wow_unity_plain(void) { return ios_wow_unity_plain(); }
 
 int cage_boot_skip(void) { return ios_cage_boot_skip(); }
+int guard_is_neighbour( int guarded, int committed, int wow ) { return ios_guard_is_neighbour( guarded, committed, wow ); }
 
 int low_reserve_taken( unsigned int status, unsigned long wanted, unsigned int type ) { return ios_low_reserve_taken( status, wanted, type ); }
 int apc_context_refused( unsigned int flags ) { return ios_apc_context_refused( flags ); }
