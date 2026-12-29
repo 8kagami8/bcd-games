@@ -111,36 +111,6 @@ if mode == "registry" {
         state = repair()
         assert(state[0] == "system.reg=left-alone(Software\\\\Valve\\\\Steam\\InstallPath)", "\(state)")
         assert(text(system) == differing)
-        // Branch steam-client: values the real desktop client wrote for its own folder (Steam's lower-case, slash form and the
-        // backslash form) are put back to the Dock's; unrelated values in the same section stay, and a second run is ok.
-        assert(SteamRuntimeFiles.namesDesktopClient("c:/program files (x86)/steam desktop"))
-        assert(SteamRuntimeFiles.namesDesktopClient("C:\\Program Files (x86)\\Steam Desktop\\steamclient64.dll"))
-        assert(!SteamRuntimeFiles.namesDesktopClient("C:\\Program Files (x86)\\Steam") && !SteamRuntimeFiles.namesDesktopClient("C:\\Program Files (x86)\\Steam Desktops"))
-        assert(!SteamRuntimeFiles.namesDesktopClient("D:\\Steam Desktop"))
-        let desktopUser = "WINE REGISTRY Version 2\n\n[Software\\\\Valve\\\\Steam] 1700000000\n\"Language\"=\"english\"\n" +
-            "\"SteamPath\"=\"c:/program files (x86)/steam desktop\"\n\"SteamExe\"=\"c:/program files (x86)/steam desktop/steam.exe\"\n\n" +
-            "[Software\\\\Valve\\\\Steam\\\\ActiveProcess] 1700000000\n\"pid\"=dword:00000000\n" +
-            "\"SteamClientDll\"=\"C:\\\\Program Files (x86)\\\\Steam Desktop\\\\steamclient.dll\"\n" +
-            "\"SteamClientDll64\"=\"C:\\\\Program Files (x86)\\\\Steam Desktop\\\\steamclient64.dll\"\n"
-        try Data(desktopUser.utf8).write(to: user)
-        try fm.removeItem(at: user.appendingPathExtension("dock-setup-bak"))
-        try Data("WINE REGISTRY Version 2\n".utf8).write(to: system)
-        state = repair()
-        assert(state[1] == "user.reg=put-back(sections 0, values 0, desktop-client 4)", "\(state)")
-        let back = text(user)
-        assert(back.contains("\"SteamPath\"=\"C:\\\\Program Files (x86)\\\\Steam\"\n") && back.contains("\"SteamExe\"=\"C:\\\\Program Files (x86)\\\\Steam\\\\steam.exe\""))
-        assert(back.contains("\"SteamClientDll64\"=\"C:\\\\Program Files (x86)\\\\Steam\\\\steamclient64.dll\"") && !back.lowercased().contains("steam desktop"))
-        assert(back.contains("\"Language\"=\"english\"") && back.contains("\"pid\"=dword:00000000"))
-        assert(bytes(user.appendingPathExtension("dock-setup-bak")) == Data(desktopUser.utf8))
-        assert(repair() == ["system.reg=ok", "user.reg=ok"])
-        // The client download and the change between builds (SteamRuntimeInstaller.prepare) take those values the same way: its rule
-        // for a value it may replace says yes to one that names the desktop client's folder. Without it the folder's own steam.exe made
-        // the value a live client's, and the setup stopped as a conflict.
-        let setUp = try SteamRuntimeFiles.registry(desktopUser, machine: false, stale: { SteamRuntimeFiles.namesDesktopClient($0) })
-        assert(!setUp.lowercased().contains("steam desktop") && setUp.contains("\"SteamPath\"=\"C:\\\\Program Files (x86)\\\\Steam\"\n"))
-        assert(setUp.contains("\"Language\"=\"english\"") && setUp.contains("\"pid\"=dword:00000000"))
-        do { _ = try SteamRuntimeFiles.registry(desktopUser, machine: false, stale: { _ in false }); fatalError("the desktop client's values were no conflict") }
-        catch SteamRuntimeFiles.Failure.conflict { }
         // A file that is not a Wine registry is left as it is.
         try Data("garbage".utf8).write(to: system)
         state = repair()

@@ -316,8 +316,7 @@ final class MetalBackedView: UIView {
     private func gameRect() -> CGRect {
         let r = GameSurfaceLayout.rect(guest: guestSize(), aspect: drawableAspect(),
                                        bounds: surfaceArea, mode: effectiveDisplayMode())
-        let base = CGRect(x: r.minX, y: r.minY, width: max(r.width, 1), height: max(r.height, 1))
-        return BCDMagnifierCurrent.state.rect(base: base)   // madeira-bcd (round 604): the magnifier; at 1x (the default) this is `base` itself
+        return CGRect(x: r.minX, y: r.minY, width: max(r.width, 1), height: max(r.height, 1))
     }
 
     /// Where the game may be laid out (view-local points): the whole view, or in iPhone Duo's
@@ -503,18 +502,13 @@ final class MetalBackedView: UIView {
     /// Same mapping for any point (a multi-finger midpoint, a touch's down
     /// point). In a desktop session the compositor letterboxes the desktop in
     /// its own frame, so it does the mapping.
-    func mapPoint(_ p: CGPoint) -> (Int32, Int32) {   // madeira-bcd (round 604): not private, the Apple Pencil maps its points the same way (BCDTouchExtrasLive.swift)
+    private func mapPoint(_ p: CGPoint) -> (Int32, Int32) {
         if desktopMode {
             let w = convert(p, to: nil)
             var px: Int32 = 0, py: Int32 = 0
             _ = winios_desktop_point_from_window(Double(w.x), Double(w.y), &px, &py)
             Self.cursor = CGPoint(x: CGFloat(px), y: CGFloat(py))   // keep the trackpad cursor in step
             return (px, py)
-        }
-        var p = p
-        if BCDMagnifierCurrent.state.isOn {   // madeira-bcd (round 604): the finger is over the enlarged picture; map it as the picture at 1x would be
-            p = BCDMagnifierCurrent.state.unzoom(point: p, base: GameSurfaceLayout.rect(guest: guestSize(), aspect: drawableAspect(),
-                                                                                       bounds: surfaceArea, mode: effectiveDisplayMode()))
         }
         let g = GameSurfaceLayout.map(point: p, guest: guestSize(), aspect: drawableAspect(),
                                       bounds: surfaceArea, mode: effectiveDisplayMode())
@@ -811,7 +805,7 @@ final class MetalBackedView: UIView {
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         Self.touchesSinceLaunch += touches.count   // madeira-bcd (round 625): the no-input hint stays away once the player has touched the game
         BCDTouchFeelModel.shared.gameTouched()   // madeira-bcd (round 604): a touch brings back touch controls that auto-hid (before the pad overlay's filter below drops it); nothing with auto-hide off
-        guard let touches = BCDTouchExtras.filter(self, touches, .began) else { return }   // madeira-bcd (round 604): aim mode, touch gestures, the Pencil; one static flag when off
+        guard let touches = BCDTouchExtras.filter(self, touches, .began) else { return }   // madeira-bcd (round 604): aim mode, touch gestures; one static flag when off
         if HardwareInput.shared.interceptTouches(touches, event, .began) { return }
         if !padGesture && padBegins(touches, event) { padGesture = true }   // madeira-bcd (2026-11-20): iPhone Duo's touchpad below the fold
         let pad = padGesture
@@ -1685,16 +1679,11 @@ struct ContentView: View {
         // Galaxy client from GOG first and runs this start again. Any other start goes straight on and opens nothing.
         let galaxyEntry = entry
         guard BCDGOGGalaxy.shared.preLaunch(galaxyEntry, retry: { startLibraryEntry(galaxyEntry) }) else { return }
-        // madeira-bcd (branch steam-client, 2026-11-21, milestone M1): Steam for Windows (Valve's own steam.exe in the Wine desktop; experimental,
-        // off unless Settings › BCD Dock › Steam for Windows turns it on; BCDSteamDesktopLive.swift). Its start first waits for BCD's own Steam
-        // connection to log off (it stays off until the session has ended) and writes the registry values, then comes back here once. Last
-        // before the launch is set up, so nothing after it can stop the start and leave the account held. Any other entry goes straight on.
-        guard BCDSteamDesktopLive.preLaunch(&entry, retry: { startLibraryEntry($0) }) else { return }
         entry.configureLaunch()
         // madeira-bcd: the game's own options (LibraryBCD.swift); this run's
         // log is named below, by upstream's rule (the program a launch starts).
         let launchLayer = BCDLaunch.applyLibrary(entry, sessionLog: false)
-        if entry.canUseRockstarServicesSetting && !BCDSteamDesktopLive.isSession(entry) {
+        if entry.canUseRockstarServicesSetting {
             do { try entry.prepareServicesScript() }
             catch {
                 unsetenv("MADEIRA_CFG_GAME")
@@ -1825,9 +1814,6 @@ struct ContentView: View {
         let paradoxLauncherSession = MadeiraDock.paradoxLauncherSession   // night round 2026-11-11 (D S2): read here, on the main thread
         let eaInstallLines = DockInstallers.eaInstallSession ? BCDLauncherSpec.eaInstallerSessionLines : []   // round 630 (A1 S12): read here, on the main thread
         let windowsDesktopEntry = profile?.desktop == true   // madeira-bcd (2026-10-23): the library's "Windows desktop" entry (no game), for the msiexec line below
-        // madeira-bcd (branch steam-client, 2026-11-21, M1): this launch is a Steam for Windows session (the entry's program is Valve's own
-        // steam.exe in its own folder). False for every other launch, a Dock start included, and then nothing below differs.
-        let steamDesktopSession = profile.map(BCDSteamDesktopLive.isSession) ?? false
         // Link external drives before the server lists dosdevices (Madeira #464 does it in startWineserver; here it runs on the main
         // thread, where ExternalDrives and the Steam models it refreshes live, before the sequence below starts the server).
         ExternalDrives.shared.mountAll()
@@ -1857,10 +1843,6 @@ struct ContentView: View {
                 // writes those). Either one turns a switch on.
                 Self.reassertBCDSwitches(profile)
                 logStore.log("[launch-route] library profile applied")
-                // madeira-bcd (branch steam-client, M1): a Steam for Windows session reads BCD's settings for it (SteamDesktopProfile: the
-                // JIT pool, the swap file, the memory Steam's web helper is told, its Chromium's address slots), with the entry's own lines
-                // after them, from a file of this session's own. Before the pool request below, which reads three of them.
-                if steamDesktopSession { for line in BCDSteamDesktopLive.applySessionSettings() { logStore.log(line) } }
                 // madeira-bcd: a Dock session of one-time installs runs without the game's
                 // address-space holds, which leave its 32-bit setups no room.
                 let installSession = DockInstallers.applyInstallSessionConfig(extra: eaInstallLines)
@@ -1980,14 +1962,6 @@ struct ContentView: View {
             } else {
                 unsetenv("MADEIRA_DOCK_SESSION")
             }
-            // madeira-bcd (branch steam-client, M1): a Steam for Windows session publishes no fixed Steam game identity either
-            // (WineProcessBridge.m): Valve's client gives each game it starts that game's own. Never together with a Dock start; every
-            // other launch clears the flag and is unchanged.
-            if steamDesktopSession && !dockLaunch.dock {
-                setenv(SteamDesktop.sessionVariable, "1", 1)
-            } else {
-                unsetenv(SteamDesktop.sessionVariable)
-            }
             // madeira-bcd (2026-10-22): an Epic game's session gets msiexec in the 64-bit system32 (WineProcessBridge.m):
             // Paradox's launcher stub (Cities: Skylines on Epic, dowser.exe) installs its launcher by running "msiexec"
             // from PATH, and only the 32-bit msiexec is bundled ("executable file not found in %PATH%", build 585).
@@ -2043,10 +2017,7 @@ struct ContentView: View {
             // Off, the game's file has no say, as before.
             let poolAbove = ["1", "on", "true", "yes"].contains((MadeiraConfig.gameValue("pool-above-window") ?? MadeiraConfig.get("pool-above-window") ?? "")
                 .trimmingCharacters(in: .whitespacesAndNewlines).lowercased())
-            // madeira-bcd (branch steam-client, M1): in a Steam for Windows session the pool line of the session's own file counts by
-            // itself (BCD's 1152, or the entry's own line): the session needs the largest pool, and pool-above-window's other half, the
-            // placement of a pair above the window, stays at its default.
-            let gamePool = (poolAbove || steamDesktopSession) ? MadeiraConfig.gameValue("pool") : nil
+            let gamePool = poolAbove ? MadeiraConfig.gameValue("pool") : nil
             if let txt = gamePool ?? MadeiraConfig.get("pool"),
                let mb = Int(txt.trimmingCharacters(in: .whitespacesAndNewlines)),
                mb >= 256, mb <= 1152 {
@@ -2470,8 +2441,6 @@ struct ContentView: View {
                 // ml1330: the pool is allocated once per app run and reused, so this is
                 // the actual size, which the unix side records if a session runs it dry.
                 setenv("MADEIRA_POOL_MB", String(pool.size / 1024 / 1024), 1)
-                // madeira-bcd (branch steam-client, M1): what a Steam for Windows session asked for and got, in one line.
-                if steamDesktopSession { logStore.log(BCDSteamDesktopLive.poolLine(askedMB: poolSizeMB, gotMB: pool.size >> 20)) }
             } else {
                 // ml596: ABORT. "Continuing without it" produced ml595 — a run that
                 // looked like an ARM64EC/optimizer regression but was only Wine

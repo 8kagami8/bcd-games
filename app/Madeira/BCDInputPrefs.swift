@@ -5,7 +5,7 @@
 import Foundation
 
 // Where round 604's input choices are kept (turbo and macros, the radial menu, the look zone, the
-// touch gestures, the Pencil, the controller model). They are how a person plays on a phone or a
+// touch gestures, the controller model). They are how a person plays on a phone or a
 // tablet, not a compatibility setting, so they live in the app's own preferences, by the game's
 // Windows path, and not in the game's config file: they stay out of the recommended lists and out of
 // the fingerprint auto-tune compares (a changed config file there would start a new baseline for a

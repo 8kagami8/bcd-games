@@ -46,7 +46,7 @@ import UIKit
         if entry != nil { BCDPlayersLive.shared.reload() }   // the players' rumble reaches PadOutput.m once a session starts
         let library = LibraryModel.shared
         let title = entry?.title ?? ""
-        BCDTouchExtras.configure(aim: profile.aim, gestures: profile.gestures, pencil: profile.pencil, title: title)
+        BCDTouchExtras.configure(aim: profile.aim, gestures: profile.gestures, title: title)
         BCDRadialHost.shared.configure(profile.radial, running: entry != nil && !library.launching, title: title)
     }
 

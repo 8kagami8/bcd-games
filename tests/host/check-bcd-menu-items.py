@@ -3,7 +3,7 @@
 # Copyright 2026 thebcd69 (BCD)
 # BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
 """The in-game menu items, run on the host. The Swift part compiles bcd_menu_items_checks.swift with the plain Swift files behind the items
-(per-game session settings, gestures help, magnifier, windows and processes, Wine debug-channel presets, whose channels are looked up in the
+(per-game session settings, gestures help, windows and processes, Wine debug-channel presets, whose channels are looked up in the
 Wine source) and the guest layout of GuestDisplay.swift. The C part runs the Pause gate and the frame ring under the address/undefined and
 thread sanitizers.
 
@@ -50,7 +50,7 @@ else:
         (t / "GuestLayout.swift").write_text("import Foundation\nimport CoreGraphics\n\n" + layout)
         (t / "main.swift").write_text(harness)
         files = [str(t / "main.swift"), str(t / "GuestLayout.swift")] + [str(APP / f"{n}.swift") for n in
-                 ("BCDSessionFeel", "BCDOrientation", "BCDGestureHelp", "BCDMagnifier", "BCDWindows", "BCDDebugChannels")]
+                 ("BCDSessionFeel", "BCDOrientation", "BCDGestureHelp", "BCDWindows", "BCDDebugChannels")]
         r = subprocess.run(["xcrun", "swiftc", "-swift-version", "5", "-o", str(t / "run")] + files, capture_output=True, text=True)
         check(r.returncode == 0, "the plain Swift files and the harness compile on the host", r.stdout + r.stderr)
         check((wine_src / "dlls").is_dir(), "the Wine source was there for the channel names", str(wine_src))

@@ -181,10 +181,7 @@
 		A1000FB5 /* BCDGeckoSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000FB5 /* BCDGeckoSection.swift */; };
 		A1000FB4 /* BCDGecko.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000FB4 /* BCDGecko.swift */; };
 		A1000FB3 /* BCDLaunchersLive.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000FB3 /* BCDLaunchersLive.swift */; };
-		A1F76001 /* SteamDesktop.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F76001 /* SteamDesktop.swift */; };
-		A1F76002 /* BCDSteamDesktop.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F76002 /* BCDSteamDesktop.swift */; };
 		A1F76004 /* XPlaneGraphics.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F76004 /* XPlaneGraphics.swift */; };
-		A1F76003 /* BCDSteamDesktopLive.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F76003 /* BCDSteamDesktopLive.swift */; };
 		A1000FB2 /* BCDLauncherDownload.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000FB2 /* BCDLauncherDownload.swift */; };
 		A1000FB1 /* BCDLauncherView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000FB1 /* BCDLauncherView.swift */; };
 		A1000FB0 /* BCDLaunchers.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000FB0 /* BCDLaunchers.swift */; };
@@ -194,9 +191,6 @@
 		A100060F /* SwiftSteam/chunk_zip.c in Sources */ = {isa = PBXBuildFile; fileRef = A200060F /* chunk_zip.c */; };
 		A1000610 /* SwiftSteam/lzma_shim.c in Sources */ = {isa = PBXBuildFile; fileRef = A2000610 /* lzma_shim.c */; };
 		A1000611 /* SwiftSteam/zstd_edu.c in Sources */ = {isa = PBXBuildFile; fileRef = A2000611 /* zstd_edu.c */; };
-		A1000D72 /* BCDAchievementPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000D72 /* BCDAchievementPage.swift */; };
-		A1000D73 /* BCDAchievementLive.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000D73 /* BCDAchievementLive.swift */; };
-		A1000D71 /* BCDAchievementWire.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000D71 /* BCDAchievementWire.swift */; };
 		A1000603 /* SwiftSteam/Core/CMServerList.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000603 /* CMServerList.swift */; };
 		A1000604 /* SwiftSteam/Core/LicenseListBox.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000604 /* LicenseListBox.swift */; };
 		A1000605 /* SwiftSteam/Core/SteamConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000605 /* SteamConnection.swift */; };
@@ -317,7 +311,6 @@
 		A1004721 /* BCDGyroLive.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2004721 /* BCDGyroLive.swift */; };
 		A1005416 /* BCDPadModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2005416 /* BCDPadModel.swift */; };
 		A1005415 /* BCDTouchExtrasLive.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2005415 /* BCDTouchExtrasLive.swift */; };
-		A1005414 /* BCDPencil.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2005414 /* BCDPencil.swift */; };
 		A1005413 /* BCDGestureMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2005413 /* BCDGestureMap.swift */; };
 		A1005412 /* BCDAimZone.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2005412 /* BCDAimZone.swift */; };
 		A1007B90 /* BCDTouchAcceleration.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2007B90 /* BCDTouchAcceleration.swift */; };
@@ -343,11 +336,8 @@
 		A1005101 /* BCDSessionFeel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2005101 /* BCDSessionFeel.swift */; };
 		A1005102 /* BCDDebugChannels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2005102 /* BCDDebugChannels.swift */; };
 		A1005103 /* BCDGestureHelp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2005103 /* BCDGestureHelp.swift */; };
-		A1005105 /* BCDMagnifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2005105 /* BCDMagnifier.swift */; };
-		A1005106 /* BCDMagnifierBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2005106 /* BCDMagnifierBar.swift */; };
 		A1005107 /* BCDWindows.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2005107 /* BCDWindows.swift */; };
 		A1005108 /* BCDTouchFeelModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2005108 /* BCDTouchFeelModel.swift */; };
-		A1005109 /* BCDMagnifierLive.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2005109 /* BCDMagnifierLive.swift */; };
 		A1005111 /* BCDWindowsLive.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2005111 /* BCDWindowsLive.swift */; };
 		A1005112 /* BCDSessionFeelLive.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2005112 /* BCDSessionFeelLive.swift */; };
 		A1005113 /* BCDDebugLive.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2005113 /* BCDDebugLive.swift */; };
@@ -464,8 +454,6 @@
 		A1000B03 /* VCRuntimeDownload.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000B03 /* VCRuntimeDownload.swift */; };
 		A1000913 /* DockReset.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000913 /* DockReset.swift */; };
 		A1000F90 /* DockGameEnd.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000F90 /* DockGameEnd.swift */; };
-		A100E601 /* DockFriends.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200E601 /* DockFriends.swift */; };
-		A100E602 /* DockFriendsMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200E602 /* DockFriendsMenu.swift */; };
 		A1000209 /* StorageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000209 /* StorageModel.swift */; };
 		A1E46401 /* ExternalDrives.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2E46401 /* ExternalDrives.swift */; };
 		A1E46402 /* ExternalStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2E46402 /* ExternalStorage.swift */; };
@@ -718,10 +706,7 @@
 		A2000FB5 /* BCDGeckoSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDGeckoSection.swift; sourceTree = "<group>"; };
 		A2000FB4 /* BCDGecko.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDGecko.swift; sourceTree = "<group>"; };
 		A2000FB3 /* BCDLaunchersLive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDLaunchersLive.swift; sourceTree = "<group>"; };
-		A2F76001 /* SteamDesktop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SteamDesktop.swift; sourceTree = "<group>"; };
-		A2F76002 /* BCDSteamDesktop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDSteamDesktop.swift; sourceTree = "<group>"; };
 		A2F76004 /* XPlaneGraphics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XPlaneGraphics.swift; sourceTree = "<group>"; };
-		A2F76003 /* BCDSteamDesktopLive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDSteamDesktopLive.swift; sourceTree = "<group>"; };
 		A2000FB2 /* BCDLauncherDownload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDLauncherDownload.swift; sourceTree = "<group>"; };
 		A2000FB1 /* BCDLauncherView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDLauncherView.swift; sourceTree = "<group>"; };
 		A2000FB0 /* BCDLaunchers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDLaunchers.swift; sourceTree = "<group>"; };
@@ -734,9 +719,6 @@
 		A2000612 /* chunk_zip.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "SwiftSteam/chunk_zip.h"; sourceTree = "<group>"; };
 		A2000613 /* lzma_shim.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "SwiftSteam/lzma_shim.h"; sourceTree = "<group>"; };
 		A2000614 /* zstd_edu.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "SwiftSteam/zstd_edu.h"; sourceTree = "<group>"; };
-		A2000D72 /* BCDAchievementPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDAchievementPage.swift; sourceTree = "<group>"; };
-		A2000D73 /* BCDAchievementLive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BCDAchievements/BCDAchievementLive.swift"; sourceTree = "<group>"; };
-		A2000D71 /* BCDAchievementWire.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BCDAchievements/BCDAchievementWire.swift"; sourceTree = "<group>"; };
 		A2000603 /* CMServerList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SwiftSteam/Core/CMServerList.swift"; sourceTree = "<group>"; };
 		A2000604 /* LicenseListBox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SwiftSteam/Core/LicenseListBox.swift"; sourceTree = "<group>"; };
 		A2000605 /* SteamConnection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SwiftSteam/Core/SteamConnection.swift"; sourceTree = "<group>"; };
@@ -871,7 +853,6 @@
 		A2004721 /* BCDGyroLive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDGyroLive.swift; sourceTree = "<group>"; };
 		A2005416 /* BCDPadModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDPadModel.swift; sourceTree = "<group>"; };
 		A2005415 /* BCDTouchExtrasLive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDTouchExtrasLive.swift; sourceTree = "<group>"; };
-		A2005414 /* BCDPencil.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDPencil.swift; sourceTree = "<group>"; };
 		A2005413 /* BCDGestureMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDGestureMap.swift; sourceTree = "<group>"; };
 		A2005412 /* BCDAimZone.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDAimZone.swift; sourceTree = "<group>"; };
 		A2007B90 /* BCDTouchAcceleration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDTouchAcceleration.swift; sourceTree = "<group>"; };
@@ -897,11 +878,8 @@
 		A2005101 /* BCDSessionFeel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDSessionFeel.swift; sourceTree = "<group>"; };
 		A2005102 /* BCDDebugChannels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDDebugChannels.swift; sourceTree = "<group>"; };
 		A2005103 /* BCDGestureHelp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDGestureHelp.swift; sourceTree = "<group>"; };
-		A2005105 /* BCDMagnifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDMagnifier.swift; sourceTree = "<group>"; };
-		A2005106 /* BCDMagnifierBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDMagnifierBar.swift; sourceTree = "<group>"; };
 		A2005107 /* BCDWindows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDWindows.swift; sourceTree = "<group>"; };
 		A2005108 /* BCDTouchFeelModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDTouchFeelModel.swift; sourceTree = "<group>"; };
-		A2005109 /* BCDMagnifierLive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDMagnifierLive.swift; sourceTree = "<group>"; };
 		A2005111 /* BCDWindowsLive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDWindowsLive.swift; sourceTree = "<group>"; };
 		A2005112 /* BCDSessionFeelLive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDSessionFeelLive.swift; sourceTree = "<group>"; };
 		A2005113 /* BCDDebugLive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDDebugLive.swift; sourceTree = "<group>"; };
@@ -1026,8 +1004,6 @@
 		A2000B03 /* VCRuntimeDownload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VCRuntimeDownload.swift; sourceTree = "<group>"; };
 		A2000913 /* DockReset.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockReset.swift; sourceTree = "<group>"; };
 		A2000F90 /* DockGameEnd.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockGameEnd.swift; sourceTree = "<group>"; };
-		A200E601 /* DockFriends.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockFriends.swift; sourceTree = "<group>"; };
-		A200E602 /* DockFriendsMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockFriendsMenu.swift; sourceTree = "<group>"; };
 		A2000209 /* StorageModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorageModel.swift; sourceTree = "<group>"; };
 		A2E46401 /* ExternalDrives.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalDrives.swift; sourceTree = "<group>"; };
 		A2E46402 /* ExternalStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalStorage.swift; sourceTree = "<group>"; };
@@ -1329,9 +1305,6 @@
 				A2000FB5 /* BCDGeckoSection.swift */,
 				A2000FB4 /* BCDGecko.swift */,
 				A2000FB3 /* BCDLaunchersLive.swift */,
-				A2F76001 /* SteamDesktop.swift */,
-				A2F76002 /* BCDSteamDesktop.swift */,
-				A2F76003 /* BCDSteamDesktopLive.swift */,
 				A2F76004 /* XPlaneGraphics.swift */,
 				A2000FB2 /* BCDLauncherDownload.swift */,
 				A2000FB1 /* BCDLauncherView.swift */,
@@ -1344,9 +1317,6 @@
 				A2000612 /* chunk_zip.h */,
 				A2000613 /* lzma_shim.h */,
 				A2000614 /* zstd_edu.h */,
-				A2000D72 /* BCDAchievementPage.swift */,
-				A2000D73 /* BCDAchievementLive.swift */,
-				A2000D71 /* BCDAchievementWire.swift */,
 				A2000603 /* CMServerList.swift */,
 				A2000604 /* LicenseListBox.swift */,
 				A2000605 /* SteamConnection.swift */,
@@ -1417,7 +1387,6 @@
 				A2004721 /* BCDGyroLive.swift */,
 				A2005416 /* BCDPadModel.swift */,
 				A2005415 /* BCDTouchExtrasLive.swift */,
-				A2005414 /* BCDPencil.swift */,
 				A2005413 /* BCDGestureMap.swift */,
 				A2005412 /* BCDAimZone.swift */,
 				A2007B90 /* BCDTouchAcceleration.swift */,
@@ -1443,11 +1412,8 @@
 				A2005101 /* BCDSessionFeel.swift */,
 				A2005102 /* BCDDebugChannels.swift */,
 				A2005103 /* BCDGestureHelp.swift */,
-				A2005105 /* BCDMagnifier.swift */,
-				A2005106 /* BCDMagnifierBar.swift */,
 				A2005107 /* BCDWindows.swift */,
 				A2005108 /* BCDTouchFeelModel.swift */,
-				A2005109 /* BCDMagnifierLive.swift */,
 				A2005111 /* BCDWindowsLive.swift */,
 				A2005112 /* BCDSessionFeelLive.swift */,
 				A2005113 /* BCDDebugLive.swift */,
@@ -1522,8 +1488,6 @@
 				A2F55001 /* BCDPerfTraceCore.swift */,
 				A2000913 /* DockReset.swift */,
 				A2000F90 /* DockGameEnd.swift */,
-				A200E601 /* DockFriends.swift */,
-				A200E602 /* DockFriendsMenu.swift */,
 				A2000209 /* StorageModel.swift */,
 				A2E46401 /* ExternalDrives.swift */,
 				A2E46402 /* ExternalStorage.swift */,
@@ -2071,9 +2035,6 @@
 				A1000FB5 /* BCDGeckoSection.swift in Sources */,
 				A1000FB4 /* BCDGecko.swift in Sources */,
 				A1000FB3 /* BCDLaunchersLive.swift in Sources */,
-				A1F76001 /* SteamDesktop.swift in Sources */,
-				A1F76002 /* BCDSteamDesktop.swift in Sources */,
-				A1F76003 /* BCDSteamDesktopLive.swift in Sources */,
 				A1F76004 /* XPlaneGraphics.swift in Sources */,
 				A1000FB2 /* BCDLauncherDownload.swift in Sources */,
 				A1000FB1 /* BCDLauncherView.swift in Sources */,
@@ -2083,9 +2044,6 @@
 				A100060F /* SwiftSteam/chunk_zip.c in Sources */,
 				A1000610 /* SwiftSteam/lzma_shim.c in Sources */,
 				A1000611 /* SwiftSteam/zstd_edu.c in Sources */,
-				A1000D72 /* BCDAchievementPage.swift in Sources */,
-				A1000D73 /* BCDAchievementLive.swift in Sources */,
-				A1000D71 /* BCDAchievementWire.swift in Sources */,
 				A1000603 /* SwiftSteam/Core/CMServerList.swift in Sources */,
 				A1000604 /* SwiftSteam/Core/LicenseListBox.swift in Sources */,
 				A1000605 /* SwiftSteam/Core/SteamConnection.swift in Sources */,
@@ -2155,7 +2113,6 @@
 				A1004721 /* BCDGyroLive.swift in Sources */,
 				A1005416 /* BCDPadModel.swift in Sources */,
 				A1005415 /* BCDTouchExtrasLive.swift in Sources */,
-				A1005414 /* BCDPencil.swift in Sources */,
 				A1005413 /* BCDGestureMap.swift in Sources */,
 				A1005412 /* BCDAimZone.swift in Sources */,
 				A1007B90 /* BCDTouchAcceleration.swift in Sources */,
@@ -2181,11 +2138,8 @@
 				A1005101 /* BCDSessionFeel.swift in Sources */,
 				A1005102 /* BCDDebugChannels.swift in Sources */,
 				A1005103 /* BCDGestureHelp.swift in Sources */,
-				A1005105 /* BCDMagnifier.swift in Sources */,
-				A1005106 /* BCDMagnifierBar.swift in Sources */,
 				A1005107 /* BCDWindows.swift in Sources */,
 				A1005108 /* BCDTouchFeelModel.swift in Sources */,
-				A1005109 /* BCDMagnifierLive.swift in Sources */,
 				A1005111 /* BCDWindowsLive.swift in Sources */,
 				A1005112 /* BCDSessionFeelLive.swift in Sources */,
 				A1005113 /* BCDDebugLive.swift in Sources */,
@@ -2256,8 +2210,6 @@
 				A1F55001 /* BCDPerfTraceCore.swift in Sources */,
 				A1000913 /* DockReset.swift in Sources */,
 				A1000F90 /* DockGameEnd.swift in Sources */,
-				A100E601 /* DockFriends.swift in Sources */,
-				A100E602 /* DockFriendsMenu.swift in Sources */,
 				A1000209 /* StorageModel.swift in Sources */,
 				A1E46401 /* ExternalDrives.swift in Sources */,
 				A1E46402 /* ExternalStorage.swift in Sources */,

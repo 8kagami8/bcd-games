@@ -49,7 +49,7 @@ import Foundation
         guard library.current == nil, !library.launching, GameMover.shared.moving == nil,
               wine_process_is_running() == 0, wineserver_is_running() == 0,
               !SteamOwnedLibrary.shared.hasLocalModConflict else {
-            throw BCDModFailure("Close the game and Steam for Windows, and wait for Steam downloads and file operations to finish.")
+            throw BCDModFailure("Close the game and wait for Steam downloads and file operations to finish.")
         }
         return try files(game)
     }

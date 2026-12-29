@@ -92,9 +92,9 @@ ENGINE_BOUND |= {"BCDGyroLive.swift"}
 # the touch controls and the session are the engine side.
 ENGINE_BOUND |= {"BCDTurboLive.swift", "BCDInputLive.swift", "BCDPlayersLive.swift", "BCDRadialLive.swift", "BCDTouchExtrasLive.swift"}
 
-# The in-game menu's round-604 items: the values and rules (BCDSessionFeel, BCDDebugChannels, BCDGestureHelp, BCDMagnifier, BCDWindows),
-# the touch feel model and the magnifier's bar are plain Swift and build here; everything that reads or drives the engine stays out.
-ENGINE_BOUND |= {"BCDMenuMore.swift", "BCDSessionFeelLive.swift", "BCDMagnifierLive.swift", "BCDWindowsLive.swift",
+# The in-game menu's round-604 items: the values and rules (BCDSessionFeel, BCDDebugChannels, BCDGestureHelp, BCDWindows),
+# and the touch feel model are plain Swift and build here; everything that reads or drives the engine stays out.
+ENGINE_BOUND |= {"BCDMenuMore.swift", "BCDSessionFeelLive.swift", "BCDWindowsLive.swift",
                  "BCDDebugLive.swift", "BCDPauseLive.swift"}
 # Live frame generation (Porthole port, item 2): the status words and the menu's rows are plain values (BCDFrameGen.swift); the engine calls stay out.
 ENGINE_BOUND |= {"BCDFrameGenLive.swift"}
@@ -129,9 +129,6 @@ ENGINE_BOUND |= {"BCDGraphicsDefaults.swift"}
 # Settings row, which never shows off the foldable model, build here; BCDFoldableLive.swift names the game view, the control window
 # and LogStore, so it stays out).
 ENGINE_BOUND |= {"BCDFoldableLive.swift"}
-# Steam for Windows (experimental, branch steam-client): the card under Settings > BCD Dock is plain values and a view (BCDSteamDesktop.swift) and
-# builds here on a sample (-BCDTab settings-dock-steam, -steam-downloading, -steam-installed); the install, the library entry and the session stay out.
-ENGINE_BOUND |= {"BCDSteamDesktopLive.swift"}
 # Settings > Recommended settings (round 707): the model (BCDRecommendedCatalog.swift) and the page (BCDRecommendedCatalogView.swift, with a sample of its own
 # under BCD_PREVIEW) are plain Swift and build here; the live backend reads the list in use through GameRecommendations and stays out. The adapter that turns the
 # list's own types into the model (RecommendedCatalogAdapter.swift) is not a BCD*.swift file, so this build never takes it in.

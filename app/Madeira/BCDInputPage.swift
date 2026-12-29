@@ -11,11 +11,11 @@ import Foundation
 
 enum BCDInputPage {
     /// The ids of the sections `groups` makes (the preview app opens them by name: -BCDTab game-<id>-<id>).
-    static let groupIDs = ["turbo", "radial", "aim", "gestures", "pencil", "touchlook"]
+    static let groupIDs = ["turbo", "radial", "aim", "gestures", "touchlook"]
 
     /// The sections, in the order Options lists them.
     static func groups(_ profile: BCDInputProfile) -> [BCDGameSettingGroup] {
-        [turboGroup(profile), radialGroup(profile), aimGroup(profile), gestureGroup(profile), pencilGroup(profile), touchLookGroup(profile)]
+        [turboGroup(profile), radialGroup(profile), aimGroup(profile), gestureGroup(profile), touchLookGroup(profile)]
     }
 
     // MARK: Things BCD can do (the radial menu's slots, the gestures' bindings)
@@ -110,23 +110,6 @@ enum BCDInputPage {
         }
         return BCDGameSettingGroup(id: "gestures", title: "Touch gestures", symbol: "hand.draw", settings: settings,
                                    headline: map.isOn ? "\(map.bindings.count) bound" : "None")
-    }
-
-    // MARK: Apple Pencil
-
-    static func pencilGroup(_ profile: BCDInputProfile) -> BCDGameSettingGroup {
-        let pencil = profile.pencil
-        var settings = [
-            BCDGameSetting(id: "pencil", title: "The Apple Pencil is a mouse", kind: .toggle, value: pencil.isOn ? "1" : "0", defaultValue: "0",
-                           note: "The tip puts the pointer exactly where it touches and the tip on the glass is the left button; hovering moves the pointer without a click on an iPad that has hover. A finger keeps doing what the pointer setting says. Off until you turn it on."),
-        ]
-        if pencil.isOn {
-            settings.append(BCDGameSetting(id: "pencil-tap", title: "A squeeze or a double tap of the Pencil",
-                                           kind: .choice(BCDPencilSettings.Tap.allCases.map { BCDGameChoice(value: $0.rawValue, label: $0.title) }),
-                                           value: pencil.tap.rawValue, defaultValue: "",
-                                           note: "The Pencil Pro's squeeze and the Pencil's double tap. It clicks where the Pencil is."))
-        }
-        return BCDGameSettingGroup(id: "pencil", title: "Apple Pencil", symbol: "pencil.tip", settings: settings, headline: pencil.isOn ? "A mouse" : "Off")
     }
 
     // MARK: Touch control look

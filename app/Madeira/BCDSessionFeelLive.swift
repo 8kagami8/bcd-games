@@ -83,7 +83,6 @@ import UIKit
         bcd_phone_rumble_set_enabled(0)
         bcd_phone_rumble_stop()
         if filterSet { MetalHostView.shared.metalLayer.magnificationFilter = .linear; filterSet = false }
-        BCDMagnifierLive.shared.reset()
         BCDWindowsLive.shared.stop()
         BCDPauseLive.clear()
         if let before = pointerBefore {

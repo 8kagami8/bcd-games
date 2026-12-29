@@ -2119,15 +2119,8 @@ static void *wine_process_thread(void *arg) {
          * game's App ID and install folder in MADEIRA_STEAM_APPID / MADEIRA_STEAM_APPPATH,
          * and this launch publishes the game's own identity instead of the fixed one. Both
          * are cleared here, so no later launch inherits them.
-         *
-         * madeira-bcd (branch steam-client, 2026-11-21, milestone M1): a Steam for Windows session (Valve's own
-         * steam.exe in the Wine desktop, SteamDesktop.swift) is the second launch that can know: Valve's client
-         * gives every game it starts that game's own identity, and the fixed one reached the client and each of
-         * its games (a hand-started steam.exe carried it: "[steam-env] fixed Steam identity published (app
-         * 356400)", 77VQJK). ContentView sets MADEIRA_STEAM_DESKTOP_SESSION=1 for that session only and clears
-         * it for every other launch, so every other launch takes the branch it took before. */
+         */
         const char *dock_session = getenv("MADEIRA_DOCK_SESSION");
-        const char *desktop_session = getenv("MADEIRA_STEAM_DESKTOP_SESSION");   /* set by the app for a Steam for Windows session; not a setting */
         const char *direct_app = getenv("MADEIRA_STEAM_APPID");    /* set by the library for one direct Steam start (Start with: The game); not a setting */
         const char *direct_path = getenv("MADEIRA_STEAM_APPPATH"); /* that game's install folder, with MADEIRA_STEAM_APPID; not a setting */
         /* madeira-bcd (lead, 2026-10-24): env.MADEIRA_STEAM_IDENTITY = none in a game's file publishes no Steam identity at all.
@@ -2146,11 +2139,6 @@ static void *wine_process_thread(void *arg) {
             unsetenv("SteamGameId");
             unsetenv("SteamAppId");
             dprintf(STDERR_FILENO, "[steam-env] BCD Dock session: no fixed Steam game identity published\n");
-        } else if (desktop_session && desktop_session[0] == '1') {
-            unsetenv("SteamAppPath");
-            unsetenv("SteamGameId");
-            unsetenv("SteamAppId");
-            dprintf(STDERR_FILENO, "[steam-env] Steam for Windows session: no fixed Steam game identity published\n");
         } else if (direct_app && direct_app[0] && strlen(direct_app) <= 10 &&
             strspn(direct_app, "0123456789") == strlen(direct_app) &&
             direct_path && (direct_path[0] == 'C' || direct_path[0] == 'c') && direct_path[1] == ':' &&

@@ -3,7 +3,7 @@
 // BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
 
 // The behaviour half of tests/host/check-bcd-menu-items.py (round 604). That script compiles this file as main.swift together with the plain
-// Swift files of the in-game menu items (BCDSessionFeel, BCDDebugChannels, BCDGestureHelp, BCDMagnifier, BCDWindows,
+// Swift files of the in-game menu items (BCDSessionFeel, BCDDebugChannels, BCDGestureHelp, BCDWindows,
 // BCDOrientation) and the production layout of GuestDisplay.swift, and runs it. The Wine source tree's path, when there is one, is argv[1].
 import Foundation
 import CoreGraphics
@@ -91,53 +91,6 @@ require(!tracker.update(buttons: start, now: 50.5, mode: .holdGuide) && !tracker
 require(BCDOrientationFlip.next(from: .landscapeRight) == .landscapeCameraRight && BCDOrientationFlip.next(from: .landscapeLeft) == .landscapeCameraLeft
         && BCDOrientationFlip.next(from: .other) == .landscapeCameraLeft, "a flip puts the camera on the other side")
 require(BCDOrientationFlip.next(from: .landscapeRight) != .free && BCDOrientationFlip.next(from: .landscapeRight).locked, "the flipped screen is locked, so a flat device cannot turn it back")
-
-// ---- the magnifier ---------------------------------------------------------------------------------------------------------------------
-let base = CGRect(x: 100, y: 40, width: 640, height: 360)
-let off = BCDMagnifierState()
-require(!off.isOn && off.rect(base: base) == base, "at 1x the picture's rectangle is exactly the base, bit for bit")
-require(off.unzoom(point: CGPoint(x: 321.5, y: 77.25), base: base) == CGPoint(x: 321.5, y: 77.25), "... and a touch maps exactly as it did")
-require(BCDMagnifierState.zooms == [1, 1.5, 2, 3] && BCDMagnifierState.nearestZoom(1.7) == 1.5 && BCDMagnifierState.nearestZoom(2.6) == 3 && BCDMagnifierState.nearestZoom(0) == 1,
-        "the zooms the menu offers; a value between them takes the nearest")
-let two = off.zoomed(to: 2)
-require(two.isOn && two.u == 0.5 && two.v == 0.5, "zooming in keeps the middle")
-let big = two.rect(base: base)
-require(near(Double(big.width), 1280) && near(Double(big.height), 720) && near(Double(big.midX), Double(base.midX)) && near(Double(big.midY), Double(base.midY)),
-        "2x around the middle: twice as large, centred on the place")
-var left = two
-for _ in 0..<10 { left = left.panned(dx: -1, dy: 0) }
-let leftRect = left.rect(base: base)
-require(near(Double(leftRect.minX), Double(base.minX)), "panned as far left as it goes, the picture's left edge is on the place's left edge")
-var right = two
-for _ in 0..<10 { right = right.panned(dx: 1, dy: 1) }
-let rightRect = right.rect(base: base)
-require(near(Double(rightRect.maxX), Double(base.maxX)) && near(Double(rightRect.maxY), Double(base.maxY)), "... and as far right and down, its right and bottom edges are on the place's")
-require(BCDMagnifierState(zoom: 3, u: -4, v: 9).clamped().u >= 0.5 / 3 && BCDMagnifierState(zoom: 3, u: -4, v: 9).clamped().v <= 1 - 0.5 / 3, "a middle out of range is brought back")
-require(BCDMagnifierState(zoom: .nan, u: .nan, v: 0.5).clamped() == BCDMagnifierState(zoom: 1, u: 0.5, v: 0.5), "a number that is not a number is 1x in the middle")
-let three = BCDMagnifierState(zoom: 3, u: 0.2, v: 0.8).clamped()
-require(near(three.visible, 1.0 / 3) && three.zoomed(to: 1).rect(base: base) == base, "back to 1x gives the base again")
-require(two.words == "2×" && off.words == "Off" && BCDMagnifierState(zoom: 1.5).words == "1.5×", "the words under the row")
-
-// The enlarged picture and the touch mapping agree: the guest pixel drawn under a finger is the one the finger maps to, at every zoom and place.
-let guest = CGSize(width: 1280, height: 720)
-let screen = CGRect(x: 0, y: 0, width: 852, height: 393)
-let layoutBase = GameSurfaceLayout.rect(guest: guest, bounds: screen, mode: .fit)
-var worst = 0.0
-for z in BCDMagnifierState.zooms {
-    for (u, v) in [(0.5, 0.5), (0.0, 0.0), (1.0, 1.0), (0.3, 0.7), (0.9, 0.2)] {
-        let s = BCDMagnifierState(zoom: z, u: u, v: v).clamped()
-        let drawn = s.rect(base: layoutBase)
-        for (gx, gy) in [(10.0, 10.0), (640.0, 360.0), (1200.0, 700.0), (333.0, 555.0)] {
-            // Where that guest pixel is on screen with the picture enlarged; skip pixels that are off screen.
-            let p = CGPoint(x: drawn.minX + CGFloat(gx / 1280) * drawn.width, y: drawn.minY + CGFloat(gy / 720) * drawn.height)
-            guard screen.contains(p) else { continue }
-            let unzoomed = s.unzoom(point: p, base: layoutBase)
-            let mapped = GameSurfaceLayout.map(point: unzoomed, guest: guest, bounds: screen, mode: .fit)
-            worst = max(worst, abs(Double(mapped.x) - gx), abs(Double(mapped.y) - gy))
-        }
-    }
-}
-require(worst < 1.01, "at every zoom and place, a finger over a guest pixel maps to that pixel (worst error \(worst) px)")
 
 // ---- the words and the order of the Windows page ------------------------------------------------------------------------------------
 func window(_ hwnd: UInt64, _ title: String, _ image: String, _ w: Int = 640, _ h: Int = 480, visible: Bool = true, minimized: Bool = false, foreground: Bool = false) -> BCDListedWindow {

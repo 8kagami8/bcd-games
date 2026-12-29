@@ -130,17 +130,6 @@ enum ExternalSteamLibraries {
         return Data(encode(root).utf8)
     }
 
-    /// Branch steam-client (2026-11-22, Steam for Windows): the list without the entries whose path is one of `paths` (drive_c
-    /// relative, as `add` takes them); every other entry and field is kept. Without the file there is nothing to remove.
-    static func remove(paths: [String], from data: Data) throws -> Data {
-        var parser = try SteamKeyValues(data)
-        var root = try parser.read().fields
-        guard case .object(let folders)? = root["libraryfolders"] else { throw ExternalStorageError.invalidRecord }
-        let drop = Set(try paths.map { ("C:\\" + (try ExternalStoragePath.components($0)).joined(separator: "\\")).lowercased() })
-        root["libraryfolders"] = .object(folders.filter { !drop.contains((($0.value["path"]?.string ?? $0.value.string) ?? "").lowercased()) })
-        return Data(encode(root).utf8)
-    }
-
     private static func quote(_ text: String) -> String {
         "\"" + text.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"") + "\""
     }
