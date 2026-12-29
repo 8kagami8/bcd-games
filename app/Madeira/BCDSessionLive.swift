@@ -181,7 +181,7 @@ struct BCDSessionLiveLayer: View {
                 // madeira-bcd (round 624, agent D2 S1 / Discord W1): ten minutes without a frame is not a slow first start.
                 info.notes.append(BCDStartNote(id: "very-slow", text: "Nothing has been drawn for 10 minutes. If the game's own loading "
                                                + "picture is not showing, close BCD completely (swipe it away in the app switcher), open it "
-                                               + "again and start the game; if it happens again, send the log.", tone: .warm))
+                                               + "again and start the game; if it happens again, open a GitHub issue.", tone: .warm))
             } else if model.launchSlow {
                 info.notes.append(BCDStartNote(id: "slow", text: "This is taking longer than usual. A game's first start can take a few minutes.",
                                                tone: .warm))
@@ -410,16 +410,11 @@ struct BCDSessionLiveLayer: View {
 
     init() {
         padMode = BCDLivePadMode.mode(of: LibraryModel.shared.activeEntry)
-        // Refresh this menu if an opted-in sample completes while the menu is open.
-        if BCDPerfTraceLive.shared.activePerformanceGameID != nil {
-            BCDPerfTraceLive.shared.performanceStatusChanged = { [weak self] in self?.menu?.changed() }
-        }
         // An upload's progress shows while the menu is open.
         steam.$cloudQuit.receive(on: DispatchQueue.main).sink { [weak self] _ in self?.menu?.changed() }.store(in: &watchers)
     }
 
     func dispose() {
-        BCDPerfTraceLive.shared.performanceStatusChanged = nil
         BCDMenuMore.menuClosed()   // madeira-bcd (round 604): the Windows and Task Manager pages stop their timers
         DockFriendsMenu.menuClosed()   // madeira-bcd (Steam Friends): the Friends page's timer stops
         pageShown(nil)
@@ -664,7 +659,7 @@ struct BCDSessionLiveLayer: View {
         }
         out.append(BCDMenuSection(id: "screenshot", title: "Screenshot", rows: [
             BCDMenuRow(id: "shot", title: "Take a screenshot",
-                       detail: "The game's picture, without the menu, the HUD or the touch controls. It is kept in Files › BCD › Screenshots, and you can send it with a log from Settings › Logs.",
+                       detail: "The game's picture, without the menu, the HUD or the touch controls. It is kept in Files › BCD › Screenshots.",
                        symbol: "camera", kind: .action()),
             BCDMenuRow(id: "shot.photos", title: "Also add it to Photos",
                        detail: "BCD only adds pictures; it never reads your photos. The first time, iOS asks you.", kind: .toggle(BCDScreenshotLive.toPhotos)),

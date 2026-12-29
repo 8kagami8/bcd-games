@@ -54,8 +54,8 @@ enum BCDSettingsSection: String, CaseIterable, Identifiable {
         case .dotnet: return "Wine Mono for games made with .NET"
         case .vcruntime: return "Microsoft's runtime for Windows games"
         case .gecko: return "Wine Gecko, for installers that show web pages"
-        case .logs: return "Send a log, export it, diagnostics"
-        case .feedback: return "Say what is broken or could be better"
+        case .logs: return "Export the log, live access, diagnostics"
+        case .feedback: return "Report a problem or an idea on GitHub"
         case .recommended: return "Every game BCD has a list for"
         case .all: return "Every option, searchable"
         case .developer: return "The Windows desktop, the log, a controller check"
@@ -274,26 +274,5 @@ enum BCDSettingsText {
         let q = query.trimmingCharacters(in: .whitespaces)
         guard !q.isEmpty else { return true }
         return [key, Self.key(key), scrub(title), scrub(note), category].contains { $0.localizedCaseInsensitiveContains(q) }
-    }
-
-    /// A log as the Logs section names it: BCD's own log by what it is, a game's by its file.
-    static func logName(_ file: String) -> String {
-        switch file {
-        case "bcd-log.txt": return "BCD's log, this run"
-        case "bcd-log.prev.txt": return "BCD's log, the run before"
-        default: return scrub(file)
-        }
-    }
-}
-
-/// Round 624 (agent N S6; RZTPBY, WMDK8B, H0TBAZ, 2FJV7P: 1-3 KB logs of an app start with no game in them): which log to offer first when the
-/// newest one holds no game.
-enum BCDLogChoice {
-    struct Item: Equatable { var name: String; var modified: Date; var hasGame: Bool }
-    /// `items` newest first. The index of the newest item that holds a game and is at most `maxAge` seconds older than `now`; nil when there is
-    /// none, or when the newest item has a game itself.
-    static func gameLogToOffer(_ items: [Item], now: Date, maxAge: TimeInterval = 86400) -> Int? {
-        guard let first = items.first, !first.hasGame else { return nil }
-        return items.indices.first { items[$0].hasGame && now.timeIntervalSince(items[$0].modified) <= maxAge }
     }
 }

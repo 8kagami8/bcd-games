@@ -29,7 +29,6 @@ import SwiftUI
     var onNotice: (() -> Void)?
     var calls: [String] = []
     var shown = BCDGameDetails()
-    var log: BCDGameLog?
     var refresh = BCDRecommendedRefresh.upToDate
     var askedSettings: [Bool] = []
     func details(for game: BCDGame, settings: Bool) -> BCDGameDetails {
@@ -54,11 +53,6 @@ import SwiftUI
         BCDSavesBackup(file: URL(fileURLWithPath: "/tmp/x.zip"), files: 2, bytes: 2048, leftOut: 0)
     }
     func restoreSaves(from file: URL) async throws -> Int { calls.append("restore"); return 3 }
-    func lastLog(of game: BCDGame) async -> BCDGameLog? { log }
-    func logComment() async -> String? { "" }
-    func send(_ log: BCDGameLog, of game: BCDGame, comment: String, progress: @escaping (String) -> Void) async throws -> String {
-        calls.append("send \(log.name)"); progress("Sending…"); return "K7Q2XM"
-    }
     var config = "fence-chain = 6\n"
     var coverFails = false
     func configText(for game: BCDGame) -> String? { config }
@@ -396,8 +390,6 @@ func dateChecks() {
               p.installLine == "\(BCDFormat.bytes(98_000_000_000)) on this device, \(BCDFormat.bytes(50_000_000_000)) free", p)
 
         // The questions.
-        let log = BCDGameLog(file: URL(fileURLWithPath: "/tmp/war3.exe-2026-10-18_21-04-11.txt"), name: "war3.exe-2026-10-18_21-04-11.txt",
-                             date: Date(), bytes: 1000)
         let reset = BCDGameQuestion(title: "Take out the installs?", message: "…", confirm: "At the next start", destructive: true)
         let request = BCDGameSetting(id: "installrequest", title: "At the next start", kind: .choice([
             BCDGameChoice(value: "", label: "Nothing more"), BCDGameChoice(value: "reset", label: "Take them out", question: reset)]))
@@ -410,9 +402,9 @@ func dateChecks() {
                             BCDGameSetting(id: "fastsync", title: "Fast sync", kind: .toggle, value: "1", defaultValue: "1", locked: "Fastsync only")])]
         let asks: [BCDGameAction] = [.uninstall, .removeFromLibrary, .cancelDownload, .resetToRecommended, .applyRecommended(changes: 3),
                                      .keepCloud(fromCloud: true), .keepCloud(fromCloud: false), .undoTuning, .writeTuningLines,
-                                     .restoreSaves(URL(fileURLWithPath: "/tmp/s.zip")), .sendLog(log), .set("installrequest", "reset"),
+                                     .restoreSaves(URL(fileURLWithPath: "/tmp/s.zip")), .set("installrequest", "reset"),
                                      .set("storeart", "run")]
-        let gentle: [BCDGameAction] = [.sendLog(log), .writeTuningLines, .set("storeart", "run")]
+        let gentle: [BCDGameAction] = [.writeTuningLines, .set("storeart", "run")]
         for action in asks {
             let q = action.question(for: ready, details: removable)
             check("asks before \(action)", q != nil && (q?.destructive == true) == !gentle.contains(action), q as Any)
@@ -522,17 +514,6 @@ func dateChecks() {
         model.answer(true)
         await settle()
         check("Restore saves asks, restores and says how many", backend.calls.last == "restore" && model.messages["restore"] == "Put back 3 files.",
-              model.messages)
-        model.report()
-        await settle()
-        check("Report a problem without a log says so", model.pending == nil && model.messages["report"]?.contains("no log") == true, model.messages)
-        backend.log = log
-        model.report()
-        await settle()
-        check("Report a problem asks before sending the game's log", model.pending?.action == .sendLog(log), model.pending as Any)
-        model.answer(true)
-        await settle()
-        check("sent, the code to quote", backend.calls.last == "send \(log.name)" && model.messages["report"] == "Sent. Quote this code: K7Q2XM",
               model.messages)
         let file = await model.backUpSaves()
         check("Back up saves hands over the zip and says what is in it",

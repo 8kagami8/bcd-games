@@ -138,7 +138,7 @@ struct SessionScannerTests {
     private static let partial = "[session] length=300s partial=1 play=250s frames=15000 avg=60.0 low1=50.0 worst=40ms stalls=0/0s peak=2000MB limit=5800MB thermal=nominal lpm=0 game=Hollow Knight"
     private static let whole = "[session] length=1234s play=1180s frames=71234 avg=58.7 low1=41.2 low01=22.5 worst=215ms stalls=2/14s peak=3412MB limit=5800MB thermal=fair lpm=0 api=D3D11/64 game=Hollow Knight"
     private static let others = [
-        "[session] the last session of Old Game did not end cleanly (in front); asking whether to send its log",
+        "[session] the last session of Old Game did not end cleanly (in front); offering to report it",
         "[screenshot] saved Hollow Knight 2026-10-25 21.05.03.jpg 1864x860 412 KB photos=asked black=0",
     ]
 
@@ -162,7 +162,6 @@ struct SessionScannerTests {
 @Suite("Session record: the open-session marker and the question")
 struct SessionMarkerTests {
     private let now = 1_800_000_000.0
-    private let cleaned = "takes out folder paths, user names, e-mail and IP addresses"
 
     private func marker(background: Bool = false, startedAgo: Double = 1500, changedAgo: Double = 200, title: String = "Hollow Knight") -> BCDSessionMarker {
         BCDSessionMarker(title: title, program: "hollow_knight.exe", startedAt: now - startedAgo, build: "603", logInode: 77, background: background,
@@ -182,9 +181,7 @@ struct SessionMarkerTests {
         #expect(foreground.title == "Hollow Knight")
         #expect(foreground.minutes == 24)
         #expect(foreground.message.hasPrefix("BCD closed while Hollow Knight was running after about 24 minutes."))
-        // What sending does: the log is cleaned on the device, a comment may be added.
-        #expect(foreground.message.contains("add a comment"))
-        #expect(foreground.message.contains(cleaned))
+        #expect(foreground.message.contains("GitHub issue with the log"))
     }
 
     @Test("in the background it says so, and counts the play to the moment the app left the front")
@@ -231,7 +228,6 @@ struct SessionMarkerTests {
         #expect(left40.seconds == 40)
         #expect(left40.message.hasPrefix("BCD went to the background 40 seconds after you pressed Play, while Hollow Knight was still starting."))
         #expect(left40.message.contains("Stay in BCD until the game's picture shows."))
-        #expect(left40.message.contains(cleaned))
     }
 
     @Test("a 3-second session that closed in front is asked about, without a time")
@@ -303,44 +299,9 @@ struct SessionScreenshotTests {
         #expect(name(String(repeating: "A", count: 90)).count == 40 + 1 + 19 + 4)
     }
 
-    @Test("a session log's name has its start, in local time; bcd-log.txt has none")
-    func logStart() throws {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = try #require(TimeZone(secondsFromGMT: 3 * 3600))   // UTC+3, no daylight saving
-        let start = try #require(BCDScreenshotRules.start(ofLogNamed: "war3.exe-2026-10-16_22-24-07.txt", calendar: calendar))
-        #expect(Int(start.timeIntervalSince1970) == 1_792_178_647)
-        #expect(BCDScreenshotRules.start(ofLogNamed: "bcd-log.txt", calendar: calendar) == nil)
-    }
-
-    @Test("a picture taken during the session, a minute either side, belongs to its log; one from the day before or after does not", arguments: [
-        (1_001_000.0, true), (1_003_650, true), (999_950, true), (900_000, false), (1_010_000, false),
-    ])
-    func belongs(shot: Double, expected: Bool) {
-        #expect(BCDScreenshotRules.belongs(shot: Date(timeIntervalSince1970: shot), logStart: Date(timeIntervalSince1970: 1_000_000),
-                                           logEnd: Date(timeIntervalSince1970: 1_003_600)) == expected)
-    }
-
-    @Test("a log with no start in its name covers the 12 hours before its last line", arguments: [(3.0, true), (13, false)])
-    func noStart(hoursBefore: Double, expected: Bool) {
-        let end = Date(timeIntervalSince1970: 1_003_600)
-        #expect(BCDScreenshotRules.belongs(shot: end.addingTimeInterval(-hoursBefore * 3600), logStart: nil, logEnd: end) == expected)
-    }
-
-    @Test("the words: sent as it is, nothing taken out of it, a small copy of about 100 KB",
-          arguments: ["sent as it is", "cannot take anything out of it", "small copy", "100 KB"])
-    func words(part: String) {
-        #expect(BCDScreenshotRules.sentAsItIs.contains(part))
-    }
-
-    @Test("the upload copy: 100 KB or less wanted, 1280 px down to 640 px, quality down to 0.4; the intake takes 160 KB; the kept copy has 4 MB")
+    @Test("the kept copy has 4 MB at most")
     func limits() {
-        #expect(BCDScreenshotRules.uploadTargetBytes == 100 * 1024)
-        #expect(BCDScreenshotRules.uploadStartEdge == 1280)
-        #expect(BCDScreenshotRules.uploadFloorEdge == 640)
-        #expect(BCDScreenshotRules.uploadFloorQuality == 0.4)
-        #expect(BCDScreenshotRules.maxSendBytes == 160 * 1024)
         #expect(BCDScreenshotRules.keptMaxBytes == 4 << 20)
-        #expect(BCDScreenshotRules.uploadTargetBytes < BCDScreenshotRules.maxSendBytes)
     }
 
     @Test("160 MB of free memory to draw one")

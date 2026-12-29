@@ -72,7 +72,7 @@ Fields (AutoTuneRule in app/Madeira/AutoTuneCore.swift):
             no lines, and auto-tune stops at once ("known") without promising a build; `reason` says what it is
   fixedIn   a crash only a change in Madeira fixes: the build that fixed it. Such a
             rule has no lines ("lines": []); when it is the best match auto-tune
-            stops ("known") and tells the user to update, or to send the report when
+            stops ("known") and tells the user to update, or to open a GitHub issue with the report when
             the build that ran already had the fix. Every fix in code gets one, so
             auto-tune never spends attempts on a crash no line can help.
 
@@ -1148,7 +1148,7 @@ RULES = [
         "priority": 83,
         "all": [s("[wr-strip]", "wine_want=-1", "HOST STRIPPED WRITE", since_launch=True)],
         "reason": "Wine did not track the faulting page. Build 724 keeps its protection and reports the original "
-                  "access violation. Send the new log if the program still stops.",
+                  "access violation. Open a GitHub issue with the new log if the program still stops.",
         "evidence": ["dead-or-alive-untracked-write-page-2026-11-30 (Send Log RP7CZZ, build 721)"],
     },
     {
@@ -1159,7 +1159,7 @@ RULES = [
         "all": [s("[nullfp-probe] tgt-global rva=0x7fe78", "mod=ntdll.dll", "lr_rva=0x602e4",
                   since_launch=True)],
         "reason": "The diagnostic read a different ARM64EC caller global than the register pair indicated. "
-                  "Build 724 checks the actual instruction pair. Send a fresh log of the same stop.",
+                  "Build 724 checks the actual instruction pair. Open a GitHub issue with a fresh log of the same stop.",
         "evidence": ["mafia-null-target-global-2026-11-30 (Send Log GMSNZ4, build 721)",
                      "tests/host/check-mach-exc-safe-reads.py"],
     },
@@ -1214,7 +1214,7 @@ RULES = [
                 s("[msgbox-origin]", "Can't find bass.dll.", since_launch=True)],
         "any": [s("Load module bass.dll (", since_launch=True), s("Load module BASS.dll (", since_launch=True)],
         "reason": "The game loaded BASS and the protection call completed. A later guest write to a read-only image page was refused, "
-                  "then the game reported that BASS was missing. Replacing BASS will not explain this write; send a fresh start log.",
+                  "then the game reported that BASS was missing. Replacing BASS will not explain this write; open a GitHub issue with a fresh start log.",
         "evidence": ["Peggle Nights DNHPQ2 (1012); compare VRTQK6"],
     },
     {
@@ -4951,7 +4951,7 @@ RULES = [
         "priority": 6,
         "minBuild": 591,
         "outcomes": ["crashed", "exited-early", "hung"],
-        "lead": "Send the current log around the crypto assertion",
+        "lead": "Open a GitHub issue with the current log around the crypto assertion",
         "all": [s("Assertion failed: (!(length % block_size))", "nettle_cbc_", since_launch=True)],
         "reason": "The trace still contains the CBC assertion after BCD added a length check to one Wine path. "
                   "The assertion alone does not establish which binary or call path reached it or whether it ended the game.",
@@ -5277,7 +5277,7 @@ RULES = [
         "none": [s("[dock-report] ceg-service-start=0", since_launch=True),
                  s("[dock-report] ceg-service-start-retry=0", since_launch=True)],
         "reason": "Steam's helper service did not answer its start request in time (1053), and the game never started. "
-                  "Quit BCD completely and retry through BCD Dock. If it repeats, send the new log.",
+                  "Quit BCD completely and retry through BCD Dock. If it repeats, open a GitHub issue with the new log.",
         "evidence": ["black-ops-dock-service-start-timeout-2026-12-14 (Send Log S0786B, build 1009)",
                      "HYA1GJ and KCHM5H (build 1009)"],
     },
@@ -6843,7 +6843,7 @@ RULES = [
         "none": [s("[epic-launch] start")],
         "reason": "Rockstar's launcher did not find the Steam client that BCD Dock had started for it (error 113). The two Dock settings tried for this "
                   "did not help. Build 652 also fills the registry view the launcher may read, and its log shows what the launcher's own Steam calls "
-                  "see; if this still happens on build 652 or later, send the log.",
+                  "see; if this still happens on build 652 or later, open a GitHub issue with the log.",
         "evidence": ["rockstar-launcher-steam-113-dock-2026-10-28 (AX6XNN, build 622)", "rockstar-launcher-steam-113-dock-5t9wrm-2026-10-29 "
                      "(5T9WRM, build 622)", "tests/host/check-dock-steam-readback.py"],
     },
@@ -6863,7 +6863,7 @@ RULES = [
         "none": [s("[epic-launch] start")],
         "reason": "Rockstar's launcher did not find the Steam client that BCD Dock had started for it (error 113; its \"reinstall the game\" box is the "
                   "launcher's generic text, not a damaged install). No setting is known; this log names the step of the launcher's Steam check "
-                  "that failed. Send it.",
+                  "that failed. Open a GitHub issue with it.",
         "evidence": ["synthetic-rockstar-launcher-steam-113-replica (the BFWFM3 fixture with the replica line of build 652)", "tests/host/check-steam-api-diag.py"],
     },
     {
@@ -6882,7 +6882,7 @@ RULES = [
         "none": [s("[epic-launch] start"), s("[madeira-env] game MADEIRA_FILE_TRACE=")],
         "reason": "Rockstar's launcher did not find the Steam client that BCD Dock had started for it (error 113; its \"reinstall the game\" "
                   "box is the launcher's generic text, not a damaged install). The cause is not known yet: the next start records what the "
-                  "launcher's Steam library looks for. Send the log from that start.",
+                  "launcher's Steam library looks for. Open a GitHub issue with the log from that start.",
         "evidence": ["rockstar-launcher-steam-113-trace-2026-11-04 (Send Log BFWFM3, build 630, GTA IV)", "5J82N9, GE4WQN, PWMWKA (626)"],
     },
     {
@@ -7527,7 +7527,7 @@ RULES = [
         "all": [s("[win-name] #", "Application load error")],
         "reason": "The game's own Steam start check got no answer from Valve's client when it started and showed "
                   "\"Steam Error: Application load error\". That is Steam's side of the start, not a setting and not OpenGL. In the report we "
-                  "have, starting the game again worked: start it once more, and send the log if it keeps happening.",
+                  "have, starting the game again worked: start it once more, and open a GitHub issue with the log if it keeps happening.",
         "evidence": ["isaac-rebirth-steam-stub-load-error-2026-11-06 (Send Log 78YRXH, build 632, first online start of the game)"],
     },
     {
@@ -8526,7 +8526,7 @@ RULES = [
         "all": [s("[madeira-env] game MADEIRA_KUSER_KEEP_REGS=1"), s("[dns] madeira-bcd end", "srv01.codefusion.technology"),
                 s("Unhandled exception code c0000005")],
         "reason": "The game's copy protection got past its first check with BCD's setting, contacted its vendor's server and then stopped in its "
-                  "own code. No setting is known for this point yet; send the log.",
+                  "own code. No setting is known for this point yet; open a GitHub issue with the log.",
         "evidence": ["pragmata-protection-second-wall-2026-11-13 (Send Log TFPXN3, build 653; also ST9ZFC)"],
     },
     {
@@ -8604,7 +8604,7 @@ RULES = [
         # function and its input are not printed); the player tests of round 626 G2 S15 (AVX off, a controller connected) separate the causes.
         "all": [s("[guest-exact]", "rip=0x140c4b7ac", "x86=4d 63 53 08")],
         "reason": "Yakuza 5 stops in its own code (a table lookup that finds nothing and is used anyway). No setting is known to change it yet; "
-                  "if you can, try one start with the AVX switch off in the game's settings and send the log.",
+                  "if you can, try one start with the AVX switch off in the game's settings and open a GitHub issue with the log.",
         "evidence": ["yakuza-5-lookup-minus-one-2026-11-02 (Send Log 0T6XA7, build 625)", "15V8K3, R6EYST (round 626)"],
     },
     # Round 624 (lead), from the analysis reports B, D2 and E1 (tur624) ---------------------------------------------------------------
@@ -9252,7 +9252,7 @@ RULES = [
         "none": [s("SteamAPI_Init(): Loaded '")],
         "reason": "The game's Steam library could not find the Steam client BCD Dock runs for it; Dock, the registry and the client were "
                   "intact when it asked. This is a known stop that comes and goes; no setting is known to change it. If the log has a "
-                  "launch-view-mirror line (build 652 and later), the registry view was filled and something else is wrong: send the log.",
+                  "launch-view-mirror line (build 652 and later), the registry view was filled and something else is wrong: open a GitHub issue with the log.",
         "evidence": ["portal-2-steam-ipc-2026-10-28 (HZE5E9, build 622)", "robocop-steam-ipc-2026-10-29 (TK6WRV, build 623)"],
     },
     {
@@ -10120,7 +10120,7 @@ RULES = [
         # named. A diagnostic step: the lines go when the game is fixed.
         "all": [s("[msgbox-origin] box L\"Could not find files!\"")],
         "none": [s("MADEIRA_FILE_TRACE=")],
-        "reason": "The game says it cannot find its files. These lines make the next start record which file or setting it looks for; send "
+        "reason": "The game says it cannot find its files. These lines make the next start record which file or setting it looks for; open a GitHub issue with "
                   "that log.",
         "evidence": ["monkey-island-could-not-find-files-2026-11-12 (Send Log SX82HG, build 653; also 307PMW, RTZCCD)"],
     },
@@ -10190,7 +10190,7 @@ RULES = [
         "all": [s("[win-name]", "class='#32770'", "text=\"Run In Safe Mode?\"")],
         "none": [s("[d3d9-census] ---- summary 1:")],
         "reason": "The game asks whether to start in safe mode. Touch one of its buttons (No starts it normally); closing the box with its X "
-                  "ends the game. If it froze on the loading screen before, send that log.",
+                  "ends the game. If it froze on the loading screen before, open a GitHub issue with that log.",
         "evidence": ["mw2cr-run-in-safe-mode-2026-11-12 (Send Log 9QYXC8, build 653; also ENNH40)"],
     },
     {
@@ -10387,7 +10387,7 @@ RULES = [
         "all": [s("Assembly:", "CEF3", "assemblyref_index", since_launch=True),
                 s("System.TypeLoadException:", "AC.Launcher.App:ACshf", "CEF3", since_launch=True)],
         "reason": "The Assetto Corsa launcher could not load its managed CEF3 assembly. Verify the game files "
-                  "and send a new log of the same launch if it still stops.",
+                  "and open a GitHub issue with a new log of the same launch if it still stops.",
         "evidence": ["assetto-cef3-assembly-2026-11-30 (Send Log R991C1, build 721)"],
     },
     {
@@ -10401,7 +10401,7 @@ RULES = [
         "none": [s("[file-trace] madeira-bcd on:", since_launch=True),
                  s("MADEIRA_FILE_TRACE=", since_launch=True)],
         "reason": "Sonic Adventure 2 could not load its user configuration and stopped. The line records the files "
-                  "it attempts to open on the next start. Send the new log to identify the file and path.",
+                  "it attempts to open on the next start. Open a GitHub issue with the new log to identify the file and path.",
         "evidence": ["sonic-adventure-2-config-file-2026-11-30 (Send Logs 9W8QZB, FG0R2S, build 721)"],
     },
     {
@@ -10415,7 +10415,7 @@ RULES = [
         "all": [s("Runtime error 217 at")],
         "none": [s("MADEIRA_FILE_TRACE=")],
         "reason": "The program stopped in its start-up code (Runtime error 217). The line makes the next start record the files it reads; "
-                  "send that log.",
+                  "open a GitHub issue with that log.",
         "evidence": ["sonic-patch-delphi-217-2026-11-13 (Send Log 3RNV1H, build 653)"],
     },
     {
@@ -10483,7 +10483,7 @@ RULES = [
         # (setup_medal_of_honor_2.0.0.21.exe), which the folder scan listed as the game (from build 660 it does not); it drew nothing.
         "all": [s("[WineProc] Target exe:", "\\setup_", ".exe (bundle="), s("[session] length=", "play=0s frames=0")],
         "reason": "The program started for this game is its installer (setup_...exe), not the game. Let it install the game, then add "
-                  "the game's own program (Add a game) and start that one. If the installer stops with an error, send its log.",
+                  "the game's own program (Add a game) and start that one. If the installer stops with an error, open a GitHub issue with its log.",
         "evidence": ["gog-installer-started-as-game-2026-11-14 (Send Log HSQDK4, build 653)"],
     },
     {
@@ -10569,7 +10569,7 @@ RULES = [
         # does not count.
         "all": [s("kIOGPUCommandBufferCallbackErrorPageFault", since_launch=True), s("SubmissionsIgnored", count=20, since_launch=True)],
         "reason": "The game's graphics work made the GPU fault, and iOS then stopped running any of its GPU work: the picture froze while the "
-                  "game went on. Lowering the game's graphics options may avoid it; send the log if it happens again.",
+                  "game went on. Lowering the game's graphics options may avoid it; open a GitHub issue with the log if it happens again.",
         "evidence": ["eiyuden-gpu-fault-then-dead-2026-11-13 (Send Log R5YPE5, build 653)"],
     },
     {
@@ -10615,7 +10615,7 @@ RULES = [
         # is in the 64-bit ntdll.dll, whose rebuild is the owner's decision); delete this rule when the cause is fixed.
         "all": [s("to unimplemented function steam_api64.dll.SteamAPI_Init, aborting")],
         "reason": "The game's call into its Steam library (SteamAPI_Init) was not found by BCD's loader, so the game stopped at its first Steam "
-                  "call. This is not solved yet; settings do not change it. Send the log.",
+                  "call. This is not solved yet; settings do not change it. Open a GitHub issue with the log.",
         "evidence": ["witcher3-steam-plugin-import-stub-2026-11-13 (Send Log EHMN4F, build 653; also ZQ37NG)"],
     },
     {
@@ -10719,7 +10719,7 @@ RULES = [
                  s("d3dcompile:", "E5017: Aborting due to not yet implemented feature:", "SM4 half", since_launch=True)],
         "reason": "The game stopped in its renderer right after it compiled its first shaders while running. From build 652 BCD gives the "
                   "game the compile result it asks for, which is the likely cause, and the log names a failed compile. Update BCD; if it "
-                  "still stops, send the log.",
+                  "still stops, open a GitHub issue with the log.",
         "evidence": ["bioshock-renderer-null-2026-11-07 (Send Log 01NGQE, build 634)", "tests/host/check-wine-d3dx-hresult.py",
                      "tests/host/check-wine-d3dcompile-diag.py"],
     },
@@ -10740,7 +10740,7 @@ RULES = [
         "none": [s("[madeira-env] game MADEIRA_FILE_TRACE=")],
         "reason": "The game could not reach the Steam client BCD Dock had started for it (SteamAPI_Init failed: create pipe failed). The cause is "
                   "not known yet: the next start records which Windows objects, registry values and files the game's Steam library looked for. "
-                  "Send the log from that start.",
+                  "Open a GitHub issue with the log from that start.",
         "evidence": ["horizon-zero-dawn-steamapi-create-pipe-2026-11-07 (Send Log ASEXZ5, build 634)", "tests/host/check-wineserver-object-open-trace.py"],
     },
     {
@@ -10798,7 +10798,7 @@ RULES = [
         "all": [s("Unhandled exception code c0000602"), s("[unwind] term", "ChakraCore.dll+0x"),
                 s("[WineProc] MADEIRA_OPTIN_DLLS: kernelbase.dll -> kernelbase-optin.dll")],
         "reason": "The game's script engine (ChakraCore) stopped the program while it started, even with the settings BCD tried for it. No "
-                  "setting is known to change that yet; the log is kept. Send the report.",
+                  "setting is known to change that yet; the log is kept. Open a GitHub issue with the report.",
         "evidence": ["glyphica-chakracore-failfast-fork-kernelbase-8yhnj0-2026-11-06 (Send Log 8YHNJ0, build 633)", "tests/host/check-zero-mitigation-diag.py"],
     },
     {
@@ -10850,7 +10850,7 @@ RULES = [
                   since_launch=True)],
         "none": [s("[graphics-pso-skip]", since_launch=True)],
         "reason": "Metal rejected a Direct3D 11 graphics pipeline. Build 724 skips draws that depend on the rejected "
-                  "pipeline in the source-built Direct3D 11 renderer. Send the new log if the scene still fails to render.",
+                  "pipeline in the source-built Direct3D 11 renderer. Open a GitHub issue with the new log if the scene still fails to render.",
         "evidence": ["risk-of-rain-2-ordinary-graphics-pso-2026-11-30 (Send Log 72XNM6, build 712)"],
     },
     {
@@ -11069,7 +11069,7 @@ RULES = [
         "reason": "Rockstar's Social Club helper (a Chromium process) ran out of address space, and its restarts could not get any because "
                   "the closed helper's reservations were still taken. Build 631 gives a helper that closed out of memory its reservations "
                   "back before the next one starts. Closing BCD completely (swipe it away) also frees them, but the helper may run out "
-                  "again in the same way; send the report from the app if it does.",
+                  "again in the same way; open a GitHub issue with the report from the app if it does.",
         "evidence": ["socialclub-helper-va-exhausted-2026-10-20 (Send Log 4N1GNN, build 574, GTA V)",
                      "socialclub-helper-va-exhausted-2026-10-29 (S59TH0, build 623; socialclub-helper-v8-tables-no-room's from round 631)"],
     },
@@ -11324,7 +11324,7 @@ RULES = [
         # [CRITICAL] line (ZGDNNJ, build 600) is the only other log of 2,270 with such a mirrored line.
         "all": [s("[guest-log]", "unhandled exception")],
         "reason": "The game itself printed an unhandled exception (a .NET NullReferenceException in its own code) and stopped there. No BCD "
-                  "setting is known to change that; send the log, the diagnostics now carried for this game name the call that failed.",
+                  "setting is known to change that; open a GitHub issue with the log, the diagnostics now carried for this game name the call that failed.",
         "evidence": ["blasphemous-managed-exception-2026-10-29 (Send Log JPZBGJ, build 622)"],
     },
     {
@@ -11430,7 +11430,7 @@ RULES = [
         # The timeout and crash reporter identify a loader wait, including in Age of Empires IV (CJ5HVA).
         # The lock holder's stack determines what it was waiting for.
         "all": [s("\"../dlls/ntdll/loader.c: loader_section\" wait timed out"), s("BugSplat64.dll")],
-        "reason": "The loader lock stayed busy while other threads waited, and the game stopped. Send the full log "
+        "reason": "The loader lock stayed busy while other threads waited, and the game stopped. Open a GitHub issue with the full log "
                   "with thread stacks to identify what the thread holding the lock was waiting for.",
         "evidence": ["age-of-empires-ii-de-loader-lock-2026-10-29 (2TBHD6, build 622)", "ES0P2E (build 611)",
                      "CJ5HVA (Age of Empires IV, build 721)"],
@@ -11879,7 +11879,7 @@ RULES = [
         "all": [s("kIOGPUCommandBufferCallbackErrorInnocentVictim", count=4), s("SubmissionsIgnored", count=20)],
         "reason": "The phone's GPU was reset while the game was drawing and stopped taking its work. Lower the options in the game's Graphics "
                   "menu (shadows, reflections, anti-aliasing, post effects, texture quality) and start again; if it happens again at the same "
-                  "place, send the log.",
+                  "place, open a GitHub issue with the log.",
         "evidence": ["gta-v-legacy-gpu-dead-played-2026-10-29 (Send Log 8PDF19, build 622)"],
     },
     {
@@ -11895,7 +11895,7 @@ RULES = [
         "all": [s("kIOGPUCommandBufferCallbackErrorHang"), s("SubmissionsIgnored", count=20)],
         "reason": "The phone's GPU hung while the game was drawing and then stopped taking its work (iOS ignores what the app submits after a "
                   "hang), so the game stopped. Lower the options in the game's Graphics menu (shadows, reflections, anti-aliasing, post effects, "
-                  "texture quality), let the device cool down and start again; if it happens again at the same place, send the log.",
+                  "texture quality), let the device cool down and start again; if it happens again at the same place, open a GitHub issue with the log.",
         "evidence": ["gpu-hang-then-dead-2026-11-02 (Send Log DTF7TH, build 626)"],
     },
     {
@@ -11930,7 +11930,7 @@ RULES = [
         "none": [s("SubmissionsIgnored", count=20)],
         "reason": "The phone's GPU timed out while the game was drawing (iOS then throws away the app's GPU work) and the game ran very "
                   "slowly afterwards. Lower the options in the game's Graphics menu (shadows, reflections, anti-aliasing, post effects, texture "
-                  "quality), close other apps, let the phone cool down and start again; if it happens again after the same time, send the log.",
+                  "quality), close other apps, let the phone cool down and start again; if it happens again after the same time, open a GitHub issue with the log.",
         "evidence": ["gta5-legacy-gpu-timeout-crawl-2026-11-01 (Send Log ZPJ6C8, build 626)", "FKSR9R (build 626)", "BW8EZZ, SS1WY8 (build 579)"],
     },
     {
@@ -11960,7 +11960,7 @@ RULES = [
         "all": [s("kIOGPUCommandBufferCallbackErrorInnocentVictim", count=4)],
         "reason": "The phone's GPU was reset while the game was drawing (iOS stops the GPU work of the whole app). Lower the options in the "
                   "game's Graphics menu (shadows, reflections, anti-aliasing, post effects, texture quality) and start again; if it happens "
-                  "again at the same place, send the log.",
+                  "again at the same place, open a GitHub issue with the log.",
         "evidence": ["re7-gpu-reset-2026-10-28 (Discord, build 622)"],
     },
     {
@@ -12223,7 +12223,7 @@ RULES = [
         # the client signed in within 1 to 7 s and its licence list stayed empty (0 apps) for the whole wait: Steam's side or the connection.
         "all": [s("session-auth-test-result=34", "[dock-report]"), s("the host reported the launch failed (code 34)")],
         "reason": "Steam did not send this game's licence within the wait. Check the connection and start again; from build 630 a slow "
-                  "sign-in gets more time. If it keeps timing out on a good connection, send the log.",
+                  "sign-in gets more time. If it keeps timing out on a good connection, open a GitHub issue with the log.",
         "evidence": ["dock-licence-list-timeout-2026-10-31 (Send Log 444TS8, build 626)", "tests/host/check-dock-licence-wait.py"],
     },
     {
@@ -12248,7 +12248,7 @@ RULES = [
         "none": [s("madeira_compile_diag", "Writing fx_2_0 sampler objects initializers is not implemented"),
                  s("madeira_compile_diag", "Aborting due to not yet implemented feature: Write pass assignments")],
         "reason": "The game builds its Direct3D 9 effects from text when it starts; its first effect (z_default.fx) was not built, and the "
-                  "game stopped on the first use of it. No setting is known; send the log.",
+                  "game stopped on the first use of it. No setting is known; open a GitHub issue with the log.",
         "evidence": ["astro-tripper-null-steam-client-2026-11-04 (Send Logs 6B2MKH = 4JPDV6, MK1ME2, WSXNYF, build 630)",
                      "astrotripper-fx2-effect-2026-11-11 (Send Log 41T6YN, build 653: the effect's compile refused 0.2 s before the fault)"],
     },
@@ -12483,7 +12483,7 @@ RULES = [
         # application. If you click Continue ...") appears twice and the launcher never starts FFVII.exe. The dialog is in no other archived log.
         "all": [s("[win-name] #", "Unhandled exception has occurred in your application")],
         "reason": "A .NET program (a game's launcher) showed its own unhandled-exception box, and no setting is known to change that. If the "
-                  "game's page has a Steam launch option that starts the game itself, pick that one; send the log, it names the exception.",
+                  "game's page has a Steam launch option that starts the game itself, pick that one; open a GitHub issue with the log, it names the exception.",
         "evidence": ["ffvii-launcher-winforms-exception-2026-10-29 (Send Log MMJZ8K, build 622)"],
     },
     {
@@ -12830,7 +12830,7 @@ RULES = [
         "none": [s("[phase] spawn:", "RockstarService.exe"), s("[phase] spawn:", "vc_redist")],
         "reason": "Rockstar's own installer stopped at its first check with a generic message, before it started anything. BCD installs the "
                   "launcher by itself when a Steam game from Rockstar is started from its Steam page; started by hand it can fail like this. "
-                  "You can try the installer with the arguments /s /t (what BCD uses), or send the log again from a run without 'Start "
+                  "You can try the installer with the arguments /s /t (what BCD uses), or open a GitHub issue with the log of a run without 'Start "
                   "Windows services first'.",
         "evidence": ["rockstar-installer-early-error-ztqn18-2026-10-29 (Send Log ZTQN18, round 624)"],
     },
@@ -12861,7 +12861,7 @@ RULES = [
         "all": [s("The Rockstar update service is unavailable (code 234)"), s("Failed to load social club UI, falling back to offline site")],
         "reason": "Rockstar's launcher could not reach Rockstar's servers (error 234), so its window stays empty. This is the launcher's own "
                   "network request, not a game setting. Try another network (a VPN, a DNS filter or a firewall that blocks rockstargames.com "
-                  "or akamaized.net can cause it), start the game again, and send the log.",
+                  "or akamaized.net can cause it), start the game again, and open a GitHub issue with the log.",
         "evidence": ["rockstar-launcher-update-service-unavailable-9gynav-2026-10-31 (Send Log 9GYNAV, build 623)"],
     },
     {
@@ -13067,7 +13067,7 @@ RULES = [
         # handler (xrDebugNew.cpp) reports "illegal instruction" in the game's log.
         "all": [s("Invalid instruction in entry block:"), s("xrDebugNew.cpp", "[guest-log]"), s("Description   : illegal instruction", "[guest-log]")],
         "reason": "The game's Lua engine called a function that is not there and the game's own crash handler took over. No setting changes "
-                  "this; send the log.",
+                  "this; open a GitHub issue with the log.",
         "evidence": ["stalker-clear-sky-luajit-bad-call-2026-11-01 (Send Log B2ZXF4 = GS2817, build 626)"],
     },
     {
@@ -13095,7 +13095,7 @@ RULES = [
         # statistics threads started, before drawing anything ("_set_abort_behavior _WRITE_CALL_REPORTFAULT unhandled", exit code 3); no
         # assert text, no exception, no missing DLL, and auto-tune spent an unchanged retry. The row's log-only lines carry more next time.
         "all": [s("_set_abort_behavior _WRITE_CALL_REPORTFAULT unhandled"), s("NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0x3)")],
-        "reason": "The program ended itself with abort() very early, before drawing anything. No setting is known for it; send the log.",
+        "reason": "The program ended itself with abort() very early, before drawing anything. No setting is known for it; open a GitHub issue with the log.",
         "evidence": ["aliens-colonial-marines-abort-2026-10-31 (Send Log PTF674, build 625; RWMCSH)"],
     },
     {
@@ -13138,7 +13138,7 @@ RULES = [
         # the row's log-only fault report (v2) names the code next time.
         "all": [s("[d3d9-last] dump (guest exception c0000005 at 00A1883E addr 00000004)")],
         "reason": "Fallout 3 stops in its own code on an empty object, always at the same place; the settings tried so far did not change it. "
-                  "The recommended list now asks for the code around it so the cause can be named; send the log.",
+                  "The recommended list now asks for the code around it so the cause can be named; open a GitHub issue with the log.",
         "evidence": ["fallout3-null-refcount-a1883e-2026-11-02 (Send Log RAQP7J, build 626; SECAPX, AN31VQ, J2C7MB, XFPNGF, 60WG56)"],
     },
     {
@@ -13257,7 +13257,7 @@ RULES = [
         # (exe RVA 0x567cd83, `mov rcx,[rcx+r8*8]; mov rcx,[rcx]; cmp [rcx+0x10],rax`, the same bytes in both logs). Why the table is empty
         # is not known; the row's log-only lines (v3) carry the game's own words next time.
         "all": [s("x86=4a 8b 0c c1 48 8b 09 48 39 41 10", "[guest-exact] ml885"), s("[mach_exc] UNHANDLED #1")],
-        "reason": "The game stops in its own code: it reads a table that is still empty. No BCD setting changes that yet; send the log.",
+        "reason": "The game stops in its own code: it reads a table that is still empty. No BCD setting changes that yet; open a GitHub issue with the log.",
         "evidence": ["re9-demo-empty-hash-table-2026-11-01 (Send Log KZ1HCB, build 626; 148HH2)"],
     },
     {
@@ -13303,7 +13303,7 @@ RULES = [
         # "[guest-code-at-fault]") is printed from build 630 to decode it.
         "all": [s("R13=0x72565c06461050bd", "[x86_live]"), s("Exception: Code: C0000005 Address: 0 AV EXEC of 0")],
         "reason": "Call of Duty: Black Ops III stops inside its own start-up code, in the part that looks up system functions, before its first "
-                  "window. It fails the same way in every log and no setting changes it yet; send the log.",
+                  "window. It fails the same way in every log and no setting changes it yet; open a GitHub issue with the log.",
         "evidence": ["blackops3-tls-null-call-2026-11-03 (Send Log NEXN61, build 626; E8390Y 623, 097R76 614, 6WYH1H 592, 4G9XAM 579)"],
     },
     {
@@ -13838,7 +13838,7 @@ RULES = [
         "outcomes": ["crashed", "exited-early", "hung"],
         "all": [s("[device] address-map=", "increased-memory=1"), s("[fex-arena] ml774 NO ARENA RESERVED")],
         "reason": "The install already has the increased memory limit. None of FEX's address bands could be reserved before the game started. "
-                  "Fully quit BCD, re-enable JIT, and send a new log if the first start still fails.",
+                  "Fully quit BCD, re-enable JIT, and open a GitHub issue with a new log if the first start still fails.",
         "evidence": ["CPM 2 JWW001 (build 1005), all nine candidates refused"],
     },
     {
@@ -14038,7 +14038,7 @@ RULES = [
         # translation is the likely reading: rdr1-mtlx-stale-translation-multiblock0 (6) and -smc-full (7) try the emulator's two switches
         # first; this verdict speaks once both were tried.
         "reason": "Red Dead Redemption stops inside one of its own start-up files (MTLX.dll), in code that rewrites itself. No setting is "
-                  "known to change it (the emulator's one-block and full-check modes were tried); please send the log.",
+                  "known to change it (the emulator's one-block and full-check modes were tried); please open a GitHub issue with the log.",
         "evidence": ["rdr1-mtlx-privileged-instruction-6m86bc-2026-10-29 (Send Log 6M86BC, build 622)", "709G0K, AC5WXM (iPad17,3)"],
     },
     {
@@ -14804,7 +14804,7 @@ RULES = [
                 s("[ios_audio] ml1230 pacing", "client wrote", since_launch=True),
                 s("[session] length=", "partial=1 play=0s frames=0", "game=Gears of War: Reloaded", since_launch=True)],
         "reason": "The audio stream started, but the partial session recorded no gameplay frames. Check whether the game's menu becomes visible "
-                  "and send a complete log if the display is still black.",
+                  "and open a GitHub issue with a complete log if the display is still black.",
         "evidence": ["Gears of War: Reloaded QV7WFQ (1009), zero frames after 124 seconds"],
     },
     {
@@ -15288,7 +15288,7 @@ RULES = [
                 + [s("Session log: logs/" + exe + "-") for exe in HEAVY_GAME_PROGRAMS] + [s("Steam game " + exe + ":") for exe in HEAVY_GAME_PROGRAMS]
                 + [s("library launch " + title + ":") for title in HEAVY_GAME_TITLES],
         "reason": "The GPU hung while the game was drawing. The next start runs BCD's newer Direct3D 11 translation layer, which fixes one known cause of "
-                  "this. If it still happens, send the log.",
+                  "this. If it still happens, open a GitHub issue with the log.",
         "evidence": ["witcher3-gpu-hang-2026-11-22 (Send Log 0DXDPE, build 686; also 2MTTPH, CT0AQ6, S3FFJ5)", "RE7 2BFAP2, DMC5 36MCH0 (712)",
                      "Discord 2026-11-24: RE7's freeze gone with env.MADEIRA_DXMT_FRESH = 1"],
     },
@@ -15383,7 +15383,7 @@ RULES = [
         "all": [s("[nvapi] query 0x0150e828 NvAPI_Initialize"), s("detach-wait: presents=0 running=1 elapsed=120s")],
         "none": [s("NvAPI_Initialize ->")],
         "reason": "The game asked BCD's NVIDIA stand-in whether an NVIDIA card is present and the answer never came back, so the game never started drawing. "
-                  "No setting is known to change this yet; send the log (Settings > Send log).",
+                  "No setting is known to change this yet; open a GitHub issue with the log.",
         "evidence": ["batman-arkham-knight-nvapi-initialize-never-answered-2026-11-24 (Send Log E874ZD, build 712; also 09S4HT, 8P4FZX)"],
     },
     {
@@ -15973,7 +15973,7 @@ RULES = [
         "outcomes": ["exited-early"],
         "all": [s("[steam-library] failed reason=timeout", count=2)],
         "none": [s("[steam-library] owned apps=")],
-        "reason": "Steam did not complete the library refresh. Retry from the Library screen. If it repeats, send the log "
+        "reason": "Steam did not complete the library refresh. Retry from the Library screen. If it repeats, open a GitHub issue with the log "
                   "from build 1014 or later, which records the Steam request stage on a failed refresh.",
         "evidence": ["steam-library-repeat-timeout-2026-12-12 (DJSJE0, build 1009)",
                      "tests/host/check-steam-library.py"],
@@ -16045,7 +16045,7 @@ RULES = [
                 s("[Wine child] BOOT FAILED", "guest-window-reserve", "0xc0000017", since_launch=True),
                 s("[guest-log]", "Unable to launch LANoire.exe.", since_launch=True)],
         "reason": "L.A. Noire's launcher drew its window, then the logged game launch failed while reserving its 32-bit address window. Fully close BCD "
-                  "and send the log from the first start if the same window allocation fails again.",
+                  "and open a GitHub issue with the log from the first start if the same window allocation fails again.",
         "evidence": ["L.A. Noire 8EY61A (1009), Rockstar error 137 identifies the actual game child"],
     },
     {
@@ -16902,7 +16902,7 @@ RULES = [
                 s("[phase] spawn:", "PathOfExileSteam.exe", since_launch=True),
                 s("[mach_exc] sym", "_platform_memmove", "_MTLBuffer_updateContents", count=2, since_launch=True)],
         "reason": "The graphics bridge faulted while copying data into a Metal buffer. Build 1014 records whether the allocation failed or the buffer "
-                  "lacks a CPU mapping. Send the new log if the same start still fails.",
+                  "lacks a CPU mapping. Open a GitHub issue with the new log if the same start still fails.",
         "evidence": ["Path of Exile 2 EK7PCK and NT5SV9 (1009), repeatable null target in WineMetal"],
     },
     {

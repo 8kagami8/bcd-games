@@ -23,7 +23,7 @@ extension BCDSettingsBackends {
         let jit = BCDPreviewJITBackend(variant: "")
         let dock = BCDPreviewDockBackend(variant: "")
         return BCDSettingsBackends(memory: BCDPreviewMemory(), graphics: BCDPreviewGraphics(), controls: BCDPreviewControls(),
-                            storage: BCDPreviewStorage(), dotNet: BCDPreviewDotNet(), logs: BCDPreviewLogs(), feedback: BCDPreviewFeedback(),
+                            storage: BCDPreviewStorage(), dotNet: BCDPreviewDotNet(), logs: BCDPreviewLogs(),
                             allSettings: BCDPreviewAllSettings(), about: BCDPreviewAbout(), developer: BCDPreviewDeveloper(),
                             vcRuntime: BCDPreviewVCRuntime(), gecko: BCDPreviewGecko(), vcRuntime32: BCDPreviewVCRuntime(),
                             custom: [
@@ -423,17 +423,6 @@ extension BCDSettingsBackends {
 }
 
 @MainActor final class BCDPreviewLogs: BCDLogsBackend {
-    private static let now = Date()
-    let recent = [
-        BCDLogFile(id: "a", name: "bcd-log.txt", date: BCDPreviewLogs.now - 300, bytes: 2_310_000),
-        BCDLogFile(id: "b", name: "war3.exe-2026-10-18_17-02-11.txt", date: BCDPreviewLogs.now - 3_600, bytes: 18_700_000),
-        BCDLogFile(id: "c", name: "bcd-log.prev.txt", date: BCDPreviewLogs.now - 7_400, bytes: 9_400_000),
-        BCDLogFile(id: "d", name: "hollow_knight.exe-2026-10-18_14-40-02.txt", date: BCDPreviewLogs.now - 11_000, bytes: 4_200_000),
-        BCDLogFile(id: "e", name: "GTA5.exe-2026-10-17_22-10-45.txt", date: BCDPreviewLogs.now - 80_000, bytes: 61_000_000),
-    ]
-    let sent = [BCDSentLog(code: "K7Q2-9XPA", name: "war3.exe-2026-10-16_22-24-07.txt", date: BCDPreviewLogs.now - 150_000)]
-    @Published private(set) var sending = false
-    @Published private(set) var sendStatus: String?
     @Published private(set) var liveLogState = BCDLiveLogState.off
     @Published private(set) var liveLogPreferences = BCDLiveLogPreferences()
     @Published private(set) var extendedLogging = false
@@ -442,7 +431,6 @@ extension BCDSettingsBackends {
     @Published private(set) var crashTuning = true
     var crashTuningRunning: Bool { true }
     var restartNeeded: Bool { false }
-    func send(_ log: BCDLogFile, comment: String) { sendStatus = "Sent. Code: P3MV-77KD (sample)" + (comment.isEmpty ? "" : ", with your comment") }
     func copy(_ code: String) {}
     func exportable() -> [URL] { [] }
     func setLiveLogAccess(_ on: Bool) {
@@ -462,65 +450,14 @@ extension BCDSettingsBackends {
     @Published private(set) var asksAfterUnexpectedClose = true
     @Published private(set) var screenshotsToPhotos = true
     @Published private(set) var asksBeforeFix = false
-    @Published private(set) var thinsLogs = false
     func setAsksAfterUnexpectedClose(_ on: Bool) { asksAfterUnexpectedClose = on }
     func setScreenshotsToPhotos(_ on: Bool) { screenshotsToPhotos = on }
     func setAsksBeforeFix(_ on: Bool) { asksBeforeFix = on }
-    func setThinsLogs(_ on: Bool) { thinsLogs = on }
     func setExtendedLogging(_ on: Bool) { extendedLogging = on }
     func setPerfTrace(_ on: Bool) { perfTrace = on }
     func diagnostic(_ item: BCDDiagnostic) -> Bool { diagnostics.contains(item) }
     func setDiagnostic(_ item: BCDDiagnostic, _ on: Bool) { if on { diagnostics.insert(item) } else { diagnostics.remove(item) } }
     func setCrashTuning(_ on: Bool) { crashTuning = on }
-    func refresh() {}
-}
-
-/// Feedback on sample data. -BCDSection feedback+typed|sending|sent|failed|nolog starts in that state;
-/// Send walks through sending to a code.
-@MainActor final class BCDPreviewFeedback: BCDFeedbackBackend {
-    private static let now = Date()
-    let draft = BCDFeedbackDraft()
-    @Published private(set) var newestLog: BCDFeedbackLog? = BCDFeedbackLog(name: "war3.exe-2026-10-19_09-12-40.txt", date: BCDPreviewFeedback.now - 600, bytes: 18_700_000)
-    @Published private(set) var sent = [
-        BCDSentFeedback(code: "R4D8TQ", kind: .idea, date: BCDPreviewFeedback.now - 90_000, line: "A button to hide the touch controls for a while"),
-        BCDSentFeedback(code: "M2XK7V", kind: .bug, date: BCDPreviewFeedback.now - 260_000, line: "Hollow Knight shows a black screen after the logo"),
-    ]
-    @Published private(set) var state = BCDFeedbackState.idle
-
-    init() {
-        switch UserDefaults.standard.string(forKey: "BCDSection")?.split(separator: "+").dropFirst().first {
-        case "typed":
-            draft.kind = .bug
-            draft.text = "Warcraft II closes by itself a minute after the first mission starts. It worked yesterday.\nI was on the Wi-Fi, in landscape, with a controller connected."
-            draft.attachLog = true
-        case "sending":
-            draft.text = "The touch controls do not come back after I pause the game."
-            state = .sending("Sending your message…")
-        case "sent":
-            state = .sent("K7Q2MX")
-        case "failed":
-            draft.kind = .idea
-            draft.text = "Let me rename a game in the library."
-            state = .failed("Not sent: The Internet connection appears to be offline. Your message is still here.")
-        case "nolog":
-            newestLog = nil
-            sent = []
-        default: break
-        }
-    }
-
-    func send() {
-        state = .sending("Sending your message…")
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in
-            guard let self else { return }
-            state = .sent("K7Q2MX")
-            sent.insert(BCDSentFeedback(code: "K7Q2MX", kind: draft.kind, date: Date(), line: String(draft.text.prefix(60))), at: 0)
-            draft.text = ""
-        }
-    }
-
-    func copy(_ code: String) {}
-    func refresh() {}
 }
 
 /// A slice of the real catalog, notes as the generator writes them (the old name included,

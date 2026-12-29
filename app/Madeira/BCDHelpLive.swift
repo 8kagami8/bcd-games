@@ -11,8 +11,8 @@ import UIKit
 // app's defaults (BCDDebugRules.save). The next session of that game is the run: the performance trace is asked for (BCDPerfTraceLive.guidedRun,
 // never saved) and the detailed log is turned on for the session only (the same flag as Settings › Logs › Detailed logs, put back when the
 // session ends; the saved setting is never touched, so an app that is closed meanwhile starts with what the player chose). When the session
-// ends, or the app comes back after being closed during the run, BCD asks once whether to send that log with the player's notes. A run is
-// asked about once; a game that starts meanwhile, or a day with no answer, drops it. Nothing is sent without a tap.
+// ends, or the app comes back after being closed during the run, BCD offers once to open a GitHub issue with the player's notes. A run is
+// asked about once; a game that starts meanwhile, or a day with no answer, drops it.
 //
 // Left out of the preview build (tools/ui-preview.py, ENGINE_BOUND).
 
@@ -54,7 +54,7 @@ import UIKit
         if BCDDebugRules.stale(current, now: now) { run = nil; BCDDebugRules.save(nil); return }
         guard current.matches(entryID: entry.id.uuidString, steamAppID: entry.steamAppID) else { return }
         current.phase = .running
-        current.logInode = BCDPerfTraceSend.inode(of: LogStore.shared.logFileURL)
+        current.logInode = BCDPerfTraceLive.inode(of: LogStore.shared.logFileURL)
         run = current
         BCDDebugRules.save(current)
         BCDPerfTraceLive.guidedRun = true
@@ -103,7 +103,7 @@ import UIKit
 
 // MARK: - The question after a run
 
-/// "Debug run finished. Send the log with your notes?" Once, when the library's own screen is free, as BCDCrashPrompt waits for it.
+/// "Debug run finished. Open a GitHub issue with your notes?" Once, when the library's own screen is free, as BCDCrashPrompt waits for it.
 @MainActor final class BCDDebugRunPrompt {
     static let shared = BCDDebugRunPrompt()
     private var timer: Timer?
@@ -144,21 +144,14 @@ import UIKit
     private func present(on top: UIViewController) {
         guard let run else { return }
         let log = BCDSessionRecorderLive.findLog(inode: run.logInode ?? 0)
-        let alert = UIAlertController(title: BCDDebugRules.offerTitle(run, closed: closed), message: BCDDebugRules.offerMessage(run, closed: closed),
+        let alert = UIAlertController(title: BCDDebugRules.offerTitle(run, closed: closed), message: BCDDebugRules.offerMessage(run, closed: closed, log: log?.lastPathComponent),
                                       preferredStyle: .alert)
-        if let log {
-            let send = UIAlertAction(title: "Send log", style: .default) { _ in
-                BCDLogComment.prefill = BCDDebugRules.comment(for: run)
-                BCDLogComment.ask(for: log, { comment in
-                    LogUpload.send(log, game: LogUpload.game(of: log), comment: comment, done: { result in
-                        BCDCrashPrompt.report(result)
-                    })
-                }, cancelled: nil)
-            }
-            alert.addAction(send)
-            alert.preferredAction = send
+        let report = UIAlertAction(title: "Open a GitHub issue", style: .default) { _ in
+            BCDIssueReport.open(title: run.title, body: BCDDebugRules.comment(for: run))
         }
-        alert.addAction(UIAlertAction(title: log == nil ? "OK" : "Not now", style: .cancel))
+        alert.addAction(report)
+        alert.preferredAction = report
+        alert.addAction(UIAlertAction(title: "Not now", style: .cancel))
         top.present(alert, animated: true)
         LogStore.shared.log("[debug-run] asked about the log of \(run.title)\(log == nil ? " (its log is gone)" : "")")
         self.run = nil

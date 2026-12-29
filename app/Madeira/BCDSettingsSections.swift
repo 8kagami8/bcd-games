@@ -1432,21 +1432,6 @@ struct BCDMFC32Settings<Backend: BCDVCRuntimeBackend>: View {
 
 // MARK: - Logs
 
-struct BCDLogFile: Identifiable, Hashable {
-    var id: String            // its path
-    var name: String          // its file name
-    var date: Date
-    var bytes: Int64
-    var hasGame = true        // round 624 (agent N S6): a game's session is in it (LogUpload.hasGame); false: BCD's own start-up only
-}
-
-struct BCDSentLog: Identifiable, Hashable {
-    var id: String { code }
-    var code: String
-    var name: String
-    var date: Date
-}
-
 /// The diagnostics switches beside extended logging (each an engine option; the live
 /// backend knows which).
 enum BCDDiagnostic: String, CaseIterable, Identifiable {
@@ -1491,15 +1476,6 @@ enum BCDLiveLogState {
 }
 
 @MainActor protocol BCDLogsBackend: ObservableObject {
-    /// Said before a log is sent (an install without the increased memory limit); nil: nothing.
-    var sendLogAdvice: String? { get }
-    /// The newest logs, newest first: only these can be sent.
-    var recent: [BCDLogFile] { get }
-    var sent: [BCDSentLog] { get }
-    var sending: Bool { get }
-    var sendStatus: String? { get }
-    /// `comment`: the sender's words for the top of the log (BCDLogComment), empty for none.
-    func send(_ log: BCDLogFile, comment: String)
     func copy(_ code: String)
     /// BCD's own logs, ready for the share sheet.
     func exportable() -> [URL]
@@ -1519,26 +1495,21 @@ enum BCDLiveLogState {
     var crashTuningRunning: Bool { get }
     func setCrashTuning(_ on: Bool)
     var restartNeeded: Bool { get }
-    func refresh()
-    /// After a session that closed unexpectedly, BCD asks once whether to send its log (BCDSessionRecorderLive.swift).
+    /// After a session that closed unexpectedly, BCD offers once to report it (BCDSessionRecorderLive.swift).
     var asksAfterUnexpectedClose: Bool { get }
     func setAsksAfterUnexpectedClose(_ on: Bool)
     /// A screenshot from the in-game menu is also added to Photos (BCDScreenshotLive.swift).
     var screenshotsToPhotos: Bool { get }
     func setScreenshotsToPhotos(_ on: Bool)
-    /// A line a second (frame rate, CPU, memory, heat) kept for the session and sent with its log (BCDPerfTraceLive.swift). Off unless turned on.
+    /// A line a second (frame rate, CPU, memory, heat) kept for the session (BCDPerfTraceLive.swift). Off unless turned on.
     var perfTrace: Bool { get }
     func setPerfTrace(_ on: Bool)
     /// madeira-bcd (Porthole port, item 10): auto-tune asks before it tries a fix. Off unless turned on.
     var asksBeforeFix: Bool { get }
     func setAsksBeforeFix(_ on: Bool)
-    /// madeira-bcd (Porthole port, item 11): a big log is sent without most of its repeated diagnostics. Off unless turned on.
-    var thinsLogs: Bool { get }
-    func setThinsLogs(_ on: Bool)
 }
 
 extension BCDLogsBackend {
-    var sendLogAdvice: String? { nil }
     func setLiveLogKeepKey(_ keep: Bool) {}
     func resetLiveLogKey() {}
     var asksAfterUnexpectedClose: Bool { true }
@@ -1549,8 +1520,6 @@ extension BCDLogsBackend {
     func setPerfTrace(_ on: Bool) {}
     var asksBeforeFix: Bool { false }
     func setAsksBeforeFix(_ on: Bool) {}
-    var thinsLogs: Bool { false }
-    func setThinsLogs(_ on: Bool) {}
 }
 
 struct BCDLogsSettings<Backend: BCDLogsBackend>: View {
@@ -1605,34 +1574,6 @@ struct BCDLogsSettings<Backend: BCDLogsBackend>: View {
                     BCDSettingsInfoRow(title: "Live logs unavailable", note: message + " Turn access off and on to retry.", value: "")
                 }
             }
-            BCDSettingsGroup(title: "Send a log",
-                             footer: "Choose a log to send it. On this device BCD first takes out folder paths, user names, e-mail and IP addresses, then compresses it and sends it; the compressed copy is deleted right after. You get a code: quote it when you report a problem.") {
-                if backend.recent.isEmpty {
-                    BCDSettingsInfoRow(title: "No logs yet", note: "A log appears once a game has run.", value: "")
-                }
-                ForEach(backend.recent) { log in
-                    BCDSettingsActionRow(id: BCDSettingsID.control(.logs, "send.\(log.name)"), title: BCDSettingsText.logName(log.name),
-                                         note: "\(BCDFormat.dateTime(log.date)) · \(BCDFormat.bytes(log.bytes))",
-                                         symbol: "paperplane", enabled: !backend.sending) { confirmSend(log) }
-                }
-                if let status = backend.sendStatus {
-                    Text(status).font(BCDStyle.label(14)).foregroundStyle(BCDStyle.lavender)
-                        .padding(.horizontal, 14).padding(.vertical, 11)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-            }
-            if !backend.sent.isEmpty {
-                BCDSettingsGroup(title: "Sent", footer: "Choose a code to copy it.") {
-                    ForEach(backend.sent.prefix(5)) { item in
-                        BCDSettingsActionRow(id: BCDSettingsID.control(.logs, "sent.\(item.code)"), title: item.code,
-                                             note: "\(BCDSettingsText.logName(item.name)) · \(BCDFormat.dateTime(item.date))",
-                                             detail: copied == item.code ? "Copied" : nil, symbol: "doc.on.doc") {
-                            backend.copy(item.code)
-                            copied = item.code
-                        }
-                    }
-                }
-            }
             BCDSettingsGroup(title: "Export") {
                 BCDSettingsActionRow(id: BCDSettingsID.control(.logs, "export"), title: "Export BCD's log",
                                      note: "This run's log and the one before, to save or share.", symbol: "square.and.arrow.up") {
@@ -1645,12 +1586,8 @@ struct BCDLogsSettings<Backend: BCDLogsBackend>: View {
                                      note: "More detail in each game's log. It slows games a little: turn it on to report a problem.",
                                      isOn: backend.extendedLogging) { backend.setExtendedLogging($0) }
                 BCDSettingsToggleRow(id: BCDSettingsID.control(.logs, "perftrace"), title: "Performance trace",
-                                     note: "While a game runs, BCD writes one line a second (frame rate, the slowest frame, CPU, memory left, heat) to a small file, an hour at most. When you send that game's log, the trace goes with it, so a slowdown can be seen in time. Costs nothing while off.",
+                                     note: "While a game runs, BCD writes one line a second (frame rate, the slowest frame, CPU, memory left, heat) to a small file, an hour at most. The file is in \(BCDDebugRules.logPlace) › traces. Costs nothing while off.",
                                      isOn: backend.perfTrace) { backend.setPerfTrace($0) }
-                // madeira-bcd (Porthole port, item 11): off by default.
-                BCDSettingsToggleRow(id: BCDSettingsID.control(.logs, "thinlogs"), title: "Make big logs smaller before sending",
-                                     note: "A log of 1.5 MB or more is sent without most of its repeated diagnostics: the first 150 lines of each kind and one in 40 after that, with BCD's own lines, its measurements and the start and end of the log kept whole. It sends faster; the log on this device stays complete. Off: logs are sent whole.",
-                                     isOn: backend.thinsLogs) { backend.setThinsLogs($0) }
                 ForEach(BCDDiagnostic.allCases) { item in
                     BCDSettingsToggleRow(id: BCDSettingsID.control(.logs, item.rawValue), title: item.title, note: item.note,
                                          isOn: backend.diagnostic(item)) { backend.setDiagnostic(item, $0) }
@@ -1671,11 +1608,11 @@ struct BCDLogsSettings<Backend: BCDLogsBackend>: View {
                                          isOn: backend.asksBeforeFix) { backend.setAsksBeforeFix($0) }
                 }
                 BCDSettingsToggleRow(id: BCDSettingsID.control(.logs, "crashprompt"), title: "Ask about a session that closed unexpectedly",
-                                     note: "When BCD was closed while a game was running (iOS ran out of memory, or it crashed), BCD asks once at the next start whether to send that session's log. It never asks twice about the same session.",
+                                     note: "When BCD was closed while a game was running (iOS ran out of memory, or it crashed), BCD offers once at the next start to open a GitHub issue. It never asks twice about the same session.",
                                      isOn: backend.asksAfterUnexpectedClose) { backend.setAsksAfterUnexpectedClose($0) }
             }
             BCDSettingsGroup(title: "Screenshots",
-                             footer: "Take one from a game's menu under Tools. They are kept in Files › BCD › Screenshots. When you send a log, you can send the screenshot taken during that session too: a small copy of it (about 100 KB) goes as it is, because BCD cannot take anything out of a picture the way it does from a log. The picture kept in Files stays full size.") {
+                             footer: "Take one from a game's menu under Tools. They are kept in Files › BCD › Screenshots.") {
                 BCDSettingsToggleRow(id: BCDSettingsID.control(.logs, "shotphotos"), title: "Also add them to Photos",
                                      note: "BCD only adds pictures and never reads your photos. The first screenshot asks iOS for permission.",
                                      isOn: backend.screenshotsToPhotos) { backend.setScreenshotsToPhotos($0) }
@@ -1685,7 +1622,6 @@ struct BCDLogsSettings<Backend: BCDLogsBackend>: View {
             }
         }
         .sheet(item: $sharing) { BCDShareSheet(items: $0.urls) }
-        .onAppear { backend.refresh() }
     }
 
     private var preferredPortRow: some View {
@@ -1717,28 +1653,6 @@ struct BCDLogsSettings<Backend: BCDLogsBackend>: View {
         backend.setLiveLogPort(port)
     }
 
-    private func confirmSend(_ log: BCDLogFile) {
-        // Round 624 (agent N S6): the newest log of a fresh start holds no game; the game played last is in another log: offer that one first.
-        let items = backend.recent.map { BCDLogChoice.Item(name: $0.name, modified: $0.date, hasGame: $0.hasGame) }
-        if !log.hasGame, items.first?.name == log.name, let i = BCDLogChoice.gameLogToOffer(items, now: Date()) {
-            let game = backend.recent[i]
-            model.ask(BCDSettingsConfirm(title: "Send \(BCDSettingsText.logName(log.name))?",
-                                         message: "This log holds only what BCD did since it was opened again; no game ran in it. The game you played "
-                                            + "is in \u{201C}\(BCDSettingsText.logName(game.name))\u{201D} (\(BCDFormat.dateTime(game.date)))."
-                                            + (backend.sendLogAdvice.map { "\n\n" + $0 } ?? ""),
-                                         choices: [.init(title: "Send \(BCDSettingsText.logName(game.name))") {
-                                                       BCDLogComment.ask(for: URL(fileURLWithPath: game.id)) { backend.send(game, comment: $0) } },
-                                                   .init(title: "Send this log anyway") {
-                                                       BCDLogComment.ask(for: URL(fileURLWithPath: log.id)) { backend.send(log, comment: $0) } }]))
-            return
-        }
-        // An install without the increased memory limit: the setup is the usual cause, so say what fixes it
-        // first (MemoryRights.swift, through the live backend); sending is still possible.
-        model.ask(BCDSettingsConfirm(title: "Send \(BCDSettingsText.logName(log.name))?",
-                                     message: "\(BCDFormat.bytes(log.bytes)), cleaned on this device before it leaves."
-                                        + (backend.sendLogAdvice.map { "\n\n" + $0 } ?? ""),
-                                     choices: [.init(title: "Send") { BCDLogComment.ask(for: URL(fileURLWithPath: log.id)) { backend.send(log, comment: $0) } }]))
-    }
 }
 
 struct BCDShareItems: Identifiable {
@@ -1855,7 +1769,7 @@ struct BCDDeveloperSettings<Backend: BCDDeveloperBackend>: View {
                     model.ask(BCDSettingsConfirm(title: "Clear this run's log?", message: "Earlier games' logs stay.",
                                                  choices: [.init(title: "Clear", destructive: true) { backend.clearLog() }]))
                 }
-                BCDSettingsActionRow(id: BCDSettingsID.control(.developer, "logs"), title: "Send, export, logging switches",
+                BCDSettingsActionRow(id: BCDSettingsID.control(.developer, "logs"), title: "Export, logging switches",
                                      symbol: "doc.text") { model.go(to: .logs) }
             }
             BCDSettingsGroup(title: "Controller check", footer: "Press a button or move a stick: the lines follow it.") {

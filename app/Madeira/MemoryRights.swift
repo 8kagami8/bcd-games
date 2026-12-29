@@ -8,17 +8,13 @@ import Foundation
 // build leaves it out. An install without the increased memory limit (owner, 2026-10-21: say so, never block). iOS then closes large
 // games early, while small games can still run: of 89 logs from such installs, Doom 3, GTA V Legacy, Moonlighter and
 // Tomb Raider: Underworld got in game, so nothing is refused. BCD says it once per build in a small box with OK over
-// the library, and again where a log is sent, because such a log names the setup, not a bug BCD can fix.
+// the library.
 // The entitlement read agrees with the provisioning profile line (`profile-increased-memory=`) on all 427 logged
 // installs that have both (89 without, 338 with), so it is the signal.
 
 enum MemoryRights {
     /// Read once per run; the entitlements do not change while BCD runs.
     static let lacking: Bool = !EntitlementStatus.check().increasedMemory
-
-    /// Where a log is sent (Settings › Logs, a game's page).
-    static let sendLogAdvice = "This install lacks the increased memory limit, the usual cause of crashes on it. "
-        + "Add it with GetMoreRam, or sign BCD with a paid developer account, before sending a log."
 
     /// The box at start.
     static let startNotice = "This install lacks the increased memory limit, so iOS closes large games early; "
@@ -55,7 +51,7 @@ enum MemoryRights {
     /// Round 630 (agent A1 S6): the box's title for a copy that cannot use JIT.
     static let notDebuggableTitle = "JIT can't turn on"
     static let poolStopWords = "Last time BCD stopped before its JIT memory was ready for the game. "
-        + "Check Settings › JIT, then try starting the game again. If it happens again, send a log from Settings › Logs so the last completed step can be checked."
+        + "Check Settings › JIT, then try starting the game again. If it happens again, open a GitHub issue with the log so the last completed step can be checked."
     func lastStartStoppedDuringPoolSetup() {
         if started {
             if message == nil { title = Self.poolStopTitle; message = Self.poolStopWords }

@@ -7,16 +7,13 @@ import Photos
 import UIKit
 import os
 
-// A screenshot of the game from the in-game menu (Tools › Take a screenshot), and its way to Send Log.
+// A screenshot of the game from the in-game menu (Tools › Take a screenshot).
 //
 //  - The picture is the game's own surface (MetalHostView): the window of BCD's menu, HUD and touch controls is a different window,
 //    so none of it is in the picture. It is drawn at most 2000 pixels on the long side, as a JPEG, and kept in Documents/Screenshots
 //    (Files › BCD › Screenshots); with the switch on (the default) and the player's permission it is added to Photos too, add-only:
 //    BCD never reads the photo library.
 //  - It is drawn only when the app has 160 MB to spare, so a game close to iOS's limit is never asked for 10 MB more.
-//  - Send Log offers to send the picture that belongs to the log being sent (BCDLogComment, LogUpload). What is sent is a separate small
-//    copy of about 100 KB at most (BCDScreenshotShrink), made when the log goes; the picture kept here is not touched. It is sent as it
-//    is, and the dialog says so.
 //
 // Left out of the preview build (tools/ui-preview.py, ENGINE_BOUND).
 
@@ -30,12 +27,6 @@ import os
 
     static var folder: URL? {
         MadeiraConfig.documents?.appendingPathComponent(BCDScreenshotRules.folder, isDirectory: true)
-    }
-
-    /// Once at start: Send Log's comment dialog learns to offer a picture.
-    static func install() {
-        BCDLogComment.screenshotFor = { log in candidate(for: log) }
-        BCDLogComment.screenshotChosen = { log, shot in LogUpload.attach(shot, to: log) }
     }
 
     // MARK: Taking one
@@ -152,21 +143,5 @@ import os
         DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
             if model.sessionMessage == text { model.sessionMessage = "" }
         }
-    }
-
-    // MARK: Send Log
-
-    /// The newest picture that belongs to `log` (taken while it was being written, give or take a minute), or nil.
-    static func candidate(for log: URL) -> URL? {
-        guard let folder else { return nil }
-        let fm = FileManager.default
-        guard let names = try? fm.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.contentModificationDateKey]) else { return nil }
-        let end = LogUpload.modified(log)
-        let start = BCDScreenshotRules.start(ofLogNamed: log.lastPathComponent)
-        let shots = names.filter { $0.pathExtension.lowercased() == "jpg" }.compactMap { url -> (URL, Date)? in
-            guard let date = try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate else { return nil }
-            return BCDScreenshotRules.belongs(shot: date, logStart: start, logEnd: end) ? (url, date) : nil
-        }
-        return shots.max { $0.1 < $1.1 }?.0
     }
 }

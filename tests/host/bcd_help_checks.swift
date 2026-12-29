@@ -34,7 +34,7 @@ func debugRuns() {
     run.problem = ""
     check("a run whose problem was not said has none, and its words leave it out",
           BCDDebugRules.problem(run) == nil && BCDDebugRules.comment(for: run) == "Guided debug run." && BCDDebugRules.problemWords(run) == "not said"
-          && !BCDDebugRules.offerMessage(run, closed: false).contains("(") )
+          && !BCDDebugRules.offerMessage(run, closed: false, log: nil).contains("(") )
     run.steps = "open the map"
     check("... with steps: just the steps", BCDDebugRules.comment(for: run) == "Guided debug run. What I did: open the map")
     run.steps = ""
@@ -55,9 +55,11 @@ func debugRuns() {
           BCDDebugRules.offerable(run, appJustStarted: true, now: 2000) && !BCDDebugRules.offerable(run, appJustStarted: false, now: 2000))
     run.phase = .ended; run.endedAt = 1500
     check("a finished run is offered", BCDDebugRules.offerable(run, appJustStarted: false, now: 2000))
-    check("the question says what is sent and that nothing is sent without Send",
-          BCDDebugRules.offerMessage(run, closed: false).contains("Nothing is sent unless you choose Send")
-          && BCDDebugRules.offerMessage(run, closed: true).contains("closed during the debug run") && BCDDebugRules.offerTitle(run, closed: true) == "The debug run closed BCD")
+    check("the question offers a GitHub issue and names the log and where it is",
+          BCDDebugRules.offerMessage(run, closed: false, log: "a.txt").contains("Open a GitHub issue with your notes?")
+          && BCDDebugRules.offerMessage(run, closed: false, log: "a.txt").contains("Files › BCD › logs (a.txt).")
+          && BCDDebugRules.offerMessage(run, closed: false, log: nil).hasSuffix("Files › BCD › logs.")
+          && BCDDebugRules.offerMessage(run, closed: true, log: nil).contains("closed during the debug run") && BCDDebugRules.offerTitle(run, closed: true) == "The debug run closed BCD")
 
     let suite = UserDefaults(suiteName: "bcd-help-check-\(UUID().uuidString)")!
     BCDDebugRules.save(run, suite)
@@ -66,85 +68,28 @@ func debugRuns() {
     check("... and removed", BCDDebugRules.load(suite) == nil)
 }
 
-func feedback() {
-    var draft = BCDGameFeedbackDraft()
-    check("nothing is composed before a result is chosen", BCDGameFeedbackCore.text(game: "X", draft: draft, numbers: nil) == nil)
-    draft.result = .fine
-    draft.issues = [.sound, .slow]
-    draft.words = "stutters in the\ncity\u{7} but fine elsewhere"
-    let numbers = ["play": "1180s", "avg": "58.7", "low1": "41.2", "api": "D3D11/64", "game": "Hollow Knight", "length": "1234s", "evil": "x"]
-    let text = BCDGameFeedbackCore.text(game: "Hollow Knight", draft: draft, numbers: numbers)!
-    print("note: " + text.replacingOccurrences(of: "\n", with: " ¶ "))
-    let lines = text.split(separator: "\n").map(String.init)
-    check("the first line is machine-readable: result, the problems in a fixed order, the game last",
-          lines[0] == "[game-feedback] result=fine issues=slow,sound game=Hollow Knight", lines[0])
-    check("the numbers are the summary's, only the keys the message may repeat (no game name, no unknown key)",
-          lines[1] == "numbers: play=1180s avg=58.7 low1=41.2 api=D3D11/64", lines[1])
-    check("the player's words follow, in one line, without control characters", lines[2] == "stutters in the city but fine elsewhere" && lines.count == 3)
-    draft.includeNumbers = false
-    check("without the numbers there is no numbers line", !BCDGameFeedbackCore.text(game: "G", draft: draft, numbers: numbers)!.contains("numbers:"))
-    check("with no numbers to include there is no numbers line", !BCDGameFeedbackCore.text(game: "G", draft: BCDGameFeedbackDraft(result: .great), numbers: nil)!.contains("numbers:"))
-    draft = BCDGameFeedbackDraft(result: .broken)
-    let bare = BCDGameFeedbackCore.text(game: "Game\nWith = odd name", draft: draft, numbers: nil)!
-    check("no problem ticked is 'none'; the game's name is one line and cannot start another", bare == "[game-feedback] result=broken issues=none game=Game With = odd name", bare)
-    check("... and reads back", BCDGameFeedbackCore.parse(bare) == BCDGameFeedbackCore.Parsed(result: "broken", issues: [], game: "Game With = odd name"))
-    check("the message reads back with its problems", BCDGameFeedbackCore.parse(text) == BCDGameFeedbackCore.Parsed(result: "fine", issues: ["slow", "sound"], game: "Hollow Knight"))
-    check("something that is not a game feedback is not parsed", BCDGameFeedbackCore.parse("hello") == nil && BCDGameFeedbackCore.parse("[game-feedback] result=fine") == nil)
-    draft.words = String(repeating: "é", count: 5000)
-    let long = BCDGameFeedbackCore.text(game: String(repeating: "g", count: 300), draft: draft, numbers: numbers)!
-    check("the message stays inside the intake's 4000 characters (3000 of words, 80 of the game's name)",
-          long.unicodeScalars.count <= 4000 && BCDDebugRules.maxSteps == 600 && BCDGameFeedbackCore.maxWords == 3000, "\(long.unicodeScalars.count)")
-    check("a value with spaces or an equals sign cannot split a field", BCDGameFeedbackCore.token("a b=c\n") == "abc")
-    check("the question shows the whole message and what goes with it",
-          BCDGameFeedbackCore.confirmation(message: text, attachLog: false).contains(text) && BCDGameFeedbackCore.confirmation(message: text, attachLog: false).contains("No name or account")
-          && BCDGameFeedbackCore.confirmation(message: text, attachLog: true).contains("last log goes first") && BCDGameFeedbackCore.confirmation(message: text, attachLog: true).contains("performance trace"))
-}
-
 func section() {
     var s = BCDHelpState()
     let g0 = BCDGameHelp.group(s)
     let ids = g0.settings.map(\.id)
     check("the section is Help with this game, a row of Options' own list", g0.id == "help" && g0.title == "Help with this game" && g0.parent == nil)
-    check("rows: launch check, the debug run (problem, steps, start), the feedback (result, six problems, words, numbers, log, send)",
-          ids == ["help.ready", "help.problem", "help.steps", "help.start", "help.fb.result"]
-              + BCDFeedbackIssue.allCases.map { "help.fb.issue." + $0.rawValue } + ["help.fb.words", "help.fb.numbers", "help.fb.log", "help.fb.send"], "\(ids)")
-    let send0 = g0.settings.first { $0.id == "help.fb.send" }!
-    check("Send feedback waits for a result", send0.locked == "Choose how it ran first." && send0.question == nil)
-    check("Start a debug run asks first and says nothing is sent unless the player chooses Send",
-          g0.settings.first { $0.id == "help.start" }!.question?.message.contains("nothing is sent unless you choose Send") == true)
-    check("the log toggle is locked without a log", g0.settings.first { $0.id == "help.fb.log" }!.locked != nil)
-    check("the first row of each block starts a heading", g0.settings[0].heading == "Before you play" && g0.settings[1].heading == "Debug run" && g0.settings[4].heading == "Tell BCD how it ran")
+    check("rows: launch check, the debug run (problem, steps, start)", ids == ["help.ready", "help.problem", "help.steps", "help.start"], "\(ids)")
+    check("Start a debug run asks first and says a GitHub issue is offered afterwards",
+          g0.settings.first { $0.id == "help.start" }!.question?.message.contains("offers to open a GitHub issue with your notes") == true)
+    check("the first row of each block starts a heading", g0.settings[0].heading == "Before you play" && g0.settings[1].heading == "Debug run")
     check("the problem choice starts at 'Not said' and lists the seven problems after it",
           g0.settings[1].choices.count == 8 && g0.settings[1].choices.first?.label == "Not said" && g0.settings[1].value == "" && g0.settings[1].isDefault)
     check("the section has no warning-coloured note of its own (the rows say it)", g0.note == nil)
-    check("the result choice starts with 'Not chosen'", g0.settings[4].choices.first?.label == "Not chosen" && g0.settings[4].choices.count == 5)
-    check("the headline: debug run and feedback", g0.headline == "Debug run, feedback")
+    check("the headline: debug run", g0.headline == "Debug run")
     check("the launch check row says it is looking until it is done", g0.settings[0].value == "Looking…")
 
-    s.feedback.result = .hard
-    s.feedback.issues = [.slow]
-    s.hasLog = true
-    s.feedback.attachLog = true
-    s.message = BCDGameFeedbackCore.text(game: "Hollow Knight", draft: s.feedback, numbers: nil)
     s.readinessChecked = true
     let g1 = BCDGameHelp.group(s)
-    let send1 = g1.settings.first { $0.id == "help.fb.send" }!
-    check("with a result, Send feedback is open and its question holds the whole message",
-          send1.locked == nil && send1.question?.message.contains("[game-feedback] result=hard issues=slow game=Hollow Knight") == true
-          && send1.question?.message.contains("last log goes first") == true && send1.question?.confirm == "Send")
-    check("the log toggle is open with a log", g1.settings.first { $0.id == "help.fb.log" }!.locked == nil)
-    check("a ticked problem shows as on", g1.settings.first { $0.id == "help.fb.issue.slow" }!.isOn)
     check("a clean launch check says nothing is missing", g1.settings[0].value == "Nothing missing")
     s.readiness = "x.exe wants mfc140u.dll."
     check("a launch check with a finding says see below, and the headline warns", BCDGameHelp.group(s).settings[0].value == "See below" && BCDGameHelp.group(s).headline == "Something is missing"
           && BCDGameHelp.group(s).settings[0].note == "x.exe wants mfc140u.dll.")
-    s.sending = true
-    check("while sending, the button is locked", BCDGameHelp.group(s).settings.first { $0.id == "help.fb.send" }!.locked == "Sending…")
-    s.sending = false
-    s.status = "Sent. Your code: K7Q2MX"
-    let g2 = BCDGameHelp.group(s)
-    check("a status shows as the last row", g2.settings.last?.id == "help.fb.status" && g2.settings.last?.note == "Sent. Your code: K7Q2MX")
-    check("issue ids read back", BCDGameHelp.issue(ofID: "help.fb.issue.sound") == .sound && BCDGameHelp.issue(ofID: "help.fb.issue.nope") == nil && BCDGameHelp.issue(ofID: "help.start") == nil)
+
 }
 
 func readiness() {
@@ -294,7 +239,6 @@ func readiness() {
             exit(0)
         }
         debugRuns()
-        feedback()
         section()
         readiness()
         print(failures == 0 ? "bcd_help_checks: PASS (\(checks) checks)" : "bcd_help_checks: \(failures) FAILED")

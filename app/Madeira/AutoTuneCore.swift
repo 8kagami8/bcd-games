@@ -568,7 +568,7 @@ final class AutoTuneLogScanner {
         // at stage 5 from the previous run's "alive t+1502s", so no early-exit rule could match.
         if Self.find(l, Self.mPrevEnd) != nil { return }
         // Night round 2026-11-11 (agents G10 S2, G1 note on 778A58): the sender's own words ("[user-comment] ..." lines at the top of a sent log,
-        // LogUploadCore.commentLines) are a person's text, never the game's: Alan Wake 778A58's comment quoted a shader message and matched
+        // "[user-comment]" lines) are a person's text, never the game's: Alan Wake 778A58's comment quoted a shader message and matched
         // dxmt-d3d9-vs-ps-interface ("FIX-FAILED") although the log has no such failure. The app's own live log never has these lines.
         if l.count >= Self.mUserComment.count, Self.mUserComment.indices.allSatisfy({ l[$0] == Self.mUserComment[$0] }) { return }
         if Self.find(l, Self.mLibraryLaunch) != nil {
@@ -1628,7 +1628,7 @@ struct AutoTuneState: Codable, Equatable {
         var text = "\(knownLead): \(knownReason ?? known ?? "")"
         if knownNoFix != true, let fixed = knownFixedIn {
             if let ran = knownBuild, ran >= fixed {
-                text += " Build \(fixed) fixed this crash, yet build \(ran) still showed it: export the report to send it."
+                text += " Build \(fixed) fixed this crash, yet build \(ran) still showed it: export the report and attach it to a GitHub issue."
             } else {
                 text += " Fixed in build \(fixed): update BCD."
             }

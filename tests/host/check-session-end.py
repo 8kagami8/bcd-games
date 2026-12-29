@@ -70,8 +70,8 @@ func require(_ condition: @autoclosure () -> Bool, _ label: String) {
 
         // The words.
         require(R.message(exitCode: 0) == nil, "exit code 0 (a normal quit): no message")
-        require(R.message(exitCode: 3) == "The game closed (exit code 3). If it keeps happening, open its page and send its log.",
-                "exit code 3: short, factual, points at the game page's Send Log")
+        require(R.message(exitCode: 3) == "The game closed (exit code 3). If it keeps happening, open a GitHub issue with its log.",
+                "exit code 3: short, factual, points at GitHub issues")
         require(R.message(exitCode: 1)?.contains("exit code 1") == true, "exit code 1")
         // Night round 2026-11-11 (G3 S11; DOOM 3: BFG Edition DVXP0H, RATRZ0): a setup or language tool that closes at once with 0 and no picture
         require(R.setupToolWords(fileName: "language_setup.exe", exitCode: 0, seconds: 5.8, presented: false)

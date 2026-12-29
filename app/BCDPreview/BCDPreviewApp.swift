@@ -74,7 +74,6 @@ struct BCDPreviewApp: App {
                                        rumble: [1: 50], touchSlot: defaults.bool(forKey: "BCDEmpty") ? 0 : 1)
         BCDAddGameSource.backend = BCDAddGameSample()
         BCDAchievementSource.make = { BCDAchievementSample() }
-        BCDCompatibilitySample.prepare()
         BCDModsSource.backend = BCDModsSample()
         BCDWorkshopSource.backend = BCDWorkshopSample()   // -BCDTab workshop[-<game id>[-browse|-card]] (BCDWorkshopSample.swift)
         BCDLauncherSample.prepare(defaults.string(forKey: "BCDSection"))   // the launchers' chips (Battle.net, EA app) on sample data
@@ -141,8 +140,6 @@ struct BCDPreviewApp: App {
         } else if tab == "achievements" {
             BCDAchievementPage(route: BCDAchievementRoute(appID: 620, title: "Portal 2"), close: {})
                 .environmentObject(focus)
-        } else if tab == "compatibility", let game = store.games.first(where: { $0.id == "367520" }) {
-            BCDCompatibilityView(game: game, close: {}).environmentObject(focus)
         } else if tab == "mods", let game = store.games.first(where: { $0.id == "367520" }) {
             // BCD 2026-12-16. The standalone preview has no game page above
             // Mods to supply the store to the nested Workshop presenter.

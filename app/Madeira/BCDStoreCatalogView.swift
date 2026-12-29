@@ -9,14 +9,12 @@ struct BCDStoreCatalogView: View {
     @EnvironmentObject private var store: BCDStore
     @EnvironmentObject private var focus: BCDFocus
     @Environment(\.bcdLayout) private var layout
-    @ObservedObject private var compatibility = BCDCompatibilityStore.shared
     @State private var provider: BCDStoreFront?
     @State private var query = ""
     @State private var searching = false
     @State private var descending = false
     @State private var opening: BCDGame?
     @State private var openToInstall = false
-    @State private var reviewing: BCDGame?
     @State private var navigationOwner = UUID()
     @FocusState private var typing: Bool
     let searchRequest: Int
@@ -49,7 +47,7 @@ struct BCDStoreCatalogView: View {
         let rows = groups.flatMap { $0.1 }
         let paths = rows.map { game in
             let base = id(game)
-            return game.state == .notInstalled ? [base, base + ".compatibility", base + ".install"] : [base, base + ".compatibility"]
+            return game.state == .notInstalled ? [base, base + ".install"] : [base]
         }
         VStack(spacing: 0) {
             controls
@@ -86,12 +84,7 @@ struct BCDStoreCatalogView: View {
         .onChange(of: availableProviders) { _, providers in
             if let provider, !providers.contains(provider) { self.provider = nil }
         }
-        .onAppear {
-            compatibility.loadCatalogIfNeeded()
-            Task { await compatibility.refreshCatalogIfStale() }
-        }
         .bcdGamePage($opening, from: "Store", startInstall: openToInstall)
-        .bcdCompatibility($reviewing)
     }
 
     private var controls: some View {
@@ -171,10 +164,6 @@ struct BCDStoreCatalogView: View {
     private func row(_ game: BCDGame) -> some View {
         let key = id(game)
         let install = game.state == .notInstalled
-        let reports = compatibility.communityReports(game)
-        let verdict = BCDCompatibilityCatalog.verdictText(Set(reports.map(\.verdict)))
-        let documented = compatibility.documentedGame(game)
-        let local = compatibility.localReport(game)
         return VStack(alignment: .leading, spacing: 8) {
             Button {
                 show(game, install: false)
@@ -185,18 +174,6 @@ struct BCDStoreCatalogView: View {
                     VStack(alignment: .leading, spacing: 5) {
                         Text(game.title).font(BCDStyle.heading(16)).foregroundStyle(BCDEdition.ink)
                         BCDArcadeGameStatus(game: game)
-                        Group {
-                            if let local {
-                                Text("Your result · " + local.verdict.title)
-                            } else if let verdict {
-                                Text("Community · " + verdict)
-                            } else if documented != nil {
-                                BCDDocumentedResultText()
-                            } else {
-                                Text("No reviewed tests")
-                            }
-                        }
-                        .font(.footnote).foregroundStyle(BCDStyle.textSoft)
                     }
                     .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
@@ -208,21 +185,13 @@ struct BCDStoreCatalogView: View {
             .buttonStyle(.plain)
             .bcdFocusable(key, cornerRadius: 12) { show(game, install: false) }
             .accessibilityIdentifier(key)
-            BCDArcadeFlow(gap: 10) {
+            if install {
                 Button {
-                    reviewing = game
-                } label: { control("Compatibility", symbol: "checkmark.seal") }
+                    show(game, install: true)
+                } label: { control("Install", symbol: "arrow.down.circle") }
                     .buttonStyle(.plain)
-                    .bcdFocusable(key + ".compatibility", cornerRadius: 14) { reviewing = game }
-                    .accessibilityIdentifier(key + ".compatibility")
-                if install {
-                    Button {
-                        show(game, install: true)
-                    } label: { control("Install", symbol: "arrow.down.circle") }
-                        .buttonStyle(.plain)
-                        .bcdFocusable(key + ".install", cornerRadius: 14) { show(game, install: true) }
-                        .accessibilityIdentifier(key + ".install")
-                }
+                    .bcdFocusable(key + ".install", cornerRadius: 14) { show(game, install: true) }
+                    .accessibilityIdentifier(key + ".install")
             }
         }
         .padding(10)

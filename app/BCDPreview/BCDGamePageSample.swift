@@ -248,11 +248,8 @@ import SwiftUI
         // Round 604: Help with this game (BCDGameHelp.swift) and the Sound section's audio rows (BCDGameSound.swift), as the app builds them.
         if game.state.isInstalled, let at = d.groups.firstIndex(where: { $0.id == "library" }) {
             var help = BCDHelpState()
-            help.hasLog = true
             help.readinessChecked = true
             if game.id == "271590" { help.readiness = "muv-luv_pf.exe is a 32-bit program that wants mfc140u.dll (Microsoft's MFC). BCD does not carry the 32-bit one yet." }
-            if let result = values[game.id]?["help.fb.result"] { help.feedback.result = BCDFeedbackResult(rawValue: result) }
-            help.message = help.feedback.result.flatMap { _ in BCDGameFeedbackCore.text(game: game.title, draft: help.feedback, numbers: nil) }
             d.groups.insert(BCDGameHelp.group(help), at: at)
             d.groups.insert(BCDGameSettingGroup(id: "sound", title: "Sound", symbol: "speaker.wave.2",
                                                 settings: BCDGameSound.settings(latency: value(game, BCDGameSound.latencyID, ""), volume: value(game, BCDGameSound.volumeID, ""),
@@ -457,22 +454,6 @@ import SwiftUI
     }
 
     func restoreSaves(from file: URL) async throws -> Int { 42 }
-
-    func lastLog(of game: BCDGame) async -> BCDGameLog? {
-        guard game.lastPlayed != nil else { return nil }
-        return BCDGameLog(file: URL(fileURLWithPath: "/tmp/sample.txt"), name: "game.exe-2026-10-18_21-04-11.txt",
-                          date: Date() - 3600, bytes: 2_400_000)
-    }
-
-    func logComment() async -> String? { "" }
-
-    func send(_ log: BCDGameLog, of game: BCDGame, comment: String, progress: @escaping (String) -> Void) async throws -> String {
-        progress("Compressing…")
-        try? await Task.sleep(nanoseconds: 500_000_000)
-        progress("Sending 1 MB…")
-        try? await Task.sleep(nanoseconds: 500_000_000)
-        return "K7Q2XM"
-    }
 
     private var configs: [String: String] = [:]
 

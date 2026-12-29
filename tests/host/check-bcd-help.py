@@ -2,12 +2,11 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright 2026 thebcd69 (BCD)
 # BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
-"""Help with a game (round 604): the guided debug run (D5), game feedback through the Feedback intake (D7) and the launch check (D6).
+"""Help with a game (round 604): the guided debug run (D5) and the launch check (D6).
 
 Behaviour (swiftc; --require-swift makes its absence a failure):
   - BCDHelpCore.swift, BCDGameHelp.swift, BCDReadinessCore.swift and BCDGraphicsScan.swift compiled with the page's rules and
-    tests/host/bcd_help_checks.swift: the run's phases and lifetimes, the question's words, the feedback message (machine-readable first
-    line, the numbers a message may repeat, the intake's 4000 characters), the section's rows and their locks, and the readiness rules;
+    tests/host/bcd_help_checks.swift: the run's phases and lifetimes, the question's words, the section's rows, and the readiness rules;
   - the readiness scan on synthetic folders of real PE images (32- and 64-bit, imports and delay imports): MFC, Mono, OpenAL, PhysX, DirectX 2010;
     a redistributable folder is not read, a symbolic link is not followed.
 

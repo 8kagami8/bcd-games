@@ -2,7 +2,7 @@
 // Copyright 2026 thebcd69 (BCD)
 // BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
 // Modified 2026-12-03: Edition presentation for game details and options.
-// Modified 2026-12-04: storefront install entry and compatibility reports.
+// Modified 2026-12-04: storefront install entry.
 // Modified 2026-12-17: resolve Workshop App IDs the same way as Mods, including preview games.
 // Portions copyright 2026 Paulo Eduardo Correa (pauloec): the native iPhone Duo interface (Liquid Glass, system tabs, controller navigation, Windows desktop on Home), from thebcd69/bcd-games pull request #43; GPL-3.0-only, modified for BCD in November 2026. See THIRD-PARTY-NOTICES.md.
 // Portions copyright 2026 creeper4004: colour profiles and Settings > Appearance, from thebcd69/bcd-games pull request #27; GPL-3.0-only, modified for BCD in November 2026. See THIRD-PARTY-NOTICES.md.
@@ -370,13 +370,6 @@ struct BCDGameTuning: Equatable {
     }
 }
 
-/// The newest session log of a game, which Report a problem sends.
-struct BCDGameLog: Hashable {
-    var file: URL
-    var name: String
-    var date: Date
-    var bytes: Int
-}
 
 struct BCDSavesBackup: Equatable {
     var file: URL
@@ -486,8 +479,6 @@ struct BCDGameDetails: Equatable {
     var desktopShortcut: Bool? = nil
     var saves = false
     var report = false
-    /// Said before a log is sent: on an install without the increased memory limit, what fixes it (MemoryRights.swift).
-    var sendLogAdvice: String? = nil
     var removal: BCDGameRemoval = .none
     var deleteFolder: BCDGameDeleteFolder? = nil
     /// A download runs for a game that is installed: an update, which Stop only stops.
@@ -558,14 +549,6 @@ struct BCDGameDetails: Equatable {
     func shortcutLink(for game: BCDGame) -> String?
     func backUpSaves() async throws -> BCDSavesBackup
     func restoreSaves(from file: URL) async throws -> Int
-    func lastLog(of game: BCDGame) async -> BCDGameLog?
-    /// Sends the log; the answer is the code to quote.
-    /// The sender's comment for a log about to be sent (BCDLogComment): the text (empty for none), nil when they cancel.
-    func logComment() async -> String?
-    /// The same for a known log: when a screenshot was taken during its session the dialog offers to send that too.
-    func logComment(for log: BCDGameLog) async -> String?
-    /// `comment`: the sender's words for the top of the log (BCDLogComment), empty for none.
-    func send(_ log: BCDGameLog, of game: BCDGame, comment: String, progress: @escaping (String) -> Void) async throws -> String
     /// The game's own config, as text (key = value lines); nil: none to edit.
     func configText(for game: BCDGame) -> String?
     func saveConfig(_ text: String, for game: BCDGame)
@@ -593,7 +576,6 @@ extension BCDGameDetailBackend {
     func deleteGameFolder(for game: BCDGame, progress: @escaping @MainActor (String) -> Void) async throws -> Int64 {
         throw BCDGameError("Deleting folders isn't supported here.")
     }
-    func logComment(for log: BCDGameLog) async -> String? { await logComment() }
 }
 
 /// Where the page finds its backend. The app's is BCDGamePageLive, which this file cannot name
@@ -632,7 +614,6 @@ enum BCDGameAction: Hashable {
     /// madeira-bcd (Porthole port, item 10).
     case approveTuning
     case restoreSaves(URL)
-    case sendLog(BCDGameLog)
     case saveConfig(String)
     case useStoreMatch(BCDStoreMatch)
     case setCover(URL)
@@ -735,11 +716,6 @@ extension BCDGameAction {
             return BCDGameQuestion(title: "Put back the saves from \(file.lastPathComponent)?",
                                    message: "Files in the Windows users' folders with the same names are replaced, for every game.",
                                    confirm: "Restore", destructive: true)
-        case .sendLog(let log):
-            return BCDGameQuestion(title: "Send the log of \(game.title)?",
-                                   message: "\(log.name), \(BCDFormat.ago(log.date)), \(BCDFormat.bytes(Int64(log.bytes))). Folder paths, names and addresses are removed on this device before it goes. You get a code to quote when you describe the problem."
-                                    + (details.sendLogAdvice.map { "\n\n" + $0 } ?? ""),   // the setup first (MemoryRights.swift, set by the live page)
-                                   confirm: "Send", destructive: false)
         case .set(let id, let value):
             guard let found = details.setting(id)?.setting else { return nil }
             if found.kind == .action { return found.question }
@@ -1424,16 +1400,6 @@ struct BCDGamePending: Equatable {
                 let count = try await backend.restoreSaves(from: file)
                 return "Put back \(count) file\(count == 1 ? "" : "s")."
             }
-        case .sendLog(let log):
-            guard let backend else { return }
-            Task { [weak self] in
-                // The sender's comment first (BCDLogComment through the backend); Cancel sends nothing.
-                guard let comment = await backend.logComment(for: log) else { return }
-                self?.work("report") { [weak self] backend in
-                    let code = try await backend.send(log, of: game, comment: comment) { step in self?.messages["report"] = step }
-                    return "Sent. Quote this code: \(code)"
-                }
-            }
         case .saveConfig(let text):
             backend?.saveConfig(text, for: game)
             let count = BCDGameText.configCount(text)
@@ -1476,24 +1442,6 @@ struct BCDGamePending: Equatable {
             self.messages["recommended"] = result.line
             if case .available(let changes) = result { self.request(.applyRecommended(changes: changes)) }
             self.reload()
-        }
-    }
-
-    /// Report a problem: finds the game's newest log, then asks before sending it.
-    func report() {
-        guard let game, let backend, !busy.contains("report") else { return }
-        busy.insert("report")
-        messages["report"] = "Looking for the log…"
-        Task { [weak self] in
-            let log = await backend.lastLog(of: game)
-            guard let self else { return }
-            self.busy.remove("report")
-            guard let log else {
-                self.messages["report"] = "There's no log of this game yet. Play it once, then report."
-                return
-            }
-            self.messages["report"] = nil
-            self.request(.sendLog(log))
         }
     }
 
@@ -1625,7 +1573,6 @@ struct BCDGamePage: View {
     @State private var options: BCDGameOptionsPage?
     /// The Steam Workshop page, full screen over this one while it is up (it holds the controller's buttons).
     @State private var workshop: BCDWorkshopRoute?
-    @State private var compatibilityGame: BCDGame?
     @State private var achievements: BCDAchievementRoute?
     @State private var modsGame: BCDGame?
     @State private var didRequestInstall = false
@@ -1761,7 +1708,6 @@ struct BCDGamePage: View {
             }
         }
         .bcdWorkshop($workshop)
-        .bcdCompatibility($compatibilityGame)
         .fullScreenCover(item: $achievements, onDismiss: BCDPresentation.didClose) { route in
             BCDAchievementPage(route: route) { achievements = nil }
                 .environmentObject(focus)
@@ -1785,7 +1731,7 @@ struct BCDGamePage: View {
     static let askLayer = "game.ask."
     static let dlcLayer = BCDDLCChooserView.layer
 
-    private var gameCoverOpen: Bool { workshop != nil || compatibilityGame != nil || achievements != nil || modsGame != nil }
+    private var gameCoverOpen: Bool { workshop != nil || achievements != nil || modsGame != nil }
 
     private func deactivateEmbeddedPage() {
         guard visible else { return }
@@ -1946,7 +1892,6 @@ struct BCDGamePage: View {
                                    workshop = .game(Int(steam.appID))
                                }
                            },
-                           openCompatibility: { compatibilityGame = game },
                            openAchievements: { achievements = BCDAchievementRoute(game) },
                            openMods: { modsGame = game })
     }
@@ -2663,7 +2608,6 @@ private struct BCDGameOptionsList: View {
     let close: () -> Void
     /// The Steam Workshop row: opens the game's Workshop page over the page.
     var openWorkshop: () -> Void = {}
-    var openCompatibility: () -> Void = {}
     var openAchievements: () -> Void = {}
     var openMods: () -> Void = {}
     @EnvironmentObject private var focus: BCDFocus
@@ -2841,14 +2785,13 @@ private struct BCDGameOptionsList: View {
         var copyLink: () -> Void
         var backUp: () -> Void
         var restore: () -> Void
-        var openCompatibility: () -> Void
         var openAchievements: () -> Void
         var openMods: () -> Void
     }
 
     private var commands: Commands {
         Commands(show: show, copyLink: copyLink, backUp: backUp, restore: { importFile(.saves) },
-                 openCompatibility: openCompatibility, openAchievements: openAchievements, openMods: openMods)
+                 openAchievements: openAchievements, openMods: openMods)
     }
 
     private func copyLink() {
@@ -2937,9 +2880,6 @@ private struct BCDGameOptionsList: View {
                                    chevron: true, run: { commands?.show(.config, nil) }))
         }
         if let game, !game.isWindowsDesktop {
-            rows.append(BCDGameRow(id: "compatibility-reports", title: "Compatibility reports", symbol: "checkmark.seal",
-                                   detail: "Device results, your own test and FPS measurement.", chevron: true,
-                                   run: { commands?.openCompatibility() }))
             if BCDAchievementRoute(game) != nil {
                 rows.append(BCDGameRow(id: "achievements", title: "Achievements", symbol: "trophy", chevron: true,
                                        run: { commands?.openAchievements() }))
@@ -2978,8 +2918,8 @@ private struct BCDGameOptionsList: View {
         }
         if d.report {
             rows.append(BCDGameRow(id: "report", title: "Report a problem", symbol: "exclamationmark.bubble",
-                                   detail: message("report") ?? "Sends the log of this game's last session.",
-                                   enabled: !busy("report"), run: { model?.report() }))
+                                   detail: BCDIssueReport.attachNote,
+                                   run: { BCDIssueReport.open(title: game?.title ?? "") }))
         }
         switch d.removal {
         case .uninstall(let frees):

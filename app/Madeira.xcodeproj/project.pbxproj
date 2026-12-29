@@ -28,10 +28,6 @@
 		A1000B8F /* BCDLiveLogServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000B8F /* BCDLiveLogServer.swift */; };
 		A1000B86 /* BCDUpdates.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000B86 /* BCDUpdates.swift */; };
 		A1000B87 /* BCDSettingsFeedback.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000B87 /* BCDSettingsFeedback.swift */; };
-		EB8A2FD12F8A34F88D03A5D3 /* BCDCompatibility.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41A6D36E91A9AE757F8C9ED6 /* BCDCompatibility.swift */; };
-		97A5DE3AD8E299EC4FAC55AE /* BCDCompatibilityCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E621C66D179C181B2B1FEAD /* BCDCompatibilityCore.swift */; };
-		A075E96BA5098D902000B828 /* BCDCompatibilityLive.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DB6B8BADC4C3CC994BD0519 /* BCDCompatibilityLive.swift */; };
-		1B86318C4222FF60F2C2F5E2 /* BCDCompatibilityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68B2A1364B6547D62E8698D0 /* BCDCompatibilityView.swift */; };
 		02CF2E0F2BCCB1F350ADADF0 /* BCDStoreCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 555D1FB4FE783BB3FC439157 /* BCDStoreCatalogView.swift */; };
 		7B2EEA21E3965AF0DD26C8C2 /* BCDMods.swift in Sources */ = {isa = PBXBuildFile; fileRef = 601048AD90206FBCDC3D4DC7 /* BCDMods.swift */; };
 		624C714C8C9AE819F5BCA3AF /* BCDModsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBD81BF57C5B042970532F09 /* BCDModsView.swift */; };
@@ -47,7 +43,6 @@
 		A1000B88 /* BCDRecommendedCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000B88 /* BCDRecommendedCatalogView.swift */; };
 		A1F78004 /* BCDRecommendedCatalogLive.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F78004 /* BCDRecommendedCatalogLive.swift */; };
 		A1F78005 /* BCDBackgroundCPU.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F78005 /* BCDBackgroundCPU.swift */; };
-		A1F78006 /* BCDFeedbackAttach.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F78006 /* BCDFeedbackAttach.swift */; };
 		A1F78007 /* SessionForceEnd.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F78007 /* SessionForceEnd.swift */; };
 		A1000BC1 /* BCDStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000BC1 /* BCDStyle.swift */; };
 		A1000BC2 /* BCDSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000BC2 /* BCDSetupView.swift */; };
@@ -317,7 +312,6 @@
 		A1F46006 /* BCDSessionRecorderLive.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F46006 /* BCDSessionRecorderLive.swift */; };
 		A1F46007 /* BCDScreenshotLive.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F46007 /* BCDScreenshotLive.swift */; };
 		A1F46008 /* BCDFrameRing.c in Sources */ = {isa = PBXBuildFile; fileRef = A2F46008 /* BCDFrameRing.c */; };
-		A1F4600A /* BCDScreenshotShrink.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F4600A /* BCDScreenshotShrink.swift */; };
 		A1F4600B /* BCDOpenURL.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F4600B /* BCDOpenURL.swift */; };
 		A1000BB4 /* BCDSessionLive.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000BB4 /* BCDSessionLive.swift */; };
 		A1004721 /* BCDGyroLive.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2004721 /* BCDGyroLive.swift */; };
@@ -435,17 +429,13 @@
 		A1000BA0 /* GameRecommendationsList.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000BA0 /* GameRecommendationsList.swift */; };
 		A1000BA1 /* GameRecommendationsSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000BA1 /* GameRecommendationsSource.swift */; };
 		A1000BA2 /* recommendations.json in Resources */ = {isa = PBXBuildFile; fileRef = A2000BA2 /* recommendations.json */; };
-		A1000BA3 /* compatibility.json in Resources */ = {isa = PBXBuildFile; fileRef = A2000BA3 /* compatibility.json */; };
 		A1000915 /* AutoTune.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000915 /* AutoTune.swift */; };
 		A1000916 /* AutoTuneCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000916 /* AutoTuneCore.swift */; };
 		A1000917 /* AutoTuneViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000917 /* AutoTuneViews.swift */; };
 		A1F56010 /* AutoTuneAsk.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F56010 /* AutoTuneAsk.swift */; };
 		A1000918 /* AutoTuneRules.generated.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000918 /* AutoTuneRules.generated.swift */; };
-		A1000920 /* LogUpload.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000920 /* LogUpload.swift */; };
-		A1000921 /* LogUploadCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000921 /* LogUploadCore.swift */; };
-		A1F56011 /* BCDLogThin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F56011 /* BCDLogThin.swift */; };
-		A1000FE0 /* FeedbackUpload.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000FE0 /* FeedbackUpload.swift */; };
-		A1000FE1 /* FeedbackUploadCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000FE1 /* FeedbackUploadCore.swift */; };
+		A1000920 /* BCDIssueReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000920 /* BCDIssueReport.swift */; };
+		A1000921 /* LogScrub.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000921 /* LogScrub.swift */; };
 		A1F5500C /* BCDControlShareLive.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F5500C /* BCDControlShareLive.swift */; };
 		A1F5500B /* BCDControlShareCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F5500B /* BCDControlShareCore.swift */; };
 		A1F5500A /* BCDGamePageLiveSound.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F5500A /* BCDGamePageLiveSound.swift */; };
@@ -574,10 +564,6 @@
 		A2000B8F /* BCDLiveLogServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDLiveLogServer.swift; sourceTree = "<group>"; };
 		A2000B86 /* BCDUpdates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDUpdates.swift; sourceTree = "<group>"; };
 		A2000B87 /* BCDSettingsFeedback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDSettingsFeedback.swift; sourceTree = "<group>"; };
-		41A6D36E91A9AE757F8C9ED6 /* BCDCompatibility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDCompatibility.swift; sourceTree = "<group>"; };
-		7E621C66D179C181B2B1FEAD /* BCDCompatibilityCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDCompatibilityCore.swift; sourceTree = "<group>"; };
-		2DB6B8BADC4C3CC994BD0519 /* BCDCompatibilityLive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDCompatibilityLive.swift; sourceTree = "<group>"; };
-		68B2A1364B6547D62E8698D0 /* BCDCompatibilityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDCompatibilityView.swift; sourceTree = "<group>"; };
 		555D1FB4FE783BB3FC439157 /* BCDStoreCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDStoreCatalogView.swift; sourceTree = "<group>"; };
 		601048AD90206FBCDC3D4DC7 /* BCDMods.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDMods.swift; sourceTree = "<group>"; };
 		DBD81BF57C5B042970532F09 /* BCDModsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDModsView.swift; sourceTree = "<group>"; };
@@ -593,7 +579,6 @@
 		A2000B88 /* BCDRecommendedCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDRecommendedCatalogView.swift; sourceTree = "<group>"; };
 		A2F78004 /* BCDRecommendedCatalogLive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDRecommendedCatalogLive.swift; sourceTree = "<group>"; };
 		A2F78005 /* BCDBackgroundCPU.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDBackgroundCPU.swift; sourceTree = "<group>"; };
-		A2F78006 /* BCDFeedbackAttach.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDFeedbackAttach.swift; sourceTree = "<group>"; };
 		A2F78007 /* SessionForceEnd.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionForceEnd.swift; sourceTree = "<group>"; };
 		A2000BC1 /* BCDStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDStyle.swift; sourceTree = "<group>"; };
 		A2000BC2 /* BCDSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDSetupView.swift; sourceTree = "<group>"; };
@@ -881,7 +866,6 @@
 		A2F46007 /* BCDScreenshotLive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDScreenshotLive.swift; sourceTree = "<group>"; };
 		A2F46008 /* BCDFrameRing.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = BCDFrameRing.c; sourceTree = "<group>"; };
 		A2F46009 /* BCDFrameRing.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BCDFrameRing.h; sourceTree = "<group>"; };
-		A2F4600A /* BCDScreenshotShrink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDScreenshotShrink.swift; sourceTree = "<group>"; };
 		A2F4600B /* BCDOpenURL.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDOpenURL.swift; sourceTree = "<group>"; };
 		A2000BB4 /* BCDSessionLive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDSessionLive.swift; sourceTree = "<group>"; };
 		A2004721 /* BCDGyroLive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDGyroLive.swift; sourceTree = "<group>"; };
@@ -1002,17 +986,13 @@
 		A2000BA0 /* GameRecommendationsList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameRecommendationsList.swift; sourceTree = "<group>"; };
 		A2000BA1 /* GameRecommendationsSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameRecommendationsSource.swift; sourceTree = "<group>"; };
 		A2000BA2 /* recommendations.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = recommendations.json; path = ../recommended/recommendations.json; sourceTree = SOURCE_ROOT; };
-		A2000BA3 /* compatibility.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = compatibility.json; path = ../recommended/compatibility.json; sourceTree = SOURCE_ROOT; };
 		A2000915 /* AutoTune.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoTune.swift; sourceTree = "<group>"; };
 		A2000916 /* AutoTuneCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoTuneCore.swift; sourceTree = "<group>"; };
 		A2000917 /* AutoTuneViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoTuneViews.swift; sourceTree = "<group>"; };
 		A2F56010 /* AutoTuneAsk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoTuneAsk.swift; sourceTree = "<group>"; };
 		A2000918 /* AutoTuneRules.generated.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoTuneRules.generated.swift; sourceTree = "<group>"; };
-		A2000920 /* LogUpload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogUpload.swift; sourceTree = "<group>"; };
-		A2000921 /* LogUploadCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogUploadCore.swift; sourceTree = "<group>"; };
-		A2F56011 /* BCDLogThin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDLogThin.swift; sourceTree = "<group>"; };
-		A2000FE0 /* FeedbackUpload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackUpload.swift; sourceTree = "<group>"; };
-		A2000FE1 /* FeedbackUploadCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackUploadCore.swift; sourceTree = "<group>"; };
+		A2000920 /* BCDIssueReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDIssueReport.swift; sourceTree = "<group>"; };
+		A2000921 /* LogScrub.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogScrub.swift; sourceTree = "<group>"; };
 		A2F5500C /* BCDControlShareLive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDControlShareLive.swift; sourceTree = "<group>"; };
 		A2F5500B /* BCDControlShareCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDControlShareCore.swift; sourceTree = "<group>"; };
 		A2F5500A /* BCDGamePageLiveSound.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCDGamePageLiveSound.swift; sourceTree = "<group>"; };
@@ -1172,10 +1152,6 @@
 				A2000B8F /* BCDLiveLogServer.swift */,
 				A2000B86 /* BCDUpdates.swift */,
 				A2000B87 /* BCDSettingsFeedback.swift */,
-				41A6D36E91A9AE757F8C9ED6 /* BCDCompatibility.swift */,
-				7E621C66D179C181B2B1FEAD /* BCDCompatibilityCore.swift */,
-				2DB6B8BADC4C3CC994BD0519 /* BCDCompatibilityLive.swift */,
-				68B2A1364B6547D62E8698D0 /* BCDCompatibilityView.swift */,
 				555D1FB4FE783BB3FC439157 /* BCDStoreCatalogView.swift */,
 				601048AD90206FBCDC3D4DC7 /* BCDMods.swift */,
 				DBD81BF57C5B042970532F09 /* BCDModsView.swift */,
@@ -1191,7 +1167,6 @@
 				A2000B88 /* BCDRecommendedCatalogView.swift */,
 				A2F78004 /* BCDRecommendedCatalogLive.swift */,
 				A2F78005 /* BCDBackgroundCPU.swift */,
-				A2F78006 /* BCDFeedbackAttach.swift */,
 				A2F78007 /* SessionForceEnd.swift */,
 				A2000BC1 /* BCDStyle.swift */,
 				C0F100000000000000000004 /* BCDThemes.json */,
@@ -1437,7 +1412,6 @@
 				A2F46007 /* BCDScreenshotLive.swift */,
 				A2F46008 /* BCDFrameRing.c */,
 				A2F46009 /* BCDFrameRing.h */,
-				A2F4600A /* BCDScreenshotShrink.swift */,
 				A2F4600B /* BCDOpenURL.swift */,
 				A2000BB4 /* BCDSessionLive.swift */,
 				A2004721 /* BCDGyroLive.swift */,
@@ -1527,17 +1501,13 @@
 				A2000BA0 /* GameRecommendationsList.swift */,
 				A2000BA1 /* GameRecommendationsSource.swift */,
 				A2000BA2 /* recommendations.json */,
-				A2000BA3 /* compatibility.json */,
 				A2000915 /* AutoTune.swift */,
 				A2000916 /* AutoTuneCore.swift */,
 				A2000917 /* AutoTuneViews.swift */,
 				A2F56010 /* AutoTuneAsk.swift */,
 				A2000918 /* AutoTuneRules.generated.swift */,
-				A2000920 /* LogUpload.swift */,
-				A2000921 /* LogUploadCore.swift */,
-				A2F56011 /* BCDLogThin.swift */,
-				A2000FE0 /* FeedbackUpload.swift */,
-				A2000FE1 /* FeedbackUploadCore.swift */,
+				A2000920 /* BCDIssueReport.swift */,
+				A2000921 /* LogScrub.swift */,
 				A2F5500C /* BCDControlShareLive.swift */,
 				A2F5500B /* BCDControlShareCore.swift */,
 				A2F5500A /* BCDGamePageLiveSound.swift */,
@@ -1851,7 +1821,6 @@
 				A1000040 /* prefix-template.tar.gz in Resources */,
 				A1000094 /* cacert.pem in Resources */,
 				A1000BA2 /* recommendations.json in Resources */,
-				A1000BA3 /* compatibility.json in Resources */,
 				C0F200000000000000000004 /* BCDThemes.json in Resources */,
 				BCDA50010000000000000004 /* aspect-ratio-catalog.json in Resources */,
 				A1000910 /* Assets.xcassets in Resources */,
@@ -1934,10 +1903,6 @@
 				A1000B8F /* BCDLiveLogServer.swift in Sources */,
 				A1000B86 /* BCDUpdates.swift in Sources */,
 				A1000B87 /* BCDSettingsFeedback.swift in Sources */,
-				EB8A2FD12F8A34F88D03A5D3 /* BCDCompatibility.swift in Sources */,
-				97A5DE3AD8E299EC4FAC55AE /* BCDCompatibilityCore.swift in Sources */,
-				A075E96BA5098D902000B828 /* BCDCompatibilityLive.swift in Sources */,
-				1B86318C4222FF60F2C2F5E2 /* BCDCompatibilityView.swift in Sources */,
 				02CF2E0F2BCCB1F350ADADF0 /* BCDStoreCatalogView.swift in Sources */,
 				7B2EEA21E3965AF0DD26C8C2 /* BCDMods.swift in Sources */,
 				624C714C8C9AE819F5BCA3AF /* BCDModsView.swift in Sources */,
@@ -1952,7 +1917,6 @@
 				A1000B88 /* BCDRecommendedCatalogView.swift in Sources */,
 				A1F78004 /* BCDRecommendedCatalogLive.swift in Sources */,
 				A1F78005 /* BCDBackgroundCPU.swift in Sources */,
-				A1F78006 /* BCDFeedbackAttach.swift in Sources */,
 				A1F78007 /* SessionForceEnd.swift in Sources */,
 				A1000BC1 /* BCDStyle.swift in Sources */,
 				C0F200000000000000000003 /* BCDSettingsAppearance.swift in Sources */,
@@ -2186,7 +2150,6 @@
 				A1F46006 /* BCDSessionRecorderLive.swift in Sources */,
 				A1F46007 /* BCDScreenshotLive.swift in Sources */,
 				A1F46008 /* BCDFrameRing.c in Sources */,
-				A1F4600A /* BCDScreenshotShrink.swift in Sources */,
 				A1F4600B /* BCDOpenURL.swift in Sources */,
 				A1000BB4 /* BCDSessionLive.swift in Sources */,
 				A1004721 /* BCDGyroLive.swift in Sources */,
@@ -2277,11 +2240,8 @@
 				A1000917 /* AutoTuneViews.swift in Sources */,
 				A1F56010 /* AutoTuneAsk.swift in Sources */,
 				A1000918 /* AutoTuneRules.generated.swift in Sources */,
-				A1000920 /* LogUpload.swift in Sources */,
-				A1000921 /* LogUploadCore.swift in Sources */,
-				A1F56011 /* BCDLogThin.swift in Sources */,
-				A1000FE0 /* FeedbackUpload.swift in Sources */,
-				A1000FE1 /* FeedbackUploadCore.swift in Sources */,
+				A1000920 /* BCDIssueReport.swift in Sources */,
+				A1000921 /* LogScrub.swift in Sources */,
 				A1F5500C /* BCDControlShareLive.swift in Sources */,
 				A1F5500B /* BCDControlShareCore.swift in Sources */,
 				A1F5500A /* BCDGamePageLiveSound.swift in Sources */,

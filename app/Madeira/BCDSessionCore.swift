@@ -144,8 +144,7 @@ struct BCDCrashOffer: Equatable {
         if background, let seconds, seconds < BCDCrashRules.shortStart {
             return "BCD went to the background \(seconds) seconds after you pressed Play, while \(title) was still starting. iOS pauses a game that "
                 + "is started and left, and may close it. Stay in BCD until the game's picture shows. If something took you away (a sign-in, "
-                + "say), come back and press Play again.\n\nYou can still send the log. Before it leaves the device BCD takes out "
-                + "folder paths, user names, e-mail and IP addresses."
+                + "say), come back and press Play again."
         }
         let played = minutes < 1 ? "" : " after about \(minutes) minute\(minutes == 1 ? "" : "s")"
         // Night round 2026-11-11 (T2 S-BG1; Dying Light C1EWZY, WF4EHP, QKR2WP, J7AK88, T92QFA: about 40 of 49 logs end with the partial [session] line of
@@ -154,7 +153,7 @@ struct BCDCrashOffer: Equatable {
         let what = background
             ? "BCD was closed while it was in the background and \(title) was running\(played). iOS does this when the device runs short of memory; closing BCD from the app switcher looks the same.\(stay)"
             : "BCD closed while \(title) was running\(played)."
-        return what + "\n\nSending the log helps find out why. You can add a comment first. Before it leaves the device BCD takes out folder paths, user names, e-mail and IP addresses."
+        return what + "\n\nA GitHub issue with the log helps find out why."
     }
 }
 
@@ -201,19 +200,8 @@ enum BCDScreenshotRules {
     /// The picture's long edge in pixels at most: a screenshot is for a person or a bug report, not for print.
     static let longEdge: CGFloat = 2000
     static let jpegQuality = 0.85
-    /// The most the kept copy (Files, Photos) is allowed to weigh: above this the picture is saved again at a lower quality. The kept copy
-    /// is not the one that is sent.
+    /// The most the kept copy (Files, Photos) is allowed to weigh: above this the picture is saved again at a lower quality.
     static let keptMaxBytes = 4 << 20
-    /// The copy that goes with Send Log is made apart from the kept one (BCDScreenshotShrink): it stops being lowered as soon as it is
-    /// this size or less (owner, 2026-10-25: 80-100 KB, never a 1-2 MB picture).
-    static let uploadTargetBytes = 100 * 1024
-    /// Where its search starts and ends: the long edge in pixels, and the JPEG quality at the floor. If even the floor is over the target,
-    /// the floor's picture is what is sent.
-    static let uploadStartEdge = 1280
-    static let uploadFloorEdge = 640
-    static let uploadFloorQuality = 0.4
-    /// The most the intake takes (bcd-logs/worker/worker.js MAX_SHOT_BYTES): the target and some room for a floor picture that is over it.
-    static let maxSendBytes = 160 * 1024
     /// The folder in the app's Documents (visible in Files).
     static let folder = "Screenshots"
     /// Free memory below which the app does not draw a picture: a game this close to iOS's limit must not be asked for 10 MB more.
@@ -235,33 +223,10 @@ enum BCDScreenshotRules {
         return (name.isEmpty ? "BCD" : name) + " " + stamp + ".jpg"
     }
 
-    /// The start of a session log from its name ("war3.exe-2026-10-16_22-24-07.txt"), in the device's own time zone; nil for a name with none
-    /// (bcd-log.txt).
-    static func start(ofLogNamed name: String, calendar: Calendar = .current) -> Date? {
-        let base = (name as NSString).deletingPathExtension
-        guard let range = base.range(of: #"-\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}$"#, options: .regularExpression) else { return nil }
-        let digits = base[range].dropFirst().split(whereSeparator: { $0 == "-" || $0 == "_" }).compactMap { Int($0) }
-        guard digits.count == 6 else { return nil }
-        var c = DateComponents()
-        c.year = digits[0]; c.month = digits[1]; c.day = digits[2]; c.hour = digits[3]; c.minute = digits[4]; c.second = digits[5]
-        return calendar.date(from: c)
-    }
-
-    /// Whether a screenshot belongs to a log: it was taken while the session ran, within a minute either side. A log whose name has no
-    /// start (bcd-log.txt) is taken to cover the 12 hours before its last line.
-    static func belongs(shot: Date, logStart: Date?, logEnd: Date) -> Bool {
-        let slack: TimeInterval = 60
-        let from = logStart.map { $0.addingTimeInterval(-slack) } ?? logEnd.addingTimeInterval(-12 * 3600)
-        let t = shot.timeIntervalSinceReferenceDate
-        return t >= from.timeIntervalSinceReferenceDate && t <= logEnd.addingTimeInterval(slack).timeIntervalSinceReferenceDate
-    }
-
-    /// The words under the choice to send it: the picture cannot be cleaned like the log is.
-    static let sentAsItIs = "A small copy of the picture (about 100 KB) is sent as it is: BCD cannot take anything out of it. Leave it out if the game shows your name or an account."
 }
 
 /// madeira-bcd (round 624, agent R S5: GTA V RT83GE and 6D6ZZS): after a session that did not end cleanly, the new log gets the last lines of
-/// the failed run's log as "[prev-tail]" lines, because a Send Log of the new run does not hold them. The app reads the last 64 KB of that log;
+/// the failed run's log as "[prev-tail]" lines, because the log of the new run does not hold them. The app reads the last 64 KB of that log;
 /// this keeps whole lines only (a first line cut by the read is dropped), the last 60, each at most 400 characters. The live side scrubs every
 /// line with the upload scrubber before it is logged.
 enum BCDPrevTail {

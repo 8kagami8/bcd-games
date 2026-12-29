@@ -13,7 +13,7 @@ import os
 //    the background, which may be the last the log hears of it). Nothing is sampled while the game runs: the heat is a notification, the
 //    memory peak is iOS's own ledger.
 //  - The marker. While a session is open a small file says so (Application Support/bcd-session-open.json). A clean end removes it. One
-//    found at the next start means the app was closed from outside, and BCD asks, once, whether to send the log (BCDCrashPrompt).
+//    found at the next start means the app was closed from outside, and BCD offers, once, to open a GitHub issue (BCDCrashPrompt).
 //
 // Left out of the preview build (tools/ui-preview.py, ENGINE_BOUND).
 
@@ -23,12 +23,10 @@ enum BCDSessionRecorder {
     static func sessionEnded() { onMain { BCDSessionRecorderLive.shared.ended() } }
     /// BCD is about to close on purpose (exit(0) after an upload): the open session is no crash.
     static func closingOnPurpose() { onMain { BCDSessionRecorderLive.shared.removeMarker() } }
-    /// LibraryModel.init: a marker from the run before says that session never came back; Send Log's comment box learns to offer a screenshot.
+    /// LibraryModel.init: a marker from the run before says that session never came back.
     static func appStarted() {
         onMain {
             BCDBrkTrail.context = { StikJITHelper.brkTrailContext() }   // night round 2026-11-11 (M7): the JIT method, attach age, LiveContainer and iOS in every record
-            BCDScreenshotLive.install()
-            BCDPerfTraceSend.install()   // round 604: the comment box tells that a performance trace goes with a log
             BCDDebugRunLive.shared.appStarted()   // round 604: a guided debug run that was open when BCD closed (before the crash question below)
             if let last = BCDBrkTrail.takeUnfinished() {   // round 624 (agent R S2): before the session's own lines
                 LogStore.shared.log("[jit-brk-prev] the previous run ended inside a debugger region request: \(last)")
@@ -296,11 +294,11 @@ func winiosPhase(_ name: String) {
         // Round 630 (agent A1 S15): a Dock install batch that this session cut short is offered once more (DockInstallers.absorbResults).
         if found.background { DockInstallers.previousSessionBackgroundAfter = found.changedAt - found.startedAt }
         let log = Self.findLog(inode: found.logInode)
-        let offer = BCDCrashRules.offer(marker: found, endedAt: log.map { LogUpload.modified($0).timeIntervalSince1970 },
+        let offer = BCDCrashRules.offer(marker: found, endedAt: log.map { Self.modified($0).timeIntervalSince1970 },
                                         now: Date().timeIntervalSince1970, enabled: Self.asks)
         let stop = phase.map { ", last start-up phase \($0.name) \(max(0, Int($0.at - found.startedAt))) s after the start" } ?? ""
         LogStore.shared.log("[session] the last session of \(found.title) did not end cleanly (\(found.background ? "in the background" : "in front")\(stop)); "
-                            + (offer == nil ? "not asking (\(BCDCrashRules.notAsking(marker: found, now: Date().timeIntervalSince1970, enabled: Self.asks)))" : log == nil ? "its log is gone, not asking" : "asking whether to send its log"))
+                            + (offer == nil ? "not asking (\(BCDCrashRules.notAsking(marker: found, now: Date().timeIntervalSince1970, enabled: Self.asks)))" : log == nil ? "its log is gone, not asking" : "offering to report it"))
         // madeira-bcd (round 624, agent R S5, RT83GE/6D6ZZS): the failed run's last lines in this log too (scrubbed; log only).
         if let log { Self.logTail(of: log) }
         guard let offer, let log else { return }
@@ -309,7 +307,7 @@ func winiosPhase(_ name: String) {
         BCDCrashPrompt.shared.schedule(offer, log: log)
     }
 
-    /// madeira-bcd (round 624, agent R S5): the last 60 lines of the failed run's log, each through the upload scrubber, as "[prev-tail]" lines
+    /// madeira-bcd (round 624, agent R S5): the last 60 lines of the failed run's log, each through LogScrub, as "[prev-tail]" lines
     /// (BCDPrevTail keeps whole lines of the last 64 KB). Once, at the start after an unclean end.
     static func logTail(of url: URL) {
         guard let handle = try? FileHandle(forReadingFrom: url) else { return }
@@ -319,11 +317,15 @@ func winiosPhase(_ name: String) {
         guard (try? handle.seek(toOffset: from)) != nil, let data = try? handle.readToEnd(), !data.isEmpty else { return }
         let lines = BCDPrevTail.lines(data, offset: from)
         LogStore.shared.log("[prev-tail] the last \(lines.count) line(s) of the previous run's log (\(url.lastPathComponent)), scrubbed:")
-        for line in lines { LogStore.shared.log("[prev-tail] " + LogUploadCore.scrub(line)) }
-        if let end = BCDPrevTail.endLine(data) { LogStore.shared.log(LogUploadCore.scrub(end)) }   // round 660 (M036): how it ended, in one line
+        for line in lines { LogStore.shared.log("[prev-tail] " + LogScrub.scrub(line)) }
+        if let end = BCDPrevTail.endLine(data) { LogStore.shared.log(LogScrub.scrub(end)) }   // round 660 (M036): how it ended, in one line
     }
 
-    /// The session's log after a restart: a logs/ link named after the game (preferred, the intake files it by that name), or the rotated
+    static func modified(_ url: URL) -> Date {
+        (try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
+    }
+
+    /// The session's log after a restart: a logs/ link named after the game (preferred), or the rotated
     /// bcd-log.prev.txt; they are one file, so one inode.
     static func findLog(inode: UInt64) -> URL? {
         guard inode != 0, let docs = MadeiraConfig.documents else { return nil }
@@ -340,7 +342,7 @@ func winiosPhase(_ name: String) {
 
 // MARK: - The question
 
-/// "The last session closed unexpectedly. Send the log?", once. It waits until the person is on the library's own screen (no game
+/// "The last session closed unexpectedly. Open a GitHub issue?", once. It waits until the person is on the library's own screen (no game
 /// starting, no page, sheet or alert over it), so it never takes a screen away; if that does not happen within five minutes it is
 /// dropped.
 @MainActor final class BCDCrashPrompt {
@@ -386,45 +388,19 @@ func winiosPhase(_ name: String) {
 
     private func present(on top: UIViewController) {
         guard let offer, let log else { return }
-        let alert = UIAlertController(title: offer.heading, message: offer.message, preferredStyle: .alert)
-        let send = UIAlertAction(title: "Send log", style: .default) { _ in
-            BCDLogComment.ask(for: log, { comment in
-                LogUpload.send(log, game: LogUpload.game(of: log), comment: comment, done: { result in
-                    Self.report(result)
-                })
-            }, cancelled: nil)
+        let alert = UIAlertController(title: offer.heading, message: offer.message + "\n\nThe log is \(log.lastPathComponent) in \(BCDDebugRules.logPlace).", preferredStyle: .alert)
+        let report = UIAlertAction(title: "Open a GitHub issue", style: .default) { _ in
+            BCDIssueReport.open(title: offer.title)
         }
-        alert.addAction(send)
+        alert.addAction(report)
         alert.addAction(UIAlertAction(title: "Not now", style: .cancel))
         alert.addAction(UIAlertAction(title: "Don't ask again", style: .destructive) { _ in
             BCDSessionRecorderLive.asks = false
             LogStore.shared.log("[session] the question about a session that closed unexpectedly is turned off")
         })
-        alert.preferredAction = send
+        alert.preferredAction = report
         top.present(alert, animated: true)
         self.offer = nil
         self.log = nil
-    }
-
-    static func report(_ result: Result<String, Error>) {   // not private: the debug run's question uses it
-        guard let top = presenter() ?? topAnywhere() else { return }
-        let alert: UIAlertController
-        switch result {
-        case .success(let code):
-            alert = UIAlertController(title: "Log sent", message: LogUpload.sentWords(code) + "\n\nQuote this code when you report the problem.", preferredStyle: .alert)
-            alert.addAction(UIAlertAction(title: "Copy code", style: .default) { _ in UIPasteboard.general.string = code })
-            alert.addAction(UIAlertAction(title: "OK", style: .cancel))
-        case .failure(let error):
-            alert = UIAlertController(title: "The log was not sent", message: error.localizedDescription, preferredStyle: .alert)
-            alert.addAction(UIAlertAction(title: "OK", style: .cancel))
-        }
-        top.present(alert, animated: true)
-    }
-
-    private static func topAnywhere() -> UIViewController? {
-        let scenes = UIApplication.shared.bcdAppScenes
-        var top = (scenes.first { $0.activationState == .foregroundActive } ?? scenes.first)?.keyWindow?.rootViewController
-        while let next = top?.presentedViewController, !next.isBeingDismissed { top = next }
-        return top
     }
 }

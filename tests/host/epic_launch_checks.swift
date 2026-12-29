@@ -109,8 +109,8 @@ func requestPhase() {
           && BCDEpicHostReport.parse("stage=6\nerror=0\n")?.failedBeforeStart == false, "failedBeforeStart: an error below stage 6 only")
     // round 624 (Discord forum item 7): the words of that case are about BCD Host, not about signing in to Epic
     check(BCDEpicHostFiles.notStartedWords.hasPrefix("BCD Host stopped before the game started; your Epic sign-in is fine.")
-          && !BCDEpicHostFiles.notStartedWords.contains("signed in to Epic") && BCDEpicHostFiles.notStartedWords.contains("Settings › Logs"),
-          "a host that stopped before the game: BCD Host's words, the sign-in is fine, send the log")
+          && !BCDEpicHostFiles.notStartedWords.contains("signed in to Epic") && BCDEpicHostFiles.notStartedWords.contains("open a GitHub issue with the log"),
+          "a host that stopped before the game: BCD Host's words, the sign-in is fine, open a GitHub issue")
 }
 
 // MARK: Files

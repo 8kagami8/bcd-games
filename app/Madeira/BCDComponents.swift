@@ -477,81 +477,6 @@ struct BCDStatusChip: View {
     }
 }
 
-// MARK: - Send Log's comment
-
-/// Before a log is sent by hand (Settings › Send Log, a game's page, auto-tune's Send Log), the sender may say in a few words what
-/// the log cannot show: low FPS and where, a stutter, what was on screen (the owner, 2026-10-24). A system alert with one text
-/// field, over whatever is on screen (a sheet, a page, nothing), so it works from every place the same way. Send sends with the
-/// text (empty is fine); Cancel sends nothing. The text goes first in the sent log as "[user-comment]" lines (LogUploadCore).
-enum BCDLogComment {
-    /// The newest screenshot that belongs to a log (BCDScreenshotLive.install sets it; the preview app has none): offered with the comment.
-    static var screenshotFor: ((URL) -> URL?)?
-    /// The player chose to send `shot` along with `log`.
-    static var screenshotChosen: ((URL, URL) -> Void)?
-    /// What the box says about the session's performance trace, when there is one for that log (BCDPerfTraceSend.install sets it; the preview has none).
-    static var traceNote: ((URL) -> String?)?
-
-    /// `log`: the log about to be sent; when a screenshot was taken during its session the dialog offers to send that too (2026-10-25).
-    /// Words the next box starts with (a guided debug run's notes, BCDHelpLive.swift); the person can change them. Taken by the next `ask`.
-    static var prefill = ""
-
-    static func ask(for log: URL? = nil, _ send: @escaping (String) -> Void, cancelled: (() -> Void)? = nil) {
-        let starting = prefill
-        prefill = ""
-        ask(for: log, starting: starting, send, cancelled: cancelled, attempt: 0)
-    }
-
-    /// Round 660 (M123; Epimutation SA3XES: Send Log pressed while auto-tune's offer was on screen): a controller that is still
-    /// presenting or dismissing another one cannot present this box; UIKit dropped it, neither `send` nor `cancelled` ran, and the
-    /// game page's await leaked its continuation ("SWIFT TASK CONTINUATION MISUSE"). Look again every half second, six times, then
-    /// end as a cancel (or an empty comment for a caller without one), so that whoever waits always gets an answer.
-    private static func ask(for log: URL?, starting: String, _ send: @escaping (String) -> Void, cancelled: (() -> Void)?, attempt: Int) {
-        // A moment later: the button that asked may be closing its own alert or menu.
-        DispatchQueue.main.asyncAfter(deadline: .now() + (attempt == 0 ? 0.4 : 0.5)) {
-            guard let top = topController() else { return send("") }
-            if top.presentedViewController != nil || top.isBeingDismissed || top.isBeingPresented {
-                if attempt < 6 { return ask(for: log, starting: starting, send, cancelled: cancelled, attempt: attempt + 1) }
-                if let cancelled { cancelled() } else { send("") }
-                return
-            }
-            let shot = log.flatMap { screenshotFor?($0) }
-            var message = "Add a comment if you like: what happened, what the log can't show (low FPS and "
-                + "where, a stutter, what was on screen). Please don't write personal details."
-            if shot != nil { message += "\n\nYou took a screenshot during this session. " + BCDScreenshotRules.sentAsItIs }
-            if let log, let note = traceNote?(log) { message += "\n\n" + note }
-            let alert = UIAlertController(title: "Add a comment", message: message, preferredStyle: .alert)
-            alert.addTextField { field in
-                field.placeholder = "Comment (optional)"
-                field.text = starting.isEmpty ? nil : starting
-                field.autocapitalizationType = .sentences
-                field.returnKeyType = .send
-                field.accessibilityIdentifier = "log.comment"
-            }
-            alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in cancelled?() })
-            let sendAction = UIAlertAction(title: "Send", style: .default) { [weak alert] _ in
-                send(alert?.textFields?.first?.text ?? "")
-            }
-            alert.addAction(sendAction)
-            if let shot, let log {
-                alert.addAction(UIAlertAction(title: "Send with the screenshot", style: .default) { [weak alert] _ in
-                    screenshotChosen?(log, shot)
-                    send(alert?.textFields?.first?.text ?? "")
-                })
-            }
-            alert.preferredAction = sendAction
-            top.present(alert, animated: true)
-        }
-    }
-
-    private static func topController() -> UIViewController? {
-        let scenes = UIApplication.shared.bcdAppScenes
-        let scene = scenes.first { $0.activationState == .foregroundActive } ?? scenes.first
-        var top = scene?.keyWindow?.rootViewController
-        while let presented = top?.presentedViewController, !presented.isBeingDismissed { top = presented }
-        return top
-    }
-}
-
 // MARK: - A page or sheet closed
 
 /// A page, sheet or cover of BCD's interface closed (the game page, Settings, first-run setup, the library's sheets). Whoever
@@ -569,7 +494,7 @@ enum BCDPresentation {
 // MARK: - A Done button on the keyboard
 
 /// The keyboard closes through its Done button where a person types config lines or long text (a game's config, a
-/// setting typed as text, the lines of All settings, the feedback message): the text is kept, and a field that saves
+/// setting typed as text, the lines of All settings): the text is kept, and a field that saves
 /// when it loses focus saves. Tapping outside the field works as before. Attach it once to the screen that holds the
 /// fields (the keyboard's bar collects the buttons of every view in it, so one for each field would show several).
 struct BCDKeyboardDone: ViewModifier {

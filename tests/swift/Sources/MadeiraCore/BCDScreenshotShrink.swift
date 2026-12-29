@@ -1,1 +1,0 @@
-../../../../app/Madeira/BCDScreenshotShrink.swift

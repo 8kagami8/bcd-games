@@ -15,8 +15,8 @@ import UniformTypeIdentifiers
 // engine's own models and files, never through one of that page's views: the library entry
 // (LibraryModel.save), LibraryPrefs' switches, the game's own file (GameProfiles.swift), the
 // recommended settings (GameRecommendationsApply.swift, RecommendationsSource), SteamOwnedLibrary
-// and Steam Cloud, MadeiraDockModel, DockOffline, PadBindings, SteamCatalog, auto-tune, SaveBackup,
-// LogUpload. What the page says about them is BCD's own wording, in BCDGamePage.swift and below.
+// and Steam Cloud, MadeiraDockModel, DockOffline, PadBindings, SteamCatalog, auto-tune, SaveBackup.
+// What the page says about them is BCD's own wording, in BCDGamePage.swift and below.
 //
 // Which game: the store's BCDGame ids, "steam.<App ID>" and "local.<library entry id>"
 // (BCDLiveID); the Wine desktop's entry before its first start is LibraryEntry.desktopEntry.
@@ -236,7 +236,6 @@ import UniformTypeIdentifiers
         }
         d.saves = !desktop
         d.report = true
-        d.sendLogAdvice = MemoryRights.lacking ? MemoryRights.sendLogAdvice : nil
         return d
     }
 
@@ -1076,8 +1075,8 @@ import UniformTypeIdentifiers
     /// Without the increased memory limit the setup, not BCD, is the usual cause, and a report
     /// cannot fix it: say what can (2026-10-20: 54 of 257 logs came from such installs).
     private static let reportAdvice: String = EntitlementStatus.check().increasedMemory
-        ? "Share the report to send it."
-        : "This install lacks the increased memory limit, the usual cause on it: add it with GetMoreRam, or sign BCD with a paid developer account, before sending a report."
+        ? "Share the report and attach it to a GitHub issue."
+        : "This install lacks the increased memory limit, the usual cause on it: add it with GetMoreRam, or sign BCD with a paid developer account, before reporting it."
 
     /// How a start ended, in auto-tune's words.
     private static func said(_ outcome: String) -> String { AutoTune.enabled ? AutoTuneOffer.outcomeText(outcome) : outcome }
@@ -1500,48 +1499,6 @@ import UniformTypeIdentifiers
 
     func restoreSaves(from file: URL) async throws -> Int {
         try await Task.detached(priority: .userInitiated) { try SaveBackup.restore(from: file) }.value
-    }
-
-    /// The newest of the logs Send Log offers (LogUpload.recentLogs) that is this game's: logs are
-    /// named after the program a start ran (LogStore.startSessionLog), and a Steam game started
-    /// through BCD Dock after its own program in its install folder (ntdll's session log).
-    func lastLog(of game: BCDGame) async -> BCDGameLog? {
-        guard let entry = entry(for: game) else { return nil }
-        let program = entry.launchWindowsPath.split(separator: "\\").last.map { String($0).lowercased() } ?? ""
-        let dock = entry.steamAppID != nil && !entry.startsSteamGameDirectly
-        let folder = LibraryModel.drive.appendingPathComponent(entry.relativePath, isDirectory: true)
-        let found = await Task.detached(priority: .userInitiated) { () -> URL? in
-            var names: Set<String> = [program]
-            if dock {
-                names.formUnion(SteamDirectStart.programs(in: folder).map { ($0.split(separator: "/").last.map(String.init) ?? $0).lowercased() })
-            }
-            return LogUpload.recentLogs().first { names.contains(LogUpload.game(of: $0).lowercased()) }
-        }.value
-        guard let found else { return nil }
-        return BCDGameLog(file: found, name: found.lastPathComponent, date: LogUpload.modified(found), bytes: LogUpload.size(found))
-    }
-
-    func logComment() async -> String? { await logComment(for: nil) }
-
-    func logComment(for log: BCDGameLog) async -> String? { await logComment(for: log.file) }
-
-    private func logComment(for file: URL?) async -> String? {
-        await withCheckedContinuation { continuation in
-            BCDLogComment.ask(for: file, { continuation.resume(returning: $0) }, cancelled: { continuation.resume(returning: nil) })
-        }
-    }
-
-    /// Send Log, by hand, as Settings › Send Log sends one (LogUpload.send).
-    func send(_ log: BCDGameLog, of game: BCDGame, comment: String, progress: @escaping (String) -> Void) async throws -> String {
-        try await withCheckedThrowingContinuation { continuation in
-            LogUpload.send(log.file, game: LogUpload.game(of: log.file), comment: comment, progress: progress) { result in
-                // madeira-bcd (round 624, agent R S13 / Discord W4: four players could not find or copy their code): the same alert a
-                // crash's Send Log shows, with the code and a Copy code button; the row's message stays as it was.
-                BCDCrashPrompt.report(result)
-                // A screenshot that went along says so after the code (LogUpload.lastShotNote).
-                continuation.resume(with: result.map { code in LogUpload.lastShotNote.map { code + ". " + $0 } ?? code })
-            }
-        }
     }
 
     // MARK: Config, Find on Steam, the cover picture

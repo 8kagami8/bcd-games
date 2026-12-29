@@ -108,7 +108,7 @@ extension BCDEpicHostFiles {
     /// run at all. Epic had already given this start its sign-in (the exchange code's request succeeded, or no session would have run),
     /// so it is not about Epic: the old words ("BCD couldn't start this game signed in to Epic") had players sign out and in again.
     static let notStartedWords = "BCD Host stopped before the game started; your Epic sign-in is fine. Press Play to try again, and if it "
-        + "happens again, send the log from Settings › Logs."
+        + "happens again, open a GitHub issue with the log."
 }
 
 enum BCDEpicHostFiles {

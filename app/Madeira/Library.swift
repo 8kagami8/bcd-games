@@ -990,7 +990,7 @@ final class LibraryModel: ObservableObject {
         RecommendationsSource.start(idle: { [weak self] in self?.current == nil && wine_process_is_running() == 0 }, onChange: { [weak self] in self?.applyRecommendations() })   // BCD: the online recommended settings (GameRecommendationsSource.swift): at most one check in 6 hours; a newer list reaches the library's games at once, never a running game
         // madeira-bcd: a tuned session that never came back (AutoTune.swift); off, nothing.
         if AutoTune.enabled { AutoTune.recoverUnfinishedSession() }
-        BCDSessionRecorder.appStarted()   // madeira-bcd: a session that never came back asks once whether to send its log; Send Log learns screenshots (BCDSessionRecorderLive.swift)
+        BCDSessionRecorder.appStarted()   // madeira-bcd: a session that never came back is offered once as a GitHub issue (BCDSessionRecorderLive.swift)
     }
 
     /// madeira-bcd: games already in the library get Madeira's recommended settings
@@ -2196,7 +2196,7 @@ enum SessionEndRules {
     static func message(exitCode: Int32) -> String? {
         guard exitCode != 0 else { return nil }
         let shown = exitCode > 0 && exitCode < 65536 ? String(exitCode) : "0x" + String(UInt32(bitPattern: exitCode), radix: 16, uppercase: true)
-        return "The game closed (exit code \(shown)). If it keeps happening, open its page and send its log."
+        return "The game closed (exit code \(shown)). If it keeps happening, open a GitHub issue with its log."
     }
 }
 

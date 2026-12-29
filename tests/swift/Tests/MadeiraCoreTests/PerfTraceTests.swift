@@ -3,8 +3,7 @@
 // BCD Material: additional terms under GPL-3.0 section 7 apply; see LICENSE-BCD.md.
 
 // The performance trace (app/Madeira/BCDPerfTraceCore.swift): the row and its reading back, the frames of an interval, the cut, the file
-// names, the store (what Send Log appends, the note for the comment box, keeping the newest 20), the digest.
-// LogUploadCore.pack's trailer is tested in tests/host/check-log-upload.py.
+// names, the store (reading back, keeping the newest 20), the digest.
 import Foundation
 import Testing
 @testable import MadeiraCore
@@ -187,60 +186,11 @@ final class PerfTraceStoreTests {
         #expect(!BCDTraceStore.header(date: "d", start: "s", jitTotalMB: nil).contains("jit_total"))
     }
 
-    @Test("a missing trace sends nothing and says nothing")
-    func missing() {
-        #expect(store.linesToSend(inode: 7).isEmpty)
-        #expect(store.note(inode: 7) == nil)
-        #expect(store.linesToSend(inode: 0).isEmpty)
-    }
-
-    @Test("the sent block is begin, the rows each with the tag, end; a last line cut by a crash is left out")
-    func sent() throws {
-        try write([header] + rows + ["3,garbage"])
-        let sent = store.linesToSend(inode: 7)
-        try #require(sent.count == 202)
-        #expect(sent[0].hasPrefix("[trace] begin v1 "))
-        #expect(sent.last == "[trace] end")
-        #expect(sent.dropFirst().dropLast().allSatisfy { $0.hasPrefix("[trace] ") })
-        #expect(!sent.contains { $0.contains("garbage") })
-        // The begin line carries the header's words and the number of rows.
-        #expect(sent[0].contains("date=2026-10-25"))
-        #expect(sent[0].contains("jit_total=896"))
-        #expect(sent[0].contains("rows=200"))
-        #expect(!sent[0].contains("dropped"))
-    }
-
-    @Test("the note says how long, in seconds under two minutes and minutes after")
-    func note() throws {
-        try write([header] + rows + ["3,garbage"])
-        let long = try #require(store.note(inode: 7))
-        #expect(long.contains("3 minutes"))
-        #expect(long.contains("goes with it"))
-        try write([header] + rows.prefix(60), inode: 8)
-        #expect(try #require(store.note(inode: 8)).contains("59 seconds"))
-    }
-
-    @Test("a trace of one row is no trace (nothing to say, but it still goes if asked)")
-    func oneRow() throws {
-        try write([header, rows[0]], inode: 9)
-        #expect(store.note(inode: 9) == nil)
-        #expect(store.linesToSend(inode: 9).count == 3)
-    }
-
-    @Test("a header alone sends nothing")
-    func headerAlone() throws {
-        try write([header], inode: 10)
-        #expect(store.linesToSend(inode: 10).isEmpty)
-    }
-
-    @Test("a file longer than an hour is sent cut (first 120 + newest 3480) and says how many were dropped")
-    func long() throws {
-        try write([header] + (0..<5000).map { sample($0).row() }, inode: 11)
-        let sent = store.linesToSend(inode: 11)
-        try #require(sent.count == 3602)
-        #expect(sent[0].contains("dropped=1400"))
-        #expect(sent[0].contains("rows=3600"))
-        #expect(sent.count <= BCDTraceRules.maxSentLines)
+    @Test("a last line cut by a crash is left out when a trace is read back")
+    func readBack() {
+        let read = BCDTraceStore.read(([header] + rows + ["3,garbage"]).joined(separator: "\n"))
+        #expect(read.header == header)
+        #expect(read.rows == rows)
     }
 
     @Test("only the newest 20 traces are kept, by modification time; a file that is not a trace is never removed")

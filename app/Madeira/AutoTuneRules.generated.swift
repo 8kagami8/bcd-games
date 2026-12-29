@@ -1985,7 +1985,7 @@ enum AutoTuneBuiltInRules {
   "id": "untracked-page-write-recovery",
   "lines": [],
   "priority": 83,
-  "reason": "Wine did not track the faulting page. Build 724 keeps its protection and reports the original access violation. Send the new log if the program still stops."
+  "reason": "Wine did not track the faulting page. Build 724 keeps its protection and reports the original access violation. Open a GitHub issue with the new log if the program still stops."
  },
  {
   "all": [
@@ -2006,7 +2006,7 @@ enum AutoTuneBuiltInRules {
   "id": "arm64ec-null-target-global-diagnostic",
   "lines": [],
   "priority": 88,
-  "reason": "The diagnostic read a different ARM64EC caller global than the register pair indicated. Build 724 checks the actual instruction pair. Send a fresh log of the same stop."
+  "reason": "The diagnostic read a different ARM64EC caller global than the register pair indicated. Build 724 checks the actual instruction pair. Open a GitHub issue with a fresh log of the same stop."
  },
  {
   "all": [
@@ -2190,7 +2190,7 @@ enum AutoTuneBuiltInRules {
   "maxStage": 3,
   "noFix": true,
   "priority": 3,
-  "reason": "The game loaded BASS and the protection call completed. A later guest write to a read-only image page was refused, then the game reported that BASS was missing. Replacing BASS will not explain this write; send a fresh start log."
+  "reason": "The game loaded BASS and the protection call completed. A later guest write to a read-only image page was refused, then the game reported that BASS was missing. Replacing BASS will not explain this write; open a GitHub issue with a fresh start log."
  },
  {
   "all": [
@@ -10292,7 +10292,7 @@ enum AutoTuneBuiltInRules {
    "A Plague Tale: Innocence DYWCWY (1005) continued to present frames after the assertion"
   ],
   "id": "nettle-cbc-unaligned-after-guard",
-  "lead": "Send the current log around the crypto assertion",
+  "lead": "Open a GitHub issue with the current log around the crypto assertion",
   "lines": [],
   "minBuild": 591,
   "noFix": true,
@@ -10969,7 +10969,7 @@ enum AutoTuneBuiltInRules {
    }
   ],
   "priority": 3,
-  "reason": "Steam's helper service did not answer its start request in time (1053), and the game never started. Quit BCD completely and retry through BCD Dock. If it repeats, send the new log.",
+  "reason": "Steam's helper service did not answer its start request in time (1053), and the game never started. Quit BCD completely and retry through BCD Dock. If it repeats, open a GitHub issue with the new log.",
   "session": "dock"
  },
  {
@@ -14347,7 +14347,7 @@ enum AutoTuneBuiltInRules {
    "crashed"
   ],
   "priority": 7,
-  "reason": "Rockstar's launcher did not find the Steam client that BCD Dock had started for it (error 113). The two Dock settings tried for this did not help. Build 652 also fills the registry view the launcher may read, and its log shows what the launcher's own Steam calls see; if this still happens on build 652 or later, send the log.",
+  "reason": "Rockstar's launcher did not find the Steam client that BCD Dock had started for it (error 113). The two Dock settings tried for this did not help. Build 652 also fills the registry view the launcher may read, and its log shows what the launcher's own Steam calls see; if this still happens on build 652 or later, open a GitHub issue with the log.",
   "session": "dock"
  },
  {
@@ -14382,7 +14382,7 @@ enum AutoTuneBuiltInRules {
    "crashed"
   ],
   "priority": 5,
-  "reason": "Rockstar's launcher did not find the Steam client that BCD Dock had started for it (error 113; its \"reinstall the game\" box is the launcher's generic text, not a damaged install). No setting is known; this log names the step of the launcher's Steam check that failed. Send it.",
+  "reason": "Rockstar's launcher did not find the Steam client that BCD Dock had started for it (error 113; its \"reinstall the game\" box is the launcher's generic text, not a damaged install). No setting is known; this log names the step of the launcher's Steam check that failed. Open a GitHub issue with it.",
   "session": "dock"
  },
  {
@@ -14426,7 +14426,7 @@ enum AutoTuneBuiltInRules {
    "crashed"
   ],
   "priority": 6,
-  "reason": "Rockstar's launcher did not find the Steam client that BCD Dock had started for it (error 113; its \"reinstall the game\" box is the launcher's generic text, not a damaged install). The cause is not known yet: the next start records what the launcher's Steam library looks for. Send the log from that start.",
+  "reason": "Rockstar's launcher did not find the Steam client that BCD Dock had started for it (error 113; its \"reinstall the game\" box is the launcher's generic text, not a damaged install). The cause is not known yet: the next start records what the launcher's Steam library looks for. Open a GitHub issue with the log from that start.",
   "session": "dock"
  },
  {
@@ -15694,7 +15694,7 @@ enum AutoTuneBuiltInRules {
   "lines": [],
   "noFix": true,
   "priority": 3,
-  "reason": "The game's own Steam start check got no answer from Valve's client when it started and showed \"Steam Error: Application load error\". That is Steam's side of the start, not a setting and not OpenGL. In the report we have, starting the game again worked: start it once more, and send the log if it keeps happening.",
+  "reason": "The game's own Steam start check got no answer from Valve's client when it started and showed \"Steam Error: Application load error\". That is Steam's side of the start, not a setting and not OpenGL. In the report we have, starting the game again worked: start it once more, and open a GitHub issue with the log if it keeps happening.",
   "session": "dock"
  },
  {
@@ -18045,7 +18045,7 @@ enum AutoTuneBuiltInRules {
   "lines": [],
   "noFix": true,
   "priority": 41,
-  "reason": "The game's copy protection got past its first check with BCD's setting, contacted its vendor's server and then stopped in its own code. No setting is known for this point yet; send the log."
+  "reason": "The game's copy protection got past its first check with BCD's setting, contacted its vendor's server and then stopped in its own code. No setting is known for this point yet; open a GitHub issue with the log."
  },
  {
   "all": [
@@ -18206,7 +18206,7 @@ enum AutoTuneBuiltInRules {
    "crashed"
   ],
   "priority": 40,
-  "reason": "Yakuza 5 stops in its own code (a table lookup that finds nothing and is used anyway). No setting is known to change it yet; if you can, try one start with the AVX switch off in the game's settings and send the log."
+  "reason": "Yakuza 5 stops in its own code (a table lookup that finds nothing and is used anyway). No setting is known to change it yet; if you can, try one start with the AVX switch off in the game's settings and open a GitHub issue with the log."
  },
  {
   "all": [
@@ -19707,7 +19707,7 @@ enum AutoTuneBuiltInRules {
    }
   ],
   "priority": 50,
-  "reason": "The game's Steam library could not find the Steam client BCD Dock runs for it; Dock, the registry and the client were intact when it asked. This is a known stop that comes and goes; no setting is known to change it. If the log has a launch-view-mirror line (build 652 and later), the registry view was filled and something else is wrong: send the log.",
+  "reason": "The game's Steam library could not find the Steam client BCD Dock runs for it; Dock, the registry and the client were intact when it asked. This is a known stop that comes and goes; no setting is known to change it. If the log has a launch-view-mirror line (build 652 and later), the registry view was filled and something else is wrong: open a GitHub issue with the log.",
   "session": "dock"
  },
  {
@@ -21399,7 +21399,7 @@ enum AutoTuneBuiltInRules {
    }
   ],
   "priority": 6,
-  "reason": "The game says it cannot find its files. These lines make the next start record which file or setting it looks for; send that log."
+  "reason": "The game says it cannot find its files. These lines make the next start record which file or setting it looks for; open a GitHub issue with that log."
  },
  {
   "all": [
@@ -21532,7 +21532,7 @@ enum AutoTuneBuiltInRules {
    }
   ],
   "priority": 3,
-  "reason": "The game asks whether to start in safe mode. Touch one of its buttons (No starts it normally); closing the box with its X ends the game. If it froze on the loading screen before, send that log."
+  "reason": "The game asks whether to start in safe mode. Touch one of its buttons (No starts it normally); closing the box with its X ends the game. If it froze on the loading screen before, open a GitHub issue with that log."
  },
  {
   "all": [
@@ -22036,7 +22036,7 @@ enum AutoTuneBuiltInRules {
    "crashed"
   ],
   "priority": 24,
-  "reason": "The Assetto Corsa launcher could not load its managed CEF3 assembly. Verify the game files and send a new log of the same launch if it still stops."
+  "reason": "The Assetto Corsa launcher could not load its managed CEF3 assembly. Verify the game files and open a GitHub issue with a new log of the same launch if it still stops."
  },
  {
   "all": [
@@ -22081,7 +22081,7 @@ enum AutoTuneBuiltInRules {
    "exited-early"
   ],
   "priority": 20,
-  "reason": "Sonic Adventure 2 could not load its user configuration and stopped. The line records the files it attempts to open on the next start. Send the new log to identify the file and path."
+  "reason": "Sonic Adventure 2 could not load its user configuration and stopped. The line records the files it attempts to open on the next start. Open a GitHub issue with the new log to identify the file and path."
  },
  {
   "all": [
@@ -22111,7 +22111,7 @@ enum AutoTuneBuiltInRules {
    "exited-early"
   ],
   "priority": 20,
-  "reason": "The program stopped in its start-up code (Runtime error 217). The line makes the next start record the files it reads; send that log."
+  "reason": "The program stopped in its start-up code (Runtime error 217). The line makes the next start record the files it reads; open a GitHub issue with that log."
  },
  {
   "all": [
@@ -22230,7 +22230,7 @@ enum AutoTuneBuiltInRules {
   "maxStage": 3,
   "noFix": true,
   "priority": 3,
-  "reason": "The program started for this game is its installer (setup_...exe), not the game. Let it install the game, then add the game's own program (Add a game) and start that one. If the installer stops with an error, send its log."
+  "reason": "The program started for this game is its installer (setup_...exe), not the game. Let it install the game, then add the game's own program (Add a game) and start that one. If the installer stops with an error, open a GitHub issue with its log."
  },
  {
   "all": [
@@ -22431,7 +22431,7 @@ enum AutoTuneBuiltInRules {
   "lines": [],
   "noFix": true,
   "priority": 27,
-  "reason": "The game's graphics work made the GPU fault, and iOS then stopped running any of its GPU work: the picture froze while the game went on. Lowering the game's graphics options may avoid it; send the log if it happens again."
+  "reason": "The game's graphics work made the GPU fault, and iOS then stopped running any of its GPU work: the picture froze while the game went on. Lowering the game's graphics options may avoid it; open a GitHub issue with the log if it happens again."
  },
  {
   "all": [
@@ -22530,7 +22530,7 @@ enum AutoTuneBuiltInRules {
   "lines": [],
   "noFix": true,
   "priority": 2,
-  "reason": "The game's call into its Steam library (SteamAPI_Init) was not found by BCD's loader, so the game stopped at its first Steam call. This is not solved yet; settings do not change it. Send the log."
+  "reason": "The game's call into its Steam library (SteamAPI_Init) was not found by BCD's loader, so the game stopped at its first Steam call. This is not solved yet; settings do not change it. Open a GitHub issue with the log."
  },
  {
   "all": [
@@ -22762,7 +22762,7 @@ enum AutoTuneBuiltInRules {
    "crashed"
   ],
   "priority": 3,
-  "reason": "The game stopped in its renderer right after it compiled its first shaders while running. From build 652 BCD gives the game the compile result it asks for, which is the likely cause, and the log names a failed compile. Update BCD; if it still stops, send the log."
+  "reason": "The game stopped in its renderer right after it compiled its first shaders while running. From build 652 BCD gives the game the compile result it asks for, which is the likely cause, and the log names a failed compile. Update BCD; if it still stops, open a GitHub issue with the log."
  },
  {
   "all": [
@@ -22800,7 +22800,7 @@ enum AutoTuneBuiltInRules {
    "crashed"
   ],
   "priority": 6,
-  "reason": "The game could not reach the Steam client BCD Dock had started for it (SteamAPI_Init failed: create pipe failed). The cause is not known yet: the next start records which Windows objects, registry values and files the game's Steam library looked for. Send the log from that start.",
+  "reason": "The game could not reach the Steam client BCD Dock had started for it (SteamAPI_Init failed: create pipe failed). The cause is not known yet: the next start records which Windows objects, registry values and files the game's Steam library looked for. Open a GitHub issue with the log from that start.",
   "session": "dock"
  },
  {
@@ -22908,7 +22908,7 @@ enum AutoTuneBuiltInRules {
    "crashed"
   ],
   "priority": 5,
-  "reason": "The game's script engine (ChakraCore) stopped the program while it started, even with the settings BCD tried for it. No setting is known to change that yet; the log is kept. Send the report."
+  "reason": "The game's script engine (ChakraCore) stopped the program while it started, even with the settings BCD tried for it. No setting is known to change that yet; the log is kept. Open a GitHub issue with the report."
  },
  {
   "all": [
@@ -23004,7 +23004,7 @@ enum AutoTuneBuiltInRules {
    }
   ],
   "priority": 19,
-  "reason": "Metal rejected a Direct3D 11 graphics pipeline. Build 724 skips draws that depend on the rejected pipeline in the source-built Direct3D 11 renderer. Send the new log if the scene still fails to render."
+  "reason": "Metal rejected a Direct3D 11 graphics pipeline. Build 724 skips draws that depend on the rejected pipeline in the source-built Direct3D 11 renderer. Open a GitHub issue with the new log if the scene still fails to render."
  },
  {
   "all": [
@@ -24008,7 +24008,7 @@ enum AutoTuneBuiltInRules {
    }
   ],
   "priority": 3,
-  "reason": "Rockstar's Social Club helper (a Chromium process) ran out of address space, and its restarts could not get any because the closed helper's reservations were still taken. Build 631 gives a helper that closed out of memory its reservations back before the next one starts. Closing BCD completely (swipe it away) also frees them, but the helper may run out again in the same way; send the report from the app if it does.",
+  "reason": "Rockstar's Social Club helper (a Chromium process) ran out of address space, and its restarts could not get any because the closed helper's reservations were still taken. Build 631 gives a helper that closed out of memory its reservations back before the next one starts. Closing BCD completely (swipe it away) also frees them, but the helper may run out again in the same way; open a GitHub issue with the report from the app if it does.",
   "session": "dock"
  },
  {
@@ -24463,7 +24463,7 @@ enum AutoTuneBuiltInRules {
    "exited-early"
   ],
   "priority": 30,
-  "reason": "The game itself printed an unhandled exception (a .NET NullReferenceException in its own code) and stopped there. No BCD setting is known to change that; send the log, the diagnostics now carried for this game name the call that failed."
+  "reason": "The game itself printed an unhandled exception (a .NET NullReferenceException in its own code) and stopped there. No BCD setting is known to change that; open a GitHub issue with the log, the diagnostics now carried for this game name the call that failed."
  },
  {
   "all": [
@@ -24707,7 +24707,7 @@ enum AutoTuneBuiltInRules {
   "lines": [],
   "noFix": true,
   "priority": 4,
-  "reason": "The loader lock stayed busy while other threads waited, and the game stopped. Send the full log with thread stacks to identify what the thread holding the lock was waiting for."
+  "reason": "The loader lock stayed busy while other threads waited, and the game stopped. Open a GitHub issue with the full log with thread stacks to identify what the thread holding the lock was waiting for."
  },
  {
   "all": [
@@ -25852,7 +25852,7 @@ enum AutoTuneBuiltInRules {
   "lines": [],
   "noFix": true,
   "priority": 27,
-  "reason": "The phone's GPU was reset while the game was drawing and stopped taking its work. Lower the options in the game's Graphics menu (shadows, reflections, anti-aliasing, post effects, texture quality) and start again; if it happens again at the same place, send the log."
+  "reason": "The phone's GPU was reset while the game was drawing and stopped taking its work. Lower the options in the game's Graphics menu (shadows, reflections, anti-aliasing, post effects, texture quality) and start again; if it happens again at the same place, open a GitHub issue with the log."
  },
  {
   "all": [
@@ -25876,7 +25876,7 @@ enum AutoTuneBuiltInRules {
   "lines": [],
   "noFix": true,
   "priority": 27,
-  "reason": "The phone's GPU hung while the game was drawing and then stopped taking its work (iOS ignores what the app submits after a hang), so the game stopped. Lower the options in the game's Graphics menu (shadows, reflections, anti-aliasing, post effects, texture quality), let the device cool down and start again; if it happens again at the same place, send the log."
+  "reason": "The phone's GPU hung while the game was drawing and then stopped taking its work (iOS ignores what the app submits after a hang), so the game stopped. Lower the options in the game's Graphics menu (shadows, reflections, anti-aliasing, post effects, texture quality), let the device cool down and start again; if it happens again at the same place, open a GitHub issue with the log."
  },
  {
   "all": [
@@ -25945,7 +25945,7 @@ enum AutoTuneBuiltInRules {
    }
   ],
   "priority": 28,
-  "reason": "The phone's GPU timed out while the game was drawing (iOS then throws away the app's GPU work) and the game ran very slowly afterwards. Lower the options in the game's Graphics menu (shadows, reflections, anti-aliasing, post effects, texture quality), close other apps, let the phone cool down and start again; if it happens again after the same time, send the log."
+  "reason": "The phone's GPU timed out while the game was drawing (iOS then throws away the app's GPU work) and the game ran very slowly afterwards. Lower the options in the game's Graphics menu (shadows, reflections, anti-aliasing, post effects, texture quality), close other apps, let the phone cool down and start again; if it happens again after the same time, open a GitHub issue with the log."
  },
  {
   "all": [
@@ -26000,7 +26000,7 @@ enum AutoTuneBuiltInRules {
   "lines": [],
   "noFix": true,
   "priority": 26,
-  "reason": "The phone's GPU was reset while the game was drawing (iOS stops the GPU work of the whole app). Lower the options in the game's Graphics menu (shadows, reflections, anti-aliasing, post effects, texture quality) and start again; if it happens again at the same place, send the log."
+  "reason": "The phone's GPU was reset while the game was drawing (iOS stops the GPU work of the whole app). Lower the options in the game's Graphics menu (shadows, reflections, anti-aliasing, post effects, texture quality) and start again; if it happens again at the same place, open a GitHub issue with the log."
  },
  {
   "all": [
@@ -26439,7 +26439,7 @@ enum AutoTuneBuiltInRules {
    "exited-early"
   ],
   "priority": 4,
-  "reason": "Steam did not send this game's licence within the wait. Check the connection and start again; from build 630 a slow sign-in gets more time. If it keeps timing out on a good connection, send the log.",
+  "reason": "Steam did not send this game's licence within the wait. Check the connection and start again; from build 630 a slow sign-in gets more time. If it keeps timing out on a good connection, open a GitHub issue with the log.",
   "session": "dock"
  },
  {
@@ -26481,7 +26481,7 @@ enum AutoTuneBuiltInRules {
    "crashed"
   ],
   "priority": 40,
-  "reason": "The game builds its Direct3D 9 effects from text when it starts; its first effect (z_default.fx) was not built, and the game stopped on the first use of it. No setting is known; send the log.",
+  "reason": "The game builds its Direct3D 9 effects from text when it starts; its first effect (z_default.fx) was not built, and the game stopped on the first use of it. No setting is known; open a GitHub issue with the log.",
   "session": "dock"
  },
  {
@@ -26983,7 +26983,7 @@ enum AutoTuneBuiltInRules {
   "lines": [],
   "noFix": true,
   "priority": 4,
-  "reason": "A .NET program (a game's launcher) showed its own unhandled-exception box, and no setting is known to change that. If the game's page has a Steam launch option that starts the game itself, pick that one; send the log, it names the exception."
+  "reason": "A .NET program (a game's launcher) showed its own unhandled-exception box, and no setting is known to change that. If the game's page has a Steam launch option that starts the game itself, pick that one; open a GitHub issue with the log, it names the exception."
  },
  {
   "all": [
@@ -27812,7 +27812,7 @@ enum AutoTuneBuiltInRules {
    }
   ],
   "priority": 55,
-  "reason": "Rockstar's own installer stopped at its first check with a generic message, before it started anything. BCD installs the launcher by itself when a Steam game from Rockstar is started from its Steam page; started by hand it can fail like this. You can try the installer with the arguments /s /t (what BCD uses), or send the log again from a run without 'Start Windows services first'."
+  "reason": "Rockstar's own installer stopped at its first check with a generic message, before it started anything. BCD installs the launcher by itself when a Steam game from Rockstar is started from its Steam page; started by hand it can fail like this. You can try the installer with the arguments /s /t (what BCD uses), or open a GitHub issue with the log of a run without 'Start Windows services first'."
  },
  {
   "all": [
@@ -27870,7 +27870,7 @@ enum AutoTuneBuiltInRules {
   "lines": [],
   "noFix": true,
   "priority": 53,
-  "reason": "Rockstar's launcher could not reach Rockstar's servers (error 234), so its window stays empty. This is the launcher's own network request, not a game setting. Try another network (a VPN, a DNS filter or a firewall that blocks rockstargames.com or akamaized.net can cause it), start the game again, and send the log.",
+  "reason": "Rockstar's launcher could not reach Rockstar's servers (error 234), so its window stays empty. This is the launcher's own network request, not a game setting. Try another network (a VPN, a DNS filter or a firewall that blocks rockstargames.com or akamaized.net can cause it), start the game again, and open a GitHub issue with the log.",
   "session": "dock"
  },
  {
@@ -28255,7 +28255,7 @@ enum AutoTuneBuiltInRules {
   "lines": [],
   "noFix": true,
   "priority": 3,
-  "reason": "The game's Lua engine called a function that is not there and the game's own crash handler took over. No setting changes this; send the log."
+  "reason": "The game's Lua engine called a function that is not there and the game's own crash handler took over. No setting changes this; open a GitHub issue with the log."
  },
  {
   "all": [
@@ -28307,7 +28307,7 @@ enum AutoTuneBuiltInRules {
    "exited-early"
   ],
   "priority": 40,
-  "reason": "The program ended itself with abort() very early, before drawing anything. No setting is known for it; send the log."
+  "reason": "The program ended itself with abort() very early, before drawing anything. No setting is known for it; open a GitHub issue with the log."
  },
  {
   "all": [
@@ -28383,7 +28383,7 @@ enum AutoTuneBuiltInRules {
    "crashed"
   ],
   "priority": 5,
-  "reason": "Fallout 3 stops in its own code on an empty object, always at the same place; the settings tried so far did not change it. The recommended list now asks for the code around it so the cause can be named; send the log."
+  "reason": "Fallout 3 stops in its own code on an empty object, always at the same place; the settings tried so far did not change it. The recommended list now asks for the code around it so the cause can be named; open a GitHub issue with the log."
  },
  {
   "all": [
@@ -28647,7 +28647,7 @@ enum AutoTuneBuiltInRules {
   "lines": [],
   "noFix": true,
   "priority": 40,
-  "reason": "The game stops in its own code: it reads a table that is still empty. No BCD setting changes that yet; send the log."
+  "reason": "The game stops in its own code: it reads a table that is still empty. No BCD setting changes that yet; open a GitHub issue with the log."
  },
  {
   "all": [
@@ -28740,7 +28740,7 @@ enum AutoTuneBuiltInRules {
    "crashed"
   ],
   "priority": 5,
-  "reason": "Call of Duty: Black Ops III stops inside its own start-up code, in the part that looks up system functions, before its first window. It fails the same way in every log and no setting changes it yet; send the log."
+  "reason": "Call of Duty: Black Ops III stops inside its own start-up code, in the part that looks up system functions, before its first window. It fails the same way in every log and no setting changes it yet; open a GitHub issue with the log."
  },
  {
   "all": [
@@ -29762,7 +29762,7 @@ enum AutoTuneBuiltInRules {
    "hung"
   ],
   "priority": 2,
-  "reason": "The install already has the increased memory limit. None of FEX's address bands could be reserved before the game started. Fully quit BCD, re-enable JIT, and send a new log if the first start still fails."
+  "reason": "The install already has the increased memory limit. None of FEX's address bands could be reserved before the game started. Fully quit BCD, re-enable JIT, and open a GitHub issue with a new log if the first start still fails."
  },
  {
   "all": [
@@ -30188,7 +30188,7 @@ enum AutoTuneBuiltInRules {
   "lines": [],
   "noFix": true,
   "priority": 8,
-  "reason": "Red Dead Redemption stops inside one of its own start-up files (MTLX.dll), in code that rewrites itself. No setting is known to change it (the emulator's one-block and full-check modes were tried); please send the log."
+  "reason": "Red Dead Redemption stops inside one of its own start-up files (MTLX.dll), in code that rewrites itself. No setting is known to change it (the emulator's one-block and full-check modes were tried); please open a GitHub issue with the log."
  },
  {
   "all": [
@@ -32093,7 +32093,7 @@ enum AutoTuneBuiltInRules {
   "maxStage": 3,
   "noFix": true,
   "priority": 18,
-  "reason": "The audio stream started, but the partial session recorded no gameplay frames. Check whether the game's menu becomes visible and send a complete log if the display is still black."
+  "reason": "The audio stream started, but the partial session recorded no gameplay frames. Check whether the game's menu becomes visible and open a GitHub issue with a complete log if the display is still black."
  },
  {
   "all": [
@@ -33625,7 +33625,7 @@ enum AutoTuneBuiltInRules {
    "exited-early"
   ],
   "priority": 23,
-  "reason": "The GPU hung while the game was drawing. The next start runs BCD's newer Direct3D 11 translation layer, which fixes one known cause of this. If it still happens, send the log."
+  "reason": "The GPU hung while the game was drawing. The next start runs BCD's newer Direct3D 11 translation layer, which fixes one known cause of this. If it still happens, open a GitHub issue with the log."
  },
  {
   "all": [
@@ -33864,7 +33864,7 @@ enum AutoTuneBuiltInRules {
    "crashed"
   ],
   "priority": 28,
-  "reason": "The game asked BCD's NVIDIA stand-in whether an NVIDIA card is present and the answer never came back, so the game never started drawing. No setting is known to change this yet; send the log (Settings > Send log)."
+  "reason": "The game asked BCD's NVIDIA stand-in whether an NVIDIA card is present and the answer never came back, so the game never started drawing. No setting is known to change this yet; open a GitHub issue with the log."
  },
  {
   "all": [
@@ -35526,7 +35526,7 @@ enum AutoTuneBuiltInRules {
    "exited-early"
   ],
   "priority": 8,
-  "reason": "Steam did not complete the library refresh. Retry from the Library screen. If it repeats, send the log from build 1014 or later, which records the Steam request stage on a failed refresh."
+  "reason": "Steam did not complete the library refresh. Retry from the Library screen. If it repeats, open a GitHub issue with the log from build 1014 or later, which records the Steam request stage on a failed refresh."
  },
  {
   "all": [
@@ -35714,7 +35714,7 @@ enum AutoTuneBuiltInRules {
   "lines": [],
   "noFix": true,
   "priority": 7,
-  "reason": "L.A. Noire's launcher drew its window, then the logged game launch failed while reserving its 32-bit address window. Fully close BCD and send the log from the first start if the same window allocation fails again."
+  "reason": "L.A. Noire's launcher drew its window, then the logged game launch failed while reserving its 32-bit address window. Fully close BCD and open a GitHub issue with the log from the first start if the same window allocation fails again."
  },
  {
   "all": [
@@ -37898,7 +37898,7 @@ enum AutoTuneBuiltInRules {
   "lines": [],
   "noFix": true,
   "priority": 6,
-  "reason": "The graphics bridge faulted while copying data into a Metal buffer. Build 1014 records whether the allocation failed or the buffer lacks a CPU mapping. Send the new log if the same start still fails.",
+  "reason": "The graphics bridge faulted while copying data into a Metal buffer. Build 1014 records whether the allocation failed or the buffer lacks a CPU mapping. Open a GitHub issue with the new log if the same start still fails.",
   "session": "dock"
  },
  {

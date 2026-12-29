@@ -124,7 +124,7 @@ enum SteamError: LocalizedError, Equatable {
         case .contentRefused(let status):
             return "Steam's download servers would not hand out this game's file list (HTTP \(status)), even after BCD asked Steam for new "
                 + "download permission. Wait a few minutes and tap Try again; what's already downloaded stays. If it keeps happening, check "
-                + "that the game still shows in your Steam library, then send the log."
+                + "that the game still shows in your Steam library, then open a GitHub issue with the log."
         case .decryptionFailed(let reason):
             return "Couldn't decrypt the game's data. \(reason)"
         case .decompressionFailed:

@@ -30,7 +30,6 @@ import UniformTypeIdentifiers
     var storage: any BCDStorageBackend
     var dotNet: any BCDDotNetBackend
     var logs: any BCDLogsBackend
-    var feedback: any BCDFeedbackBackend
     var allSettings: any BCDAllSettingsBackend
     var about: any BCDAboutBackend
     var developer: any BCDDeveloperBackend
@@ -877,7 +876,7 @@ struct BCDSettingsDetail: View {
         case .storage: Self.storage(model.backends.storage)
         case .dotnet: Self.dotNet(model.backends.dotNet)
         case .logs: Self.logs(model.backends.logs)
-        case .feedback: Self.feedback(model.backends.feedback)
+        case .feedback: AnyView(BCDFeedbackSettings())
         case .recommended: BCDRecommendedSettings(backend: model.backends.recommendedBackend)
         case .all: Self.allSettings(model.backends.allSettings)
         case .developer: Self.developer(model.backends.developer)
@@ -893,7 +892,6 @@ struct BCDSettingsDetail: View {
     private static func storage(_ backend: some BCDStorageBackend) -> AnyView { AnyView(BCDStorageSettings(backend: backend)) }
     private static func dotNet(_ backend: some BCDDotNetBackend) -> AnyView { AnyView(BCDDotNetSettings(backend: backend)) }
     private static func logs(_ backend: some BCDLogsBackend) -> AnyView { AnyView(BCDLogsSettings(backend: backend)) }
-    private static func feedback(_ backend: some BCDFeedbackBackend) -> AnyView { AnyView(BCDFeedbackSettings(backend: backend)) }
     private static func allSettings(_ backend: some BCDAllSettingsBackend) -> AnyView { AnyView(BCDAllSettings(backend: backend)) }
     private static func about(_ backend: some BCDAboutBackend) -> AnyView { AnyView(BCDAboutSettings(backend: backend)) }
     private static func developer(_ backend: some BCDDeveloperBackend) -> AnyView { AnyView(BCDDeveloperSettings(backend: backend)) }

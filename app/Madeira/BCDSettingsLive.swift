@@ -23,7 +23,7 @@ import Network
 extension BCDSettingsBackends {
     static func make() -> BCDSettingsBackends {
         BCDSettingsBackends(memory: BCDMemoryLive(), graphics: BCDGraphicsLive(), controls: BCDControlsLive(),
-                            storage: BCDStorageLive(), dotNet: BCDDotNetLive(), logs: BCDLogsLive(), feedback: BCDFeedbackLive(),
+                            storage: BCDStorageLive(), dotNet: BCDDotNetLive(), logs: BCDLogsLive(),
                             allSettings: BCDAllSettingsLive(), about: BCDAboutLive(), developer: BCDDeveloperLive(),
                             vcRuntime: BCDVCRuntimeLive(), gecko: BCDGeckoLive(),
                             vcRuntime32: BCDVCRuntimeLive(runtime: .x86, name: "32-bit MFC"),
@@ -1264,17 +1264,10 @@ struct BCDLiveSwitch {
 }
 
 @MainActor final class BCDLogsLive: BCDLogsBackend {
-    /// An install without the increased memory limit: what fixes it, said before a log goes (MemoryRights.swift).
-    var sendLogAdvice: String? { MemoryRights.lacking ? MemoryRights.sendLogAdvice : nil }
     private let input = InputSettings.shared
     private let liveLogs = BCDLiveLogAccess.shared
     private let tune = BCDLiveSwitch(read: { AutoTune.preferred }, write: { AutoTune.preferred = $0 }, running: AutoTune.enabled)   // madeira-bcd: auto-tune's switch in BCD's Settings, on by default
     private var bag = Set<AnyCancellable>()
-    private var files: [String: URL] = [:]
-    @Published private(set) var recent: [BCDLogFile] = []
-    @Published private(set) var sent: [BCDSentLog] = []
-    @Published private(set) var sending = false
-    @Published private(set) var sendStatus: String?
     @Published private var configTick = 0
     var restartNeeded: Bool { false }
 
@@ -1290,32 +1283,6 @@ struct BCDLiveSwitch {
     func setLiveLogHistoryMB(_ count: Int) { liveLogs.setHistoryMB(count) }
     func setLiveLogKeepKey(_ keep: Bool) { liveLogs.setKeepKey(keep) }
     func resetLiveLogKey() { liveLogs.resetKey() }
-
-    func refresh() {
-        LogUpload.forgetAutomatic()
-        let urls = LogUpload.recentLogs()
-        files = Dictionary(urls.map { ($0.path, $0) }, uniquingKeysWith: { first, _ in first })
-        recent = urls.map { BCDLogFile(id: $0.path, name: $0.lastPathComponent, date: LogUpload.modified($0), bytes: Int64(LogUpload.size($0)),
-                                       hasGame: LogUpload.hasGame($0)) }
-        sent = LogUpload.history.map { BCDSentLog(code: $0.code, name: $0.name, date: $0.date) }
-    }
-
-    func send(_ log: BCDLogFile, comment: String) {
-        guard !sending, let url = files[log.id] else { return }
-        sending = true
-        sendStatus = "Getting it ready…"
-        LogUpload.send(url, game: LogUpload.game(of: url), comment: comment, progress: { [weak self] text in self?.sendStatus = text }) { [weak self] result in
-            guard let self else { return }
-            sending = false
-            switch result {
-            case .success(let code): sendStatus = LogUpload.sentWords(code)
-            case .failure(let error): sendStatus = "Not sent: \(error.localizedDescription)"
-            }
-            // madeira-bcd (round 624, agent R S13 / Discord W4): the code in an alert with a Copy code button, as after a crash.
-            BCDCrashPrompt.report(result)
-            refresh()
-        }
-    }
 
     func copy(_ code: String) { UIPasteboard.general.string = code }
 
@@ -1405,94 +1372,6 @@ struct BCDLiveSwitch {
         configTick += 1
     }
 
-    // madeira-bcd (Porthole port, item 11): Make big logs smaller before sending (BCDLogThin.swift).
-    var thinsLogs: Bool {
-        _ = configTick
-        return UserDefaults.standard.bool(forKey: BCDLogThinner.switchKey)
-    }
-    func setThinsLogs(_ on: Bool) {
-        UserDefaults.standard.set(on, forKey: BCDLogThinner.switchKey)
-        LogStore.shared.log("[bcd-settings] make big logs smaller = \(on ? "on" : "off")")
-        configTick += 1
-    }
-}
-
-// MARK: - Feedback
-
-/// Settings › Feedback on the engine: FeedbackUpload.swift sends the message, LogUpload.swift the log
-/// that goes with it ("Attach my last game's log": on for a bug report unless turned off, BCDFeedbackAttach.swift). The log is sent
-/// first and its code goes into the message; a log that was sent for this message is not sent again when the message is retried.
-@MainActor final class BCDFeedbackLive: BCDFeedbackBackend {
-    let draft = BCDFeedbackDraft()
-    @Published private(set) var newestLog: BCDFeedbackLog?
-    @Published private(set) var sent: [BCDSentFeedback] = []
-    @Published private(set) var state = BCDFeedbackState.idle
-    private var newest: URL?
-    /// The log already sent for the message being retried: its file as it was, and the code.
-    private var attached: (path: String, date: Date, bytes: Int, code: String)?
-
-    func refresh() {
-        let urls = LogUpload.recentLogs()
-        if let first = urls.first {
-            // A game's session log is a second name for BCD's log of the same run: the game's name is the better label.
-            var url = urls.first { LogUpload.modified($0) == LogUpload.modified(first) && $0.deletingLastPathComponent().lastPathComponent == "logs" } ?? first
-            // Round 624 (agent N S6): the newest log of a fresh start holds no game: attach the game played last (24 h at most) instead.
-            if !LogUpload.hasGame(url) {
-                let items = urls.map { BCDLogChoice.Item(name: $0.lastPathComponent, modified: LogUpload.modified($0), hasGame: LogUpload.hasGame($0)) }
-                if let i = BCDLogChoice.gameLogToOffer(items, now: Date()) { url = urls[i] }
-            }
-            newest = url
-            newestLog = BCDFeedbackLog(name: url.lastPathComponent, date: LogUpload.modified(url), bytes: Int64(LogUpload.size(url)),
-                                       hasGame: LogUpload.hasGame(url))
-        } else {
-            // No log: nothing is attached (send() needs one), and the person's stored choice for bug reports is left as it is.
-            newest = nil
-            newestLog = nil
-        }
-        sent = FeedbackUpload.history.map {
-            BCDSentFeedback(code: $0.code, kind: BCDFeedbackKind(rawValue: $0.kind) ?? .other, date: $0.date, line: $0.line)
-        }
-    }
-
-    func send() {
-        if case .sending = state { return }
-        let kind = draft.kind.rawValue, text = draft.text
-        guard !FeedbackCore.clean(text).isEmpty else { state = .failed(FeedbackUpload.UploadError.problem(.empty).localizedDescription); return }
-        guard draft.attachLog, let url = newest else { return post(kind, text, log: nil) }
-        let file = (path: url.path, date: LogUpload.modified(url), bytes: LogUpload.size(url))
-        if let done = attached, done.path == file.path, done.date == file.date, done.bytes == file.bytes {
-            return post(kind, text, log: done.code)
-        }
-        state = .sending("Getting your log ready…")
-        LogUpload.send(url, game: LogUpload.game(of: url), progress: { [weak self] line in self?.state = .sending(line) }) { [weak self] result in
-            guard let self else { return }
-            switch result {
-            case .success(let code):
-                attached = (file.path, file.date, file.bytes, code)
-                post(kind, text, log: code)
-            case .failure(let error):
-                state = .failed(BCDFeedbackAttach.logFailed(error.localizedDescription))
-            }
-        }
-    }
-
-    private func post(_ kind: String, _ text: String, log: String?) {
-        state = .sending("Sending your message…")
-        FeedbackUpload.send(kind: kind, text: text, log: log) { [weak self] result in
-            guard let self else { return }
-            switch result {
-            case .success(let code):
-                state = .sent(code)
-                draft.text = ""
-                attached = nil
-            case .failure(let error):
-                state = .failed("Not sent: \(error.localizedDescription) Your message is still here.")
-            }
-            refresh()
-        }
-    }
-
-    func copy(_ code: String) { UIPasteboard.general.string = code }
 }
 
 // MARK: - Developer

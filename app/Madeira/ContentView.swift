@@ -2579,7 +2579,7 @@ struct ContentView: View {
                 DispatchQueue.main.async { bcd_wine_set_ws_log_quiet(0); heartbeat.invalidate() }
                 DispatchQueue.main.async {
                     LibraryModel.shared.launchFailed("The Wine server could not start (" + (why.isEmpty ? "no reason given" : why) + "). Close BCD "
-                        + "completely (swipe it away in the app switcher), open it again and start the game; if it happens again, send the log.")
+                        + "completely (swipe it away in the app switcher), open it again and start the game; if it happens again, open a GitHub issue with the log.")
                 }
                 return
             }

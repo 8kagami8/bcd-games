@@ -664,7 +664,7 @@ struct AutoTuneOffer: Equatable {
                 }
             }
             if let note = state.lowDiskNote { text += note + "\n\n" }   // round 624 (agent D3 S5-3): no swap file was tried for lack of storage
-            text += "Export the auto-tune report on the game's page, under Auto-tune, to report it."
+            text += "Export the auto-tune report on the game's page, under Auto-tune, and attach it to a GitHub issue to report it."
         case "known":
             text += state.knownAdvice
         default:
