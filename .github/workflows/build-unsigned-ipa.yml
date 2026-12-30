@@ -1,0 +1,51 @@
+name: Build Unsigned IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Run unsigned build steps
+        run: |
+          make steps
+
+      - name: Package Unsigned IPA
+        run: |
+          mkdir -p out/Payload
+          APP_PATH=$(find build -name "*.app" -type d | head -n 1)
+          if [ -z "$APP_PATH" ]; then
+            echo "ERROR: .app file was not found in build/"
+            exit 1
+          fi
+          echo "Found app: $APP_PATH"
+          cp -R "$APP_PATH" out/Payload/
+          cd out
+          zip -r unsigned.ipa Payload
+
+      - name: Encrypt IPA (if ZIP_PASSWORD secret is set)
+        env:
+          ZIP_PASSWORD: ${{ secrets.ZIP_PASSWORD }}
+        run: |
+          cd out
+          if [ -n "$ZIP_PASSWORD" ]; then
+            zip -P "$ZIP_PASSWORD" unsigned-protected.zip unsigned.ipa
+            rm unsigned.ipa
+            echo "ARTIFACT_FILE=out/unsigned-protected.zip" >> "$GITHUB_ENV"
+          else
+            echo "ARTIFACT_FILE=out/unsigned.ipa" >> "$GITHUB_ENV"
+          fi
+
+      - name: Upload Artifact (1-day retention)
+        uses: actions/upload-artifact@v4
+        with:
+          name: bcd-games-unsigned-ipa
+          path: ${{ env.ARTIFACT_FILE }}
+          retention-days: 1
